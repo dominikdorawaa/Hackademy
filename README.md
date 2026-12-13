@@ -106,6 +106,8 @@ Zatrzymaj aplikację przez Ctrl+C. Skrypt kończy frontend i zatrzymuje tylko te
 2. Uruchom `docker compose up --build -d` z katalogu głównego projektu.
 3. Otwórz `http://localhost:5173`. Backend odpowiada pod `http://localhost:8080/health`.
 
+Płatności testowe w Sklepie i przy zakupie Premium są lokalnie włączone. Wyłączysz je przez `SHOP_TEST_PAYMENTS=false` w głównym `.env`. Poza Compose, także na produkcji, domyślnie są wyłączone.
+
 Compose uruchamia własny PostgreSQL w trwałym wolumenie. Nie używa adresu zewnętrznej bazy z istniejącego `.env`, więc lokalne uruchomienie nie zmieni danych produkcyjnych. Flyway przygotowuje schemat bazy przy starcie backendu z migracji w `db/schema`, a Hibernate sprawdza jego zgodność. Nowa baza zawiera tylko definicje odznak; pierwsze konto administratora nadaj ręcznie po rejestracji poleceniem `UPDATE users SET role = 'ADMIN' WHERE username = '...'`. Zatrzymaj usługi przez `docker compose down`; wolumen bazy zostaje zachowany.
 
 Backend łączy się z bazą przez `DB_URL`, `DB_USERNAME` i `DB_PASSWORD`. Jeśli ustawiony jest niepusty `DATABASE_URL` w formacie `postgres://` lub `postgresql://`, jak na Heroku, ma pierwszeństwo przed `DB_*` i `application.yml`. Połączenie z niego zawsze wymaga SSL: brakujący lub słabszy `sslmode` zmienia się na `require`, a `verify-ca` i `verify-full` pozostają bez zmian.

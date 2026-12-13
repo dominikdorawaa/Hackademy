@@ -96,7 +96,11 @@ it('edits, disables and deletes a code', async () => {
     http.put(`${url}/1`, async ({ request }) => {
       const body = await request.json() as Partial<PromoCode>;
       sent.push(body);
-      return HttpResponse.json(promo({ code: 'ZIMA', ...body, status: body.active ? 'ACTIVE' : 'DISABLED' }));
+      return HttpResponse.json(promo({ code: 'ZIMA', ...body }));
+    }),
+    http.put(`${url}/1/active`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json(promo({ code: 'ZIMA', active: false, status: 'DISABLED' }));
     }),
     http.delete(`${url}/1`, () => { deleted = true; return new HttpResponse(null, { status: 204 }); }),
   );
@@ -111,8 +115,8 @@ it('edits, disables and deletes a code', async () => {
   await user.click(screen.getByRole('switch', { name: 'Kod ZIMA włączony' }));
   expect(await screen.findByText('Wyłączony')).toBeInTheDocument();
   expect(sent).toEqual([
-    { days: 7, maxUses: null, expiresOn: '2026-12-31', active: true },
-    { days: 7, maxUses: null, expiresOn: '2026-12-31', active: false },
+    { days: 7, maxUses: null, expiresOn: '2026-12-31' },
+    { active: false },
   ]);
   await user.click(screen.getByRole('button', { name: 'Usuń ZIMA' }));
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Usuń kod' }));
@@ -120,9 +124,27 @@ it('edits, disables and deletes a code', async () => {
   expect(deleted).toBe(true);
 });
 
+it.each([
+  ['Limit użyć', 'Limit użyć musi być liczbą od 1'],
+  ['Ważny do', 'Podaj pełną datę albo wyczyść pole'],
+])('does not save an unreadable value in "%s" as no limit', async (label, message) => {
+  serve(promo({ maxUses: 10, expiresOn: '2026-12-31' }));
+  let saves = 0;
+  server.use(http.put(`${url}/1`, () => { saves += 1; return HttpResponse.json(promo()); }));
+  const user = mount();
+  await user.click(await screen.findByRole('button', { name: 'Edytuj FREE' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edytuj kod FREE' }));
+  const input = dialog.getByLabelText(label);
+  await user.clear(input);
+  Object.defineProperty(input, 'validity', { value: { badInput: true } });
+  await user.click(dialog.getByRole('button', { name: 'Zapisz zmiany' }));
+  expect(dialog.getByRole('alert')).toHaveTextContent(message);
+  expect(saves).toBe(0);
+});
+
 it('keeps the code as it was when a change fails', async () => {
   serve(promo());
-  server.use(http.put(`${url}/1`, () => HttpResponse.json({ message: 'Nie znaleziono kodu.' }, { status: 404 })));
+  server.use(http.put(`${url}/1/active`, () => HttpResponse.json({ message: 'Nie znaleziono kodu.' }, { status: 404 })));
   const user = mount();
   await user.click(await screen.findByRole('switch', { name: 'Kod FREE włączony' }));
   expect(await screen.findByText('Nie znaleziono kodu.')).toBeInTheDocument();

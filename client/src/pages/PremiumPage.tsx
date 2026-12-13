@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Crown } from 'lucide-react';
+import { PremiumPerks } from '../components/shop/PremiumPerks';
 import { useSubscription } from '../hooks/useSubscription';
 import { formatBytes, formatMoney } from '../lib/bytes';
 import { formatUntil } from '../lib/premium';
@@ -55,11 +56,7 @@ export default function PremiumPage() {
           {plan && <li className="premium-plan is-featured">
             <h2><Crown aria-hidden="true" />Premium</h2>
             <p className="premium-price">{formatMoney(plan.priceMinor, plan.currency)} <span>za {plan.days} dni</span></p>
-            <ul className="premium-perks">
-              <li><Check aria-hidden="true" />Wszystkie rozdziały każdej ścieżki</li>
-              <li><Check aria-hidden="true" />Arena bez dziennego limitu</li>
-              <li><Check aria-hidden="true" />{formatBytes(plan.coins)} do Sklepu przy każdym zakupie</li>
-            </ul>
+            <PremiumPerks bytes={`${formatBytes(plan.coins)} do Sklepu przy każdym zakupie`} />
             <div className="premium-buy">
               {(!subscription.staff || subscription.payments === 'test') && (subscription.payments === 'off'
                 ? <button type="button" className="shop-button is-primary" disabled>{buyLabel}</button>

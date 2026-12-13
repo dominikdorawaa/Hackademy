@@ -51,6 +51,7 @@ it('simulates the purchase and confirms Premium with the Bytes', async () => {
   await user.click(await payButton());
   const success = await screen.findByText(new RegExp(`Korzystasz z Premium do ${formatUntil(until)}`));
   expect(success).toHaveTextContent('Na Twoje konto trafiło 1000 Bajtów.');
+  expect(screen.getByRole('heading', { name: 'Premium aktywne' })).toHaveFocus();
   expect(screen.getByRole('link', { name: 'Przejdź do nauki' })).toHaveAttribute('href', '/learn');
   expect(calls).toEqual(['order', 'pay:7']);
   await waitFor(() => expect(shopLoads).toBeGreaterThan(1));
@@ -118,6 +119,35 @@ it('explains why a code was refused next to the field', async () => {
   server.use(http.post(`${url}/promo-codes`, () => HttpResponse.error()));
   await user.click(screen.getByRole('button', { name: 'Aktywuj kod' }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się połączyć z serwerem.'));
+});
+
+it('shows Premium granted by a code or payment whose response was lost', async () => {
+  let granted = false;
+  server.use(
+    http.get(url, () => HttpResponse.json(granted ? active : createSubscription())),
+    http.post(`${url}/promo-codes`, () => { granted = true; return HttpResponse.error(); }),
+    http.post(`${url}/orders/:id/test-payment`, () => { granted = true; return HttpResponse.error(); }),
+  );
+  const user = mount();
+  await user.type(await screen.findByLabelText('Wpisz kod'), 'FREE{Enter}');
+  expect(await screen.findByText(new RegExp(`Premium masz do ${formatUntil(until)}`))).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się połączyć z serwerem.');
+  const loads = shopLoads;
+  await user.click(await payButton());
+  await waitFor(() => expect(shopLoads).toBeGreaterThan(loads));
+});
+
+it('refreshes the state when an order can no longer be cancelled', async () => {
+  serve(createSubscription());
+  server.use(
+    http.post(`${url}/orders/:id/test-payment`, () => new HttpResponse(null, { status: 500 })),
+    http.post(`${url}/orders/:id/cancel`, () => { serve(active); return HttpResponse.json({ message: 'Nie znaleziono zamówienia.' }, { status: 404 }); }),
+  );
+  const user = mount();
+  await user.click(await payButton());
+  await user.click(await screen.findByRole('button', { name: 'Anuluj zamówienie' }));
+  await findToast('Nie znaleziono zamówienia.', 'assertive');
+  expect(await screen.findByText(new RegExp(`Premium masz do ${formatUntil(until)}`))).toBeInTheDocument();
 });
 
 it('lets the player retry after a failed load', async () => {

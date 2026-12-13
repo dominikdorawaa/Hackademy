@@ -16,10 +16,13 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 public class PromoCodeService {
+
+    private static final Pattern CODE = Pattern.compile("[A-Z0-9_-]{3,32}");
 
     private final JdbcTemplate jdbc;
     private final SubscriptionService subscriptions;
@@ -28,6 +31,7 @@ public class PromoCodeService {
     @Transactional
     public void redeem(long userId, String rawCode) {
         String code = normalize(rawCode);
+        if (!CODE.matcher(code).matches()) throw unknownCode();
         Redeemed redeemed = jdbc.query("""
                 UPDATE promo_codes SET used_count = used_count + 1
                 WHERE code = ? AND active AND (expires_on IS NULL OR expires_on >= ?) AND (max_uses IS NULL OR used_count < max_uses)
@@ -58,10 +62,13 @@ public class PromoCodeService {
 
     @Transactional
     public PromoCodeDto update(long id, PromoCodeUpdateRequest request) {
-        return jdbc.query("UPDATE promo_codes SET days = ?, max_uses = ?, expires_on = ?, active = ? WHERE id = ? RETURNING *", rs -> {
-            if (!rs.next()) throw notFound();
-            return read(rs);
-        }, request.days(), request.maxUses(), request.expiresOn(), request.active(), id);
+        return change("UPDATE promo_codes SET days = ?, max_uses = ?, expires_on = ? WHERE id = ? RETURNING *",
+                request.days(), request.maxUses(), request.expiresOn(), id);
+    }
+
+    @Transactional
+    public PromoCodeDto setActive(long id, boolean active) {
+        return change("UPDATE promo_codes SET active = ? WHERE id = ? RETURNING *", active, id);
     }
 
     @Transactional
@@ -73,9 +80,16 @@ public class PromoCodeService {
         throw notFound();
     }
 
+    private PromoCodeDto change(String sql, Object... values) {
+        return jdbc.query(sql, rs -> {
+            if (!rs.next()) throw notFound();
+            return read(rs);
+        }, values);
+    }
+
     private ResponseStatusException refusal(long userId, String code) {
         PromoCodeDto promo = jdbc.query("SELECT * FROM promo_codes WHERE code = ?", rs -> rs.next() ? read(rs) : null, code);
-        if (promo == null) return new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma takiego kodu. Sprawdź, czy nie ma w nim literówki.");
+        if (promo == null) return unknownCode();
         if (exists("SELECT EXISTS (SELECT 1 FROM promo_code_redemptions WHERE promo_code_id = ? AND user_id = ?)", promo.id(), userId)) return alreadyUsed();
         return new ResponseStatusException(HttpStatus.CONFLICT, switch (promo.status()) {
             case EXPIRED -> "Ten kod stracił już ważność.";
@@ -107,6 +121,10 @@ public class PromoCodeService {
 
     private static String normalize(String code) {
         return code == null ? "" : code.strip().toUpperCase(Locale.ROOT);
+    }
+
+    private static ResponseStatusException unknownCode() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie ma takiego kodu. Sprawdź, czy nie ma w nim literówki.");
     }
 
     private static ResponseStatusException alreadyUsed() {

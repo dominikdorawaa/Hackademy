@@ -94,6 +94,7 @@ class PromoCodeIntegrationTest extends PostgresIntegrationTest {
 
         redeem(first, "NIE-MA-TAKIEGO").andExpect(status().isNotFound());
         redeem(first, "").andExpect(status().isNotFound());
+        redeem(first, "FREE\\u0000").andExpect(status().isNotFound());
         postJson(first, "/api/subscription/promo-codes", "{}").andExpect(status().isNotFound());
 
         String expired = uniqueCode();
@@ -112,7 +113,9 @@ class PromoCodeIntegrationTest extends PostgresIntegrationTest {
 
         String disabled = uniqueCode();
         long id = create(admin, disabled, 7, null, null);
-        putJson(admin, ADMIN_URL + "/" + id, "{\"days\":7,\"active\":false}").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DISABLED"));
+        putJson(admin, ADMIN_URL + "/" + id + "/active", "{\"active\":false}").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DISABLED"));
+        putJson(admin, ADMIN_URL + "/" + id, "{\"days\":9}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.days").value(9)).andExpect(jsonPath("$.status").value("DISABLED"));
         redeem(second, disabled).andExpect(status().isConflict()).andExpect(jsonPath("$.message").value("Ten kod jest nieaktywny."));
         assertEquals(0, jdbcTemplate.queryForObject("SELECT count(*) FROM subscriptions WHERE user_id = ?", Integer.class, second.id()));
     }
@@ -142,7 +145,7 @@ class PromoCodeIntegrationTest extends PostgresIntegrationTest {
         getAs(admin, ADMIN_URL).andExpect(status().isOk()).andExpect(jsonPath("$[*].code").value(hasItem(code)));
         postJson(admin, ADMIN_URL, "{\"code\":\"" + code + "\",\"days\":3}").andExpect(status().isConflict());
 
-        putJson(admin, ADMIN_URL + "/" + id, "{\"days\":21,\"maxUses\":null,\"expiresOn\":\"2099-02-28\",\"active\":true}").andExpect(status().isOk())
+        putJson(admin, ADMIN_URL + "/" + id, "{\"days\":21,\"maxUses\":null,\"expiresOn\":\"2099-02-28\"}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(code)).andExpect(jsonPath("$.days").value(21))
                 .andExpect(jsonPath("$.maxUses").value(nullValue())).andExpect(jsonPath("$.expiresOn").value("2099-02-28"))
                 .andExpect(jsonPath("$.status").value("ACTIVE"));
@@ -153,21 +156,24 @@ class PromoCodeIntegrationTest extends PostgresIntegrationTest {
         long unused = create(admin, uniqueCode(), 3, null, null);
         remove(admin, unused).andExpect(status().isNoContent());
         remove(admin, unused).andExpect(status().isNotFound());
-        putJson(admin, ADMIN_URL + "/" + unused, "{\"days\":3,\"active\":true}").andExpect(status().isNotFound());
+        putJson(admin, ADMIN_URL + "/" + unused, "{\"days\":3}").andExpect(status().isNotFound());
+        putJson(admin, ADMIN_URL + "/" + unused + "/active", "{\"active\":true}").andExpect(status().isNotFound());
+        putJson(admin, ADMIN_URL + "/" + id + "/active", "{}").andExpect(status().isBadRequest());
     }
 
     @Test
     void rejectsInvalidCodesAndNonAdmins() throws Exception {
         var admin = account(Role.ADMIN);
         for (String body : new String[]{"{\"days\":30}", "{\"code\":\"AB\",\"days\":30}", "{\"code\":\"ZNIŻKA\",\"days\":30}",
-                "{\"code\":\"DNI\",\"days\":0}", "{\"code\":\"DNI\",\"days\":366}", "{\"code\":\"DNI\",\"days\":30,\"maxUses\":0}"}) {
+                "{\"code\":\"DNI\",\"days\":0}", "{\"code\":\"DNI\",\"days\":366}", "{\"code\":\"DNI\",\"days\":30,\"maxUses\":0}", "{\"code\":\"DNI\",\"days\":30,\"maxUses\":1000001}"}) {
             postJson(admin, ADMIN_URL, body).andExpect(status().isBadRequest());
         }
         for (Role role : new Role[]{Role.USER, Role.EXPERT}) {
             var account = account(role);
             getAs(account, ADMIN_URL).andExpect(status().isForbidden());
             postJson(account, ADMIN_URL, "{\"code\":\"MOJ-KOD\",\"days\":30}").andExpect(status().isForbidden());
-            putJson(account, ADMIN_URL + "/1", "{\"days\":30,\"active\":true}").andExpect(status().isForbidden());
+            putJson(account, ADMIN_URL + "/1", "{\"days\":30}").andExpect(status().isForbidden());
+            putJson(account, ADMIN_URL + "/1/active", "{\"active\":true}").andExpect(status().isForbidden());
             remove(account, 1).andExpect(status().isForbidden());
         }
     }

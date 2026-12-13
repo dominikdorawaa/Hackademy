@@ -24,17 +24,19 @@ function PromoCodeForm({ promo, onClose, onSaved }: { promo: PromoCode | null; o
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const incomplete = (name: string) => (event.currentTarget.elements.namedItem(name) as HTMLInputElement).validity.badInput;
     if (!promo && !CODE.test(code.trim())) { setError('Kod może mieć od 3 do 32 znaków: litery bez polskich znaków, cyfry, myślnik i podkreślenie.'); return; }
     if (!wholeNumber(days, MAX_DAYS)) { setError(`Podaj od 1 do ${MAX_DAYS} dni Premium.`); return; }
-    if (maxUses && !wholeNumber(maxUses, MAX_USES)) { setError(`Limit użyć musi być liczbą od 1 do ${MAX_USES.toLocaleString('pl-PL')}. Zostaw puste pole, jeśli nie ma limitu.`); return; }
+    if (incomplete('promo-uses') || (maxUses && !wholeNumber(maxUses, MAX_USES))) { setError(`Limit użyć musi być liczbą od 1 do ${MAX_USES.toLocaleString('pl-PL')}. Zostaw puste pole, jeśli nie ma limitu.`); return; }
+    if (incomplete('promo-expires')) { setError('Podaj pełną datę albo wyczyść pole „Ważny do”.'); return; }
     setSaving(true);
     setError(null);
     const data = { days: Number(days), maxUses: maxUses ? Number(maxUses) : null, expiresOn: expiresOn || null };
     try {
       const saved = promo
-        ? await adminApi.updatePromoCode(promo.id, { ...data, active: promo.active }, sessionKey)
+        ? await adminApi.updatePromoCode(promo.id, data, sessionKey)
         : await adminApi.createPromoCode({ ...data, code: code.trim().toUpperCase() }, sessionKey);
       if (saved) onSaved(saved, !promo);
     } catch (err) {

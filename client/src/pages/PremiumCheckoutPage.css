@@ -27,6 +27,10 @@
   font: 400 1.75rem/1 var(--rm-pixel);
 }
 
+.checkout-success h2:focus {
+  outline: none;
+}
+
 .checkout-panel h2 svg {
   flex: none;
   width: 20px;

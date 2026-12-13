@@ -680,14 +680,9 @@ export interface PromoCode {
   createdAt: ApiDateTime
 }
 
-export interface PromoCodeUpdateRequest {
-  days: number
-  maxUses: number | null
-  expiresOn: string | null
-  active: boolean
-}
+export type PromoCodeUpdateRequest = Pick<PromoCode, 'days' | 'maxUses' | 'expiresOn'>
 
-export type PromoCodeCreateRequest = Omit<PromoCodeUpdateRequest, 'active'> & { code: string }
+export type PromoCodeCreateRequest = PromoCodeUpdateRequest & Pick<PromoCode, 'code'>
 
 export type WalletTransactionKind ='PURCHASE' | 'TOP_UP' | 'ADMIN' | 'SUBSCRIPTION'
 

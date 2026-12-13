@@ -47,7 +47,7 @@ export default function PromoCodesPage() {
 
   const replace = (saved: PromoCode) => setCodes(current => current.map(item => item.id === saved.id ? saved : item));
 
-  const saved = (promo: PromoCode, created: boolean) => {
+  const handleSaved = (promo: PromoCode, created: boolean) => {
     setEditor(null);
     if (created) setCodes(current => [promo, ...current]); else replace(promo);
     toast.success(created ? `Kod ${promo.code} jest gotowy.` : `Zapisano kod ${promo.code}.`);
@@ -56,7 +56,7 @@ export default function PromoCodesPage() {
   const toggle = async (promo: PromoCode, active: boolean) => {
     setPending(promo.id);
     try {
-      const updated = await adminApi.updatePromoCode(promo.id, { days: promo.days, maxUses: promo.maxUses, expiresOn: promo.expiresOn, active }, sessionKey);
+      const updated = await adminApi.setPromoCodeActive(promo.id, active, sessionKey);
       if (updated) replace(updated);
       toast.success(active ? `Kod ${promo.code} włączony.` : `Kod ${promo.code} wyłączony.`);
     } catch (err) {
@@ -132,7 +132,7 @@ export default function PromoCodesPage() {
           </Table>
         </div>
       )}
-      {editor && <PromoCodeDialog promo={editor.promo} onClose={() => setEditor(null)} onSaved={saved} />}
+      {editor && <PromoCodeDialog promo={editor.promo} onClose={() => setEditor(null)} onSaved={handleSaved} />}
     </>
   );
 }

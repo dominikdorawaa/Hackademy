@@ -76,6 +76,9 @@ export const createPromoCode = (data: PromoCodeCreateRequest, sessionKey: string
 export const updatePromoCode = (id: ApiId, data: PromoCodeUpdateRequest, sessionKey: string | null) =>
     request<PromoCode>(`/promo-codes/${id}`, { method: 'PUT', sessionKey, body: JSON.stringify(data) });
 
+export const setPromoCodeActive = (id: ApiId, active: boolean, sessionKey: string | null) =>
+    request<PromoCode>(`/promo-codes/${id}/active`, { method: 'PUT', sessionKey, body: JSON.stringify({ active }) });
+
 export const deletePromoCode = (id: ApiId, sessionKey: string | null) =>
     request<void>(`/promo-codes/${id}`, { method: 'DELETE', sessionKey });
 
