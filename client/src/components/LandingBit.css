@@ -1,0 +1,75 @@
+.landing-bit {
+  padding: 0 0 clamp(64px, 7vw, 100px);
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+
+.landing-bit h2 {
+  margin: 0 0 12px;
+  color: inherit;
+  font-family: var(--font-heading);
+  font-size: clamp(2.75rem, 2rem + 2.4vw, 4rem);
+  font-weight: 400;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.landing-bit-lead { margin: 0 0 28px; font-size: 1.125rem; line-height: 1.6; }
+
+.landing-bit-desk {
+  position: relative;
+  height: 470px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #16202c url('/assets/scenery/dashboard-dark.webp') 50% 70% / max(100%, 1024px) auto no-repeat;
+  image-rendering: pixelated;
+}
+
+[data-theme='light'] .landing-bit-desk { background-image: url('/assets/scenery/dashboard-light.webp'); }
+
+.landing-bit-penguin { position: absolute; bottom: 48px; left: calc(50% - 150px); width: 320px; height: 320px; }
+.landing-bit-penguin .pixel-sprite { display: block; margin: 0 auto; }
+.landing-bit-penguin[data-tall] .pixel-sprite { transform: translate(7.5px, -10px); }
+
+.landing-bit-bubble {
+  position: absolute;
+  z-index: 1;
+  right: calc(50% + 64px);
+  bottom: 300px;
+  width: max-content;
+  max-width: min(400px, 40%);
+  margin: 0;
+  padding: 14px 20px 18px;
+  background: #fff;
+  box-shadow: 0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff, 0 -8px #0b111c, 0 8px #0b111c, -8px 0 #0b111c, 8px 0 #0b111c, -4px -4px #0b111c, 4px -4px #0b111c, -4px 4px #0b111c, 4px 4px #0b111c;
+  color: #0b111c;
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  line-height: 1;
+  text-wrap: balance;
+  animation: landing-bit-say 240ms steps(3, end);
+  transform-origin: 100% 100%;
+}
+
+.landing-bit-bubble::after {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 12px;
+  width: 12px;
+  height: 4px;
+  background: #fff;
+  box-shadow: 4px 4px #fff, 8px 8px #fff, -4px 0 #0b111c, 0 4px #0b111c, 4px 8px #0b111c, 8px 12px #0b111c, 12px 0 #0b111c, 16px 4px #0b111c, 20px 8px #0b111c;
+  content: '';
+}
+
+@keyframes landing-bit-say { from { transform: scale(0.6); } }
+
+@media (max-width: 760px) {
+  .landing-bit-desk { height: 430px; background-size: auto 520px; }
+  .landing-bit-penguin { bottom: 30px; left: calc(50% - 160px); zoom: 0.8; }
+  .landing-bit-bubble { right: auto; left: 20px; bottom: 292px; max-width: calc(100% - 90px); font-size: 1.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-bit-bubble { animation: none; }
+}

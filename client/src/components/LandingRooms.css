@@ -1,0 +1,52 @@
+.landing-rooms { padding: 0 0 clamp(64px, 7vw, 100px); background: var(--bg-dark); color: var(--text-light); font-variant-numeric: tabular-nums; }
+.landing-rooms :is(h2, h3) { margin: 0; color: inherit; font-family: var(--font-heading); font-weight: 400; line-height: 0.92; text-wrap: balance; }
+.landing-rooms h2 { margin-bottom: 28px; font-size: clamp(2.75rem, 2rem + 2.4vw, 4rem); }
+.landing-rooms p { margin: 0; line-height: 1.55; }
+
+.landing-trail { position: relative; height: 540px; overflow: hidden; border-radius: 6px; background: #394a6c; color: #fff; }
+.landing-trail-view { position: absolute; inset: 0; overflow: hidden; }
+.landing-trail-map { --px: 3px; position: absolute; top: 0; left: calc(50% - 600px); width: calc(400 * var(--px)); height: calc(200 * var(--px)); background: url('/assets/scenery/path-dark.webp') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.landing-trail-map > * { position: absolute; left: calc(var(--x) * var(--px)); top: calc(var(--y) * var(--px)); }
+.landing-trail-dot { --size: 15px; display: grid; place-items: center; width: 34px; height: 34px; margin: -17px; padding: 0; border: 0; background: none; cursor: pointer; }
+.landing-trail-dot::before { width: var(--size); height: var(--size); background: #0b111c; box-shadow: 0 0 0 3px #fff; content: ''; }
+.landing-trail-dot[data-state='done']::before { background: #2fd0b0; }
+.landing-trail-dot[data-state='here']::before { background: #0b63ff; }
+.landing-trail-dot:hover::before { background: #4a8dff; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0b63ff; }
+.landing-trail-dot:focus-visible { outline: 2px solid #fff; outline-offset: 0; }
+.landing-trail-dot:nth-of-type(12) { width: 56px; height: 56px; margin: -46px 0 0 -18px; }
+.landing-trail-dot:nth-of-type(12)::before { display: none; }
+.landing-trail-summit, .landing-trail-climber { pointer-events: none; }
+.landing-trail-summit { height: 44px; margin: -40px 0 0 -10px; }
+.landing-trail .pixel-sprite { display: block; }
+.landing-trail-climber { z-index: 1; width: 58px; height: 59px; margin: -58px 0 0 -29px; transition: left 900ms linear, top 900ms linear; }
+.landing-trail-climber[data-back] .pixel-sprite { transform: scaleX(-1); }
+
+.landing-trail-card { position: absolute; top: 32px; left: 32px; width: 340px; padding: 18px 20px 20px; background: #0b111c; box-shadow: 0 0 0 3px #7fc8e0; }
+.landing-trail-card > p:first-child { color: #a9d7e8; font-size: 0.875rem; }
+.landing-trail-card h3 { min-height: 1.9em; margin: 6px 0 8px; font-size: 2rem; line-height: 0.95; }
+.landing-trail-card > p:nth-of-type(2) { min-height: 3.1em; color: #c5cfdd; }
+.landing-trail-card > div { display: flex; gap: 16px; margin-top: 12px; font-weight: 600; }
+.landing-trail-card nav { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.landing-trail-card nav span { color: #c5cfdd; font: 400 1.5rem/1 var(--font-heading); }
+.landing-trail-card nav button { display: grid; place-items: center; width: 52px; height: 44px; padding: 0; border: 0; background: #26344f; color: #fff; cursor: pointer; transition: background 160ms; }
+.landing-trail-card nav button:hover:not([aria-disabled='true']) { background: #0b63ff; }
+.landing-trail-card nav button[aria-disabled='true'] { opacity: 0.4; cursor: default; }
+.landing-trail-card nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.landing-trail-card .is-easy { color: #56d364; }
+.landing-trail-card .is-medium { color: #e3b341; }
+.landing-trail-card .is-hard { color: #ff8a80; }
+
+.landing-trail-cta { position: absolute; right: 32px; bottom: 32px; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; border-radius: 6px; background: #0b63ff; color: #fff; font-weight: 600; text-decoration: none; transition: background 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.landing-trail-cta:hover { background: #0845b8; }
+.landing-trail-cta:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+
+@media (max-width: 900px) {
+  .landing-trail { display: flex; flex-direction: column; height: auto; background: #0b111c; }
+  .landing-trail-view { position: relative; inset: auto; height: 400px; }
+  .landing-trail-map { --px: 2px; left: clamp(100% - 800px, 50% - var(--follow) * 2px, 0px); transition: left 900ms linear; }
+  .landing-trail-dot { --size: 11px; width: 28px; height: 28px; margin: -14px; }
+  .landing-trail-card { position: static; width: 100%; box-shadow: none; }
+  .landing-trail-cta { position: static; margin: 0 20px 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .landing-trail-climber, .landing-trail-map { transition: none; } }

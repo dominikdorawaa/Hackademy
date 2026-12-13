@@ -8,4 +8,4 @@ Small looping pixel animations generated in PixelLab add life to empty or static
 - Dashboard, recent flags: a waving capture flag on a server box (`capture-flag.png`) next to the empty state text.
 - Room solved: the same flag drops into the success dialog.
 - Unknown address: a 404 page where a small circuit bug (`lost-bug.png`) walks along a dashed line, with links back to the start and to the paths.
-- Landing page: the three "Jak To Działa?" steps use an opening server door, snapping puzzle pieces and a twinkling trophy (`step-room.png`, `step-puzzle.png`, `step-trophy.png`), and the ranked duel card shows two Arena avatars trading a blow, rendered from the avatar atlas.
+- Landing page: the capture flag marks the summit of the room trail and the trophy (`step-trophy.png`) tops the podium. The step scenes and the sample duel are rendered from the avatar atlas.
