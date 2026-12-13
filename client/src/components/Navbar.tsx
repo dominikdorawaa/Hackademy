@@ -278,7 +278,7 @@ const Navbar = () => {
                     href={landingHashHref('arena')}
                     className={landingActiveSection === 'arena' ? 'active' : ''}
                   >
-                    Tryb Rankingowy
+                    Arena
                   </a>
                   <a
                     href={landingHashHref('rooms')}

@@ -2,20 +2,14 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Hero from '../components/Hero';
-import HowItWorks from '../components/HowItWorks';
+import LandingSteps from '../components/LandingSteps';
 import Arena from '../components/Arena';
-import Rooms from '../components/Rooms';
-import Leaderboard from '../components/Leaderboard';
-import Newsletter from '../components/Newsletter';
+import LandingBit from '../components/LandingBit';
+import LandingRooms from '../components/LandingRooms';
+import LandingRanking from '../components/LandingRanking';
 import { LoadingSkeleton, Skeleton } from '../components/common/Skeleton';
 import { toast } from '../components/common/toast';
 import { accountWasDeleted, forgetAccountDeleted } from '../lib/accountDeletion';
-
-const STATIC_LANDING_LEADERBOARD = [
-  { username: 'CyberNinja', points: 12450, title: 'Elitarny pentester' },
-  { username: 'ByteHunter', points: 10120, title: 'Łowca podatności' },
-  { username: 'StackSmash', points: 9820, title: 'Eksploitacja binarna' },
-];
 
 const HomePage = () => {
   const { isAuthenticated, loading } = useAuth();
@@ -52,12 +46,12 @@ const HomePage = () => {
     <div className="landing-page-root">
       <div id="start">
         <Hero />
-        <HowItWorks />
+        <LandingSteps />
       </div>
       <Arena />
-      <Rooms />
-      <Leaderboard players={STATIC_LANDING_LEADERBOARD} guestLanding />
-      <Newsletter />
+      <LandingBit />
+      <LandingRooms />
+      <LandingRanking />
     </div>
   );
 };
