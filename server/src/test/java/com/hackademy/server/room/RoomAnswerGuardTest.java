@@ -29,7 +29,7 @@ class RoomAnswerGuardTest {
     static RoomAnswerGuard guard(Clock clock, boolean enabled, int burst, Duration window) {
         var any = new RateLimitProperties.Rule(1000, 1000, Duration.ofMinutes(1));
         var answers = new RateLimitProperties.Rule(burst, burst, window);
-        var rules = new RateLimitProperties.Rules(any, any, any, any, any, any, any, answers);
+        var rules = new RateLimitProperties.Rules(any, any, any, any, any, any, any, answers, any);
         return new RoomAnswerGuard(new RateLimitProperties(enabled, 100, rules), new RateLimiter(clock, 100));
     }
 

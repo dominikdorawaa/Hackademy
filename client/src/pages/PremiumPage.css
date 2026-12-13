@@ -93,8 +93,16 @@
   color: var(--rm-teal);
 }
 
-.premium-plan .shop-button {
+.premium-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
   margin-top: auto;
+}
+
+.premium-buy .shop-button {
+  text-decoration: none;
 }
 
 .premium-badge {

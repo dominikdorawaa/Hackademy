@@ -301,6 +301,7 @@ class AccountDeletionIntegrationTest extends PostgresIntegrationTest {
                 INSERT INTO subscription_orders (user_id, plan_id, days, coins, price_minor, currency, provider, status, paid_at)
                 VALUES (?, 'monthly', 30, 1000, 2999, 'PLN', 'TEST', 'PAID', now())
                 """, id);
+        jdbcTemplate.update("INSERT INTO promo_code_redemptions (promo_code_id, user_id, days) SELECT id, ?, days FROM promo_codes WHERE code = 'FREE' ON CONFLICT DO NOTHING", id);
     }
 
     private static String report(Account owner) {

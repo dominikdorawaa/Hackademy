@@ -22,6 +22,10 @@ export function cancelSubscriptionOrder(orderId: ApiId, auth: SessionScope) {
   return request<void>(`/api/subscription/orders/${orderId}/cancel`, { method: 'POST', auth, ...json({}) });
 }
 
+export function redeemPromoCode(code: string, auth: SessionScope) {
+  return request<SubscriptionState>('/api/subscription/promo-codes', { method: 'POST', auth, ...json({ code }) });
+}
+
 export function getFriendsOutOfGames(auth: SessionScope, signal?: AbortSignal) {
   return request<number[]>('/api/subscription/friends/out-of-games', { method: 'GET', auth, signal });
 }

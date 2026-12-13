@@ -1,6 +1,7 @@
 package com.hackademy.server.ratelimit;
 
 import com.hackademy.server.bugreport.BugReportController;
+import com.hackademy.server.subscription.SubscriptionController;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -84,6 +85,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
         if (HttpMethod.POST.matches(method) && path.equals(BugReportController.PATH)) {
             return RateLimitGroup.BUG_REPORT;
+        }
+        if (HttpMethod.POST.matches(method) && path.equals(SubscriptionController.PROMO_CODES_PATH)) {
+            return RateLimitGroup.PROMO_CODE;
         }
         return READ_METHODS.contains(method) ? RateLimitGroup.API_READ : RateLimitGroup.API_WRITE;
     }

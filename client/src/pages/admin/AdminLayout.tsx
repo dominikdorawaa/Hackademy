@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Route as RouteIcon,
   Swords,
+  TicketPercent,
   Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -72,6 +73,10 @@ const navigation: NavGroup[] = [
   {
     label: 'Arena',
     items: [{ title: 'Pytania areny', to: '/admin/arena/questions', icon: Swords, match: ['/admin/arena/questions'], adminOnly: true }],
+  },
+  {
+    label: 'Premium',
+    items: [{ title: 'Kody promocyjne', to: '/admin/promo-codes', icon: TicketPercent, match: ['/admin/promo-codes'], adminOnly: true }],
   },
   {
     label: 'Społeczność',

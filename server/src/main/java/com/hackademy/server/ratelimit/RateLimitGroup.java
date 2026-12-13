@@ -4,6 +4,7 @@ public enum RateLimitGroup {
     API_READ(true),
     API_WRITE(true),
     BUG_REPORT(true),
+    PROMO_CODE(true),
     ANONYMOUS(false),
     PUBLIC_BANNER(false),
     WEBSOCKET_HANDSHAKE(false),

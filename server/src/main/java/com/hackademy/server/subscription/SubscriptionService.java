@@ -64,15 +64,20 @@ public class SubscriptionService {
         Paid paid = orders.markPaid(PaymentOrders.Table.SUBSCRIPTION, providerName, reference, "user_id, days, coins",
                 rs -> rs.next() ? new Paid(rs.getLong("user_id"), rs.getInt("days"), rs.getInt("coins")) : null);
         if (paid == null) return false;
+        extend(paid.userId(), paid.days());
+        if (paid.coins() > 0) wallet.creditUpTo(paid.userId(), paid.coins(), WalletTransactionKind.SUBSCRIPTION, REASON);
+        return true;
+    }
+
+    @Transactional
+    public void extend(long userId, int days) {
         LocalDateTime now = LocalDateTime.now(clock);
         jdbc.update("""
                 INSERT INTO subscriptions (user_id, active_until, updated_at) VALUES (?, ?, ?)
                 ON CONFLICT (user_id) DO UPDATE
                 SET active_until = GREATEST(subscriptions.active_until, EXCLUDED.updated_at) + make_interval(days => ?),
                     updated_at = EXCLUDED.updated_at
-                """, paid.userId(), now.plusDays(paid.days()), now, paid.days());
-        if (paid.coins() > 0) wallet.creditUpTo(paid.userId(), paid.coins(), WalletTransactionKind.SUBSCRIPTION, REASON);
-        return true;
+                """, userId, now.plusDays(days), now, days);
     }
 
     @Transactional
