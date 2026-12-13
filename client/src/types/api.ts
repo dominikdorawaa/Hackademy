@@ -666,6 +666,24 @@ export interface SubscriptionOrder {
   test: boolean
 }
 
+export type PromoCodeStatus = 'ACTIVE' | 'DISABLED' | 'EXPIRED' | 'USED_UP'
+
+export interface PromoCode {
+  id: number
+  code: string
+  days: number
+  maxUses: number | null
+  usedCount: number
+  expiresOn: string | null
+  active: boolean
+  status: PromoCodeStatus
+  createdAt: ApiDateTime
+}
+
+export type PromoCodeUpdateRequest = Pick<PromoCode, 'days' | 'maxUses' | 'expiresOn'>
+
+export type PromoCodeCreateRequest = PromoCodeUpdateRequest & Pick<PromoCode, 'code'>
+
 export type WalletTransactionKind ='PURCHASE' | 'TOP_UP' | 'ADMIN' | 'SUBSCRIPTION'
 
 export interface WalletTransaction {

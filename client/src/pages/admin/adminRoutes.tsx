@@ -6,6 +6,7 @@ import AdminLayout from './AdminLayout';
 const DashboardPage = lazy(() => import('./DashboardPage'));
 const UsersPage = lazy(() => import('./UsersPage'));
 const BugReportsPage = lazy(() => import('./BugReportsPage'));
+const PromoCodesPage = lazy(() => import('./PromoCodesPage'));
 const RoomsPage = lazy(() => import('./RoomsPage'));
 const RoomEditorPage = lazy(() => import('./RoomEditorPage'));
 const PathsPage = lazy(() => import('./PathsPage'));
@@ -26,6 +27,7 @@ const adminRoutes = (
     <Route index element={<AdminOnly><DashboardPage /></AdminOnly>} />
     <Route path="users" element={<AdminOnly><UsersPage /></AdminOnly>} />
     <Route path="bug-reports" element={<AdminOnly><BugReportsPage /></AdminOnly>} />
+    <Route path="promo-codes" element={<AdminOnly><PromoCodesPage /></AdminOnly>} />
     <Route path="arena/questions" element={<AdminOnly><ArenaQuestionsPage /></AdminOnly>} />
     <Route path="preview/rooms/:id" element={<RoomPage preview />} />
     <Route path="preview/paths/:id" element={<PathDetailPage preview />} />

@@ -85,6 +85,10 @@ application:
         burst: 5
         limit: 5
         window: 5m
+      promo-code:
+        burst: 10
+        limit: 10
+        window: 1m
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:${FRONTEND_URL:http://localhost:5173}}
   clerk:

@@ -1,20 +1,14 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Crown } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useShop } from '../context/ShopContext';
+import { PremiumPerks } from '../components/shop/PremiumPerks';
 import { useSubscription } from '../hooks/useSubscription';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { cancelSubscriptionOrder, orderSubscription, payTestSubscription } from '../services/subscriptionApi';
-import { errorMessage } from '../services/shopApi';
-import { toast } from '../components/common/toast';
 import { formatBytes, formatMoney } from '../lib/bytes';
 import { formatUntil } from '../lib/premium';
-import type { SubscriptionOrder, SubscriptionState } from '../types/api';
+import type { SubscriptionState } from '../types/api';
 import '../components/room/room.css';
 import './ShopPage.css';
 import './PremiumPage.css';
-
 
 function StatusLine({ subscription }: { subscription: SubscriptionState }) {
   if (subscription.staff) return <p className="premium-status is-active"><Crown aria-hidden="true" />Jako członek zespołu masz pełny dostęp bez subskrypcji.</p>;
@@ -25,55 +19,11 @@ function StatusLine({ subscription }: { subscription: SubscriptionState }) {
 }
 
 export default function PremiumPage() {
-  const { sessionKey, refreshUser } = useAuth();
-  const { refresh: refreshShop } = useShop();
-  const { subscription, status, refresh, replace } = useSubscription();
-  const [order, setOrder] = useState<SubscriptionOrder | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { subscription, status, refresh } = useSubscription();
   const id = useId();
-  const auth = { sessionKey };
-
-  const run = async (work: () => Promise<void>) => {
-    setBusy(true);
-    try { await work(); }
-    catch { toast.error('Nie udało się połączyć z serwerem.'); }
-    finally { setBusy(false); }
-  };
-
-  const start = () => run(async () => {
-    if (!subscription) return;
-    const response = await orderSubscription(subscription.plan.id, auth);
-    if (!response.ok) { toast.error(await errorMessage(response, 'Nie udało się rozpocząć zakupu.')); return; }
-    const created = await response.json();
-    if (created.redirectUrl) window.location.assign(created.redirectUrl);
-    else setOrder(created);
-  });
-
-  const payTest = () => run(async () => {
-    if (!order) return;
-    const response = await payTestSubscription(order.id, auth);
-    if (!response.ok) {
-      toast.error(await errorMessage(response, 'Płatność się nie udała. Spróbuj ponownie albo anuluj zamówienie.'));
-      if (response.status === 409 || response.status === 404) { setOrder(null); refresh(); }
-      return;
-    }
-    setOrder(null);
-    replace(await response.json());
-    refreshShop();
-    void refreshUser();
-    toast.success(`Premium aktywne. Na Twoje konto trafiło ${formatBytes(order.coins)}.`);
-  });
-
-  const cancel = () => run(async () => {
-    if (!order) return;
-    const pending = order;
-    setOrder(null);
-    const response = await cancelSubscriptionOrder(pending.id, auth);
-    if (!response.ok) toast.error(await errorMessage(response, 'Nie udało się anulować zamówienia.'));
-  });
-
   const plan = subscription?.plan;
   const limit = subscription?.arena.dailyLimit ?? 5;
+  const buyLabel = subscription?.staff ? 'Przetestuj zakup' : subscription?.active ? `Przedłuż o ${plan?.days} dni` : 'Kup Premium';
 
   return <div className="room-tokens shop-page premium-page">
     <section className="shop-hero is-compact" aria-labelledby={`${id}-title`}>
@@ -106,32 +56,16 @@ export default function PremiumPage() {
           {plan && <li className="premium-plan is-featured">
             <h2><Crown aria-hidden="true" />Premium</h2>
             <p className="premium-price">{formatMoney(plan.priceMinor, plan.currency)} <span>za {plan.days} dni</span></p>
-            <ul className="premium-perks">
-              <li><Check aria-hidden="true" />Wszystkie rozdziały każdej ścieżki</li>
-              <li><Check aria-hidden="true" />Arena bez dziennego limitu</li>
-              <li><Check aria-hidden="true" />{formatBytes(plan.coins)} do Sklepu przy każdym zakupie</li>
-            </ul>
-            {!subscription.staff && <button type="button" className="shop-button is-primary" disabled={busy || subscription.payments === 'off'} onClick={() => void start()}>
-              {subscription.active ? `Przedłuż o ${plan.days} dni` : 'Kup Premium'}
-            </button>}
+            <PremiumPerks bytes={`${formatBytes(plan.coins)} do Sklepu przy każdym zakupie`} />
+            <div className="premium-buy">
+              {(!subscription.staff || subscription.payments === 'test') && (subscription.payments === 'off'
+                ? <button type="button" className="shop-button is-primary" disabled>{buyLabel}</button>
+                : <Link className="shop-button is-primary" to="/premium/checkout">{buyLabel}</Link>)}
+              <Link className="shop-link" to="/premium/checkout">Mam kod promocyjny</Link>
+            </div>
           </li>}
         </ul>
       </>}
     </div>
-
-    <AlertDialog open={order !== null}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Płatność testowa</AlertDialogTitle>
-          <AlertDialogDescription>
-            {order ? `Premium na ${order.days} dni za ${formatMoney(order.priceMinor, order.currency)}, razem z ${formatBytes(order.coins)}. To tylko test, prawdziwe płatności podłączymy później.` : ''}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy} onClick={() => void cancel()}>Anuluj zamówienie</AlertDialogCancel>
-          <AlertDialogAction disabled={busy} onClick={() => void payTest()}>Zapłać testowo</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </div>;
 }

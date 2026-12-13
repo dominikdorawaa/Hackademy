@@ -247,6 +247,7 @@ Backend ogranicza ruch filtrem `RateLimitFilter` (#132) niezależnie od reguły 
 | `public-banner` | adres IP | 1000 | 1000 na minutę | bannery ścieżek ładowane przez `<img>` bez tokenu |
 | `websocket-handshake` | adres IP | 540 | 540 na minutę | `/ws/info` i otwarcie WebSocket |
 | `websocket-transport` | adres IP | 600 | 3600 na minutę | pozostałe żądania SockJS (`xhr_send`, `xhr`, `xhr_streaming`) |
+| `promo-code` | konto Clerka | 10 | 10 na minutę | aktywacja kodu promocyjnego, `POST /api/subscription/promo-codes` |
 | `room-answer` | konto i pokój | 5 | 5 na 5 minut | tylko błędne flagi i odpowiedzi na pytania zadań w jednym pokoju |
 
 - Limit to token bucket: burst to pojemność, próg to tempo odnawiania. Nie liczymy `/health`, `/` ani preflight CORS (`OPTIONS`). Statyczny frontend serwuje Cloudflare Pages.

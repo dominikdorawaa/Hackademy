@@ -14,6 +14,9 @@ import type {
     PathAdminDetailDto,
     PathMetaRequest,
     PathSummaryDto,
+    PromoCode,
+    PromoCodeCreateRequest,
+    PromoCodeUpdateRequest,
     Role,
     RoomAdminDto,
     RoomAdminSummaryDto,
@@ -63,6 +66,21 @@ export const updateBugReportStatus = (id: ApiId, status: BugReportStatus, sessio
 
 export const deleteBugReport = (id: ApiId, sessionKey: string | null) =>
     request<void>(`/bug-reports/${id}`, { method: 'DELETE', sessionKey });
+
+export const getPromoCodes = async (sessionKey: string | null) =>
+    await request<PromoCode[]>('/promo-codes', { method: 'GET', sessionKey }) ?? [];
+
+export const createPromoCode = (data: PromoCodeCreateRequest, sessionKey: string | null) =>
+    request<PromoCode>('/promo-codes', { method: 'POST', sessionKey, body: JSON.stringify(data) });
+
+export const updatePromoCode = (id: ApiId, data: PromoCodeUpdateRequest, sessionKey: string | null) =>
+    request<PromoCode>(`/promo-codes/${id}`, { method: 'PUT', sessionKey, body: JSON.stringify(data) });
+
+export const setPromoCodeActive = (id: ApiId, active: boolean, sessionKey: string | null) =>
+    request<PromoCode>(`/promo-codes/${id}/active`, { method: 'PUT', sessionKey, body: JSON.stringify({ active }) });
+
+export const deletePromoCode = (id: ApiId, sessionKey: string | null) =>
+    request<void>(`/promo-codes/${id}`, { method: 'DELETE', sessionKey });
 
 export interface ArenaQuestionFilters { query?: string; category?: ArenaQuestionCategory | ''; difficulty?: ArenaQuestionDifficulty | '' }
 

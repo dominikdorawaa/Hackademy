@@ -36,7 +36,7 @@ class RateLimitFilterTest {
     };
 
     private RateLimitFilter filter(boolean enabled) {
-        var rules = new RateLimitProperties.Rules(ONE, ONE, TWO, TWO, ONE, TWO, ONE, ONE);
+        var rules = new RateLimitProperties.Rules(ONE, ONE, TWO, TWO, ONE, TWO, ONE, ONE, ONE);
         return new RateLimitFilter(new RateLimitProperties(enabled, 100, rules), new RateLimiter(clock, 100), decoder);
     }
 
@@ -51,6 +51,7 @@ class RateLimitFilterTest {
             "PATCH, /api/user/me, true, API_WRITE",
             "DELETE, /api/friends/2, true, API_WRITE",
             "POST, /api/bug-reports, true, BUG_REPORT",
+            "POST, /api/subscription/promo-codes, true, PROMO_CODE",
             "POST, /api/bug-reports, false, ANONYMOUS",
             "GET, /api/bug-reports, true, API_READ",
             "POST, /api/bug-reports/1, true, API_WRITE",
