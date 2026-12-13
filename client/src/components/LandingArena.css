@@ -1,0 +1,288 @@
+.landing-arena {
+  position: relative;
+  padding: clamp(64px, 7vw, 100px) 0;
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+
+.landing-arena :is(h2, h3, h4) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.landing-arena p { margin: 0; line-height: 1.6; text-wrap: pretty; }
+
+.landing-arena-lead { font-size: 1.125rem; }
+.landing-arena .landing-arena-lead { margin-bottom: 28px; }
+.landing-arena h2 { margin-bottom: 12px; font-size: clamp(2.75rem, 2rem + 2.4vw, 4rem); line-height: 0.92; }
+
+/* A sprite frame is 64 px with the feet 9 px above its bottom edge and the fists 28 px above the feet. */
+.landing-fighter { --feet: calc(9px * var(--scale)); width: calc(64px * var(--scale)); height: calc(64px * var(--scale)); }
+.landing-fighter.is-rival { transform: scaleX(-1); }
+.landing-fighter .avatar-sprite { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+.landing-duel {
+  --scale: 5;
+  --ground: 34px;
+  --inset: 9;
+  --side: calc(var(--inset) * 1% - 8px * var(--scale));
+  --reach: calc(100cqw - 2 * (var(--inset) * 1cqw + 24px * var(--scale)));
+  container-type: inline-size;
+  position: relative;
+  height: 470px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #1d4a63 url('/assets/arena/stages/server-room-arena.png') center 40% / max(1200px, 100%) auto no-repeat;
+  color: #fff;
+  image-rendering: pixelated;
+}
+
+.landing-duel > :is(.landing-fighter, .landing-duel-rival) { position: absolute; bottom: calc(var(--ground) - 9px * var(--scale)); }
+.landing-duel > .landing-fighter { left: var(--side); }
+.landing-duel-rival { right: var(--side); }
+.landing-duel-rival[data-phase='enter'] { animation: landing-enter 1100ms linear; }
+.landing-duel-rival[data-phase='drag'] { animation: landing-haul 3600ms linear forwards; }
+
+/* Bit arrives from the edge and hauls the loser out, as after a real duel. */
+.landing-duel-bit {
+  position: absolute;
+  right: calc(-19.5px * var(--scale));
+  bottom: calc(9px * var(--scale));
+  width: calc(32px * var(--scale));
+  height: calc(32px * var(--scale));
+  background: url('/assets/arena/referee/referee-drag.png') 0 0 / 800% 100% no-repeat;
+  image-rendering: pixelated;
+  transform: scaleX(-1);
+  animation: landing-bit-step 1.4s steps(8, jump-none) infinite;
+}
+
+[data-phase='arrive'] .landing-duel-bit { animation: landing-bit-step 1.4s steps(8, jump-none) infinite reverse, landing-bit-arrive 1700ms linear both; }
+
+@keyframes landing-bit-step { to { background-position-x: 100%; } }
+@keyframes landing-bit-arrive { from { translate: calc(45px * var(--scale)) 0; } }
+@keyframes landing-enter { from { transform: translateX(calc(80px * var(--scale))); } }
+@keyframes landing-haul { to { transform: translateX(calc(80px * var(--scale))); } }
+
+.landing-duel-plate {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+  width: 22%;
+  padding: 12px 14px 14px;
+  background: #0b111c;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.landing-duel-plate.is-me { left: 20px; }
+.landing-duel-plate.is-rival { right: 20px; }
+.landing-duel-portrait { display: block; width: 28px; height: 28px; border: 2px solid #4a8dff; background: #0b111c; object-fit: cover; }
+.landing-duel-portrait.is-rival { border-color: #ff2d55; }
+.landing-duel-plate .landing-duel-portrait { grid-row: 1 / 3; width: 44px; height: 44px; }
+.landing-duel-hp { grid-column: 2 / -1; height: 10px; background: #26344f; }
+.landing-duel-hp > span { display: block; height: 100%; background: #4a8dff; transform-origin: left; transition: transform 320ms steps(6, end); }
+.is-rival .landing-duel-hp > span { background: #ff2d55; transform-origin: right; }
+
+.landing-duel-screen {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: min(47%, 540px);
+  min-height: 224px;
+  padding: 16px 18px 18px;
+  background: #0b111c;
+  box-shadow: 0 0 0 3px #7fc8e0, 0 0 0 9px #16324a;
+  transform: translateX(-50%);
+}
+
+.landing-duel-round { display: flex; justify-content: space-between; gap: 12px; color: #a9d7e8; font-size: 0.875rem; }
+.landing-arena .landing-duel-question { min-height: 2.8em; margin: 8px 0 14px; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+.landing-duel-screen ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.landing-duel-screen li { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 7px 10px 7px 7px; background: #1f2b42; font-size: 0.875rem; line-height: 1.35; }
+.landing-duel-screen li[data-verdict='correct'] { background: #0a7d68; }
+.landing-duel-screen li[data-verdict='wrong'] { background: #a3203c; }
+.landing-duel-letter { display: grid; flex: none; place-items: center; width: 28px; height: 28px; background: #33425f; font-weight: 700; }
+.landing-duel-pickers { display: flex; flex: none; gap: 4px; animation: landing-pick 260ms steps(4, end); }
+@keyframes landing-pick { from { transform: scale(0); } 70% { transform: scale(1.25); } }
+.landing-duel-screen[data-message] { display: grid; place-items: center; }
+.landing-arena .landing-duel-ko { font-family: var(--font-heading); font-size: 2.75rem; line-height: 1; text-align: center; text-wrap: balance; }
+
+.landing-duel-shot { position: absolute; inset: 0; pointer-events: none; }
+.landing-duel-shot.from-rival { transform: scaleX(-1); }
+.landing-duel-shot > * { position: absolute; left: calc(var(--inset) * 1% + 24px * var(--scale)); bottom: calc(var(--ground) + 28px * var(--scale)); max-width: none; }
+
+.landing-duel-packet {
+  width: 75px;
+  margin-bottom: -20px;
+  opacity: 0;
+  animation: landing-packet 510ms linear 480ms;
+}
+
+.landing-duel-burst {
+  width: 125px;
+  margin: 0 0 -65px -62px;
+  opacity: 0;
+  translate: var(--reach) 0;
+  animation: landing-burst 420ms steps(4, end) 990ms;
+}
+
+.landing-duel-damage {
+  margin-bottom: calc(20px * var(--scale));
+  color: #ffe066;
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  line-height: 1;
+  opacity: 0;
+  translate: calc(var(--reach) - 50%) 0;
+  animation: landing-damage 1200ms cubic-bezier(0.16, 1, 0.3, 1) 990ms;
+}
+
+.from-rival .landing-duel-damage { scale: -1 1; }
+
+.landing-duel-shot[data-still] > * { animation: none !important; }
+.landing-duel-shot[data-still] .landing-duel-packet { opacity: 1; translate: calc(var(--reach) * 0.55) 0; }
+
+@keyframes landing-packet {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 1; translate: calc(var(--reach) - 75px) 0; }
+}
+
+@keyframes landing-burst {
+  0% { opacity: 1; scale: 0.4; }
+  100% { opacity: 0; scale: 1.4; }
+}
+
+@keyframes landing-damage {
+  0% { opacity: 1; transform: translateY(16px); }
+  70% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+
+.landing-leagues {
+  display: grid;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg-panel);
+}
+
+.landing-leagues > * { grid-area: 1 / 1; }
+.landing-leagues-text { z-index: 1; align-self: start; width: 58%; padding: 28px 0 0 28px; }
+.landing-arena h3 { font-size: clamp(2.25rem, 1.6rem + 1.6vw, 3rem); line-height: 0.95; }
+.landing-leagues-text p { max-width: 50ch; margin-top: 10px; }
+
+.landing-leagues-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  margin-top: 20px;
+  padding: 0 26px;
+  border-radius: 6px;
+  background: var(--primary-blue);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-leagues-cta:hover { background: #0845b8; }
+.landing-leagues-cta:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.landing-leagues ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  min-height: 430px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-arena .landing-league-here {
+  position: relative;
+  width: max-content;
+  margin: 0 0 14px 18px;
+  padding: 8px 12px 9px;
+  background: var(--text-light);
+  color: var(--bg-dark);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.landing-league-here::after {
+  position: absolute;
+  top: 100%;
+  left: 18px;
+  width: 12px;
+  height: 8px;
+  background: linear-gradient(var(--text-light) 50%, transparent 50%), linear-gradient(var(--text-light), var(--text-light)) 50% 0 / 4px 100% no-repeat;
+  content: '';
+}
+
+.landing-league-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  height: calc(86px + var(--step) * 62px);
+  padding: 18px;
+  background: var(--step-bg);
+  color: #fff;
+}
+
+.landing-leagues li:nth-child(1) { --step: 0; --step-bg: #0b63ff; }
+.landing-leagues li:nth-child(2) { --step: 1; --step-bg: #1c2b47; }
+.landing-leagues li:nth-child(3) { --step: 2; --step-bg: #213354; }
+.landing-leagues li:nth-child(4) { --step: 3; --step-bg: #273c63; }
+.landing-leagues li:nth-child(5) { --step: 4; --step-bg: #2d4672; }
+.landing-league-step img { flex: none; width: 48px; height: 48px; image-rendering: pixelated; }
+.landing-arena h4 { font-size: 1.625rem; line-height: 1; white-space: nowrap; }
+.landing-league-step p { margin-top: 3px; font-size: 0.875rem; line-height: 1.4; }
+
+@media (max-width: 1100px) {
+  .landing-duel { --scale: 4; }
+  .landing-league-step { flex-direction: column; gap: 6px; height: calc(128px + var(--step) * 50px); padding: 14px; }
+  .landing-arena h4 { font-size: 1.375rem; }
+  .landing-leagues ol { min-height: 470px; }
+}
+
+@media (max-width: 760px) {
+  .landing-duel { --scale: 3; --inset: 7; --ground: 22px; height: 500px; background-size: auto 720px; }
+  .landing-duel-plate { top: 12px; width: calc(50% - 18px); padding: 10px 12px 12px; font-size: 1.375rem; }
+  .landing-duel-plate.is-me { left: 12px; }
+  .landing-duel-plate.is-rival { right: 12px; }
+  .landing-duel-screen { top: 88px; width: calc(100% - 42px); min-height: 222px; padding: 14px; }
+  .landing-arena .landing-duel-question { min-height: 4.2em; margin-block: 6px 10px; font-size: 1rem; }
+  .landing-duel-plate { grid-template-columns: 1fr auto; }
+  .landing-duel-plate .landing-duel-portrait { display: none; }
+  .landing-duel-hp { grid-column: 1 / -1; }
+  .landing-duel-screen li { gap: 7px; padding: 6px; font-size: 0.8125rem; }
+  .landing-duel-letter, .landing-duel-pickers .landing-duel-portrait { width: 24px; height: 24px; }
+  .landing-duel-packet { width: 45px; margin-bottom: -12px; }
+  .landing-duel-burst { width: 75px; margin: 0 0 -39px -37px; }
+
+  .landing-leagues > * { grid-area: auto; }
+  .landing-leagues-text { width: 100%; padding: 24px 20px 0; }
+  .landing-leagues-cta { display: flex; }
+  .landing-leagues ol { display: flex; flex-direction: column-reverse; align-items: flex-start; min-height: 0; margin-top: 24px; }
+  .landing-leagues li { position: relative; width: calc(60% + var(--step) * 10%); }
+  .landing-league-step { flex-direction: row; align-items: center; gap: 12px; height: 72px; padding: 0 20px; }
+  .landing-arena .landing-league-here { position: absolute; bottom: 15px; left: calc(100% + 14px); margin: 0; font-size: 1.25rem; }
+  .landing-league-here::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-duel-hp > span { transition: none; }
+  .landing-duel-pickers { animation: none; }
+}
