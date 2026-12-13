@@ -47,11 +47,11 @@
 .lr-board strong { font-weight: 650; overflow-wrap: anywhere; }
 .lr-board small { color: var(--lr-muted); font-size: 0.8125rem; }
 .lr-loading { height: 440px; }
+.lr-error { margin: 0; }
 .lr-free { display: block; border: 2px dashed var(--lr-line); }
 .lr-score { color: var(--lr-muted); font-size: 0.8125rem; white-space: nowrap; }
 .lr-score b { color: var(--lr-ink); font: 400 1.75rem/1 var(--font-heading); }
 
-/* Podium */
 .lr-podium {
   display: flex;
   align-items: flex-end;
@@ -87,7 +87,6 @@
   font: 400 3rem/1 var(--font-heading);
 }
 
-/* Miejsca pod podium */
 .lr-side { display: flex; flex-direction: column; border-left: 1px solid var(--lr-line); }
 .lr-rows { display: flex; flex: 1; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .lr-rows li { display: flex; flex: 1; align-items: center; gap: 14px; min-height: 74px; padding: 12px 24px; border-bottom: 1px solid var(--lr-line); }

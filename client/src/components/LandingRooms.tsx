@@ -11,7 +11,6 @@ import './LandingRooms.css';
 export const ROOMS = LANDING_PATH.chapters.flatMap(chapter => chapter.rooms.map(room => ({ ...room, chapter: chapter.title })));
 const DIFFICULTY: Record<string, string> = { EASY: 'Łatwy', MEDIUM: 'Średni', HARD: 'Trudny' };
 
-// One point per room, in pixels of the 400 x 200 mountain scene.
 export const TRAIL: [number, number][] = [[112, 163], [76, 158], [98, 148], [132, 138], [163, 130], [178, 112], [191, 94], [201, 77], [211, 61], [221, 46], [231, 31], [251, 24]];
 const SUMMIT = TRAIL.length - 1;
 const FLAG: [number, number] = [240, 17];
@@ -21,21 +20,18 @@ const at = ([x, y]: [number, number]) => ({ '--x': x, '--y': y }) as CSSProperti
 
 export default function LandingRooms() {
   const ref = useRef<HTMLDivElement>(null);
-  const { step, picked, still, go } = useSteps(TRAIL_MS, ref, 0);
-  const [cameFrom, setCameFrom] = useState(0);
+  const { step, still, go } = useSteps(TRAIL_MS, ref, 0);
   const room = ROOMS[step];
   const top = step === SUMMIT;
-  const previous = picked ? cameFrom : Math.max(0, step - 1);
-  const back = TRAIL[step][0] < TRAIL[previous][0];
   const [reached, setReached] = useState(0);
   const walking = !still && reached !== step;
+  const back = walking && TRAIL[step][0] < TRAIL[reached][0];
   useEffect(() => {
     const timer = setTimeout(() => setReached(step), WALK_MS);
     return () => clearTimeout(timer);
   }, [step]);
   const visit = (index: number) => {
-    setCameFrom(step);
-    go(index);
+    if (index >= 0 && index <= SUMMIT) go(index);
   };
   return (
     <section id="rooms" className="landing-rooms">
@@ -58,9 +54,9 @@ export default function LandingRooms() {
             <p>{room.about}</p>
             <div><span className={`is-${room.difficulty.toLowerCase()}`}>{DIFFICULTY[room.difficulty]}</span><span>{room.points} XP</span></div>
             <nav aria-label="Pokoje na szlaku">
-              <button type="button" aria-label="Poprzedni pokój" disabled={step === 0} onClick={() => visit(step - 1)}><ChevronLeft aria-hidden="true" /></button>
+              <button type="button" aria-label="Poprzedni pokój" aria-disabled={step === 0} onClick={() => visit(step - 1)}><ChevronLeft aria-hidden="true" /></button>
               <span>{step + 1}/{ROOMS.length}</span>
-              <button type="button" aria-label="Następny pokój" disabled={top} onClick={() => visit(step + 1)}><ChevronRight aria-hidden="true" /></button>
+              <button type="button" aria-label="Następny pokój" aria-disabled={top} onClick={() => visit(step + 1)}><ChevronRight aria-hidden="true" /></button>
             </nav>
           </div>
           <Link to="/register" className="landing-trail-cta">Zacznij wspinaczkę</Link>

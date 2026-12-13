@@ -1,5 +1,5 @@
 .landing-steps { padding: clamp(64px, 7vw, 100px) 0 0; background: var(--bg-dark); color: var(--text-light); font-variant-numeric: tabular-nums; }
-.landing-steps :is(h2, h3) { margin: 0; color: inherit; font-family: var(--font-heading); font-weight: 400; line-height: 0.95; text-wrap: balance; }
+.landing-steps h2 { margin: 0; color: inherit; font-family: var(--font-heading); font-weight: 400; line-height: 0.95; text-wrap: balance; }
 .landing-steps h2 { margin-bottom: 28px; font-size: clamp(2.75rem, 2rem + 2.4vw, 4rem); line-height: 0.92; }
 
 .landing-steps-screen { position: relative; height: 490px; overflow: hidden; border-radius: 6px; background: #0b111c; color: #fff; image-rendering: pixelated; }
@@ -12,7 +12,6 @@
 .landing-steps-world .is-learn { background-image: url('/assets/scenery/learn-dark.webp'); }
 .landing-steps-world .is-ranking { background-image: url('/assets/scenery/ranking-dark.webp'); background-position-y: bottom -86px; }
 
-/* A 64 px frame has the feet 9 px above its bottom edge. */
 .landing-steps-screen { --scale: 6; --me: 64%; }
 .landing-steps-player { position: absolute; bottom: 34px; left: var(--me); width: calc(64px * var(--scale)); margin-left: calc(-32px * var(--scale)); }
 .landing-steps-player[data-back] .landing-steps-figure { transform: scaleX(-1); }
@@ -68,7 +67,6 @@
 .landing-steps-acts button > span { display: block; margin-top: 5px; color: #c5cfdd; line-height: 1.45; }
 .landing-steps-acts button[aria-pressed='true'] > span { color: #fff; }
 
-/* Menu cursor: a pixel arrow built from three bars. */
 .landing-steps-acts button::before {
   position: absolute;
   top: 18px;
@@ -85,7 +83,6 @@
 
 .landing-steps-acts button:is(:hover, :focus-visible, [aria-pressed='true'])::before { opacity: 1; }
 
-/* Beside the menu there is no room for the flag field in one row, so it moves under the level bar. */
 @media (min-width: 861px) and (max-width: 1180px) {
   .landing-steps-screen { --me: 56%; }
   .landing-steps-panel { top: 114px; right: 24px; width: 290px; padding: 12px 14px 14px; }

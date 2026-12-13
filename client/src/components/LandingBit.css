@@ -29,10 +29,8 @@
 
 .landing-bit-penguin { position: absolute; bottom: 48px; left: calc(50% - 150px); width: 320px; height: 320px; }
 .landing-bit-penguin .pixel-sprite { display: block; margin: 0 auto; }
-/* The 64 px sheets keep the feet 2 px lower and 1.5 px further left than the 59 px ones. */
 .landing-bit-penguin[data-tall] .pixel-sprite { transform: translate(7.5px, -10px); }
 
-/* Speech bubble drawn on the same pixel grid as Bit. */
 .landing-bit-bubble {
   position: absolute;
   z-index: 1;

@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AvatarSprite } from './arena/avatar/AvatarSprite';
 import { AVATAR_ATLASES, KNOCKED_OUT, runFrames, victoryDance } from './arena/avatar/fighters';
 import { useAvatarAtlas } from './arena/avatar/useAvatarAtlas';
 import { DEFAULT_AVATAR, toAvatarConfig } from './arena/avatar/avatarModel';
 import type { Avatar } from './arena/avatar/avatarModel';
 import UserAvatar from './UserAvatar';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useVisible } from './landingMotion';
 
 type Side = 'me' | 'rival';
 interface Pose { key: string; frames: number[]; loop: boolean }
@@ -12,22 +14,17 @@ interface Pose { key: string; frames: number[]; loop: boolean }
 const FRAME_MS = 110;
 const idle = (count: number) => Array<number>(count).fill(0);
 const row = (index: number, count = 8) => Array.from({ length: count }, (_, column) => index * 9 + column + 1);
-// The hit fighter waits this many frames for the packet to cross the stage.
 const FLIGHT_FRAMES = 9;
 const IDLE: Pose = { key: 'idle', frames: [0], loop: true };
-// Frame 38 tilts the head so far that the hair frays, so the flinch skips it.
 const HURT = [37, 39, 39, 40];
-// The Crab turns to face the viewer once and turns back before the next rival runs in.
 const { turn: TURN, loop: CRAB } = victoryDance('crab');
 const VICTORY = [...TURN, ...CRAB, ...CRAB, ...CRAB.slice(0, 8), ...[...TURN].reverse(), 0];
 
 export const DUEL_FIGHTERS: Record<Side, Avatar> = {
-  // The cap keeps its shape from the side and from the front, while the short hair changes length between the two.
   me: { ...DEFAULT_AVATAR, outfit: 'bluza', hair: 'krotkie', hat: 'daszek', colors: { hair: 'brazowe', skin: 'jasna', top: 'granatowy', bottom: 'grafitowy', shoes: 'bialy', hat: '#2f74ff' } },
   rival: { ...DEFAULT_AVATAR, outfit: 'dres', hair: 'kucyk', hat: 'brak', colors: { hair: 'rude', skin: 'oliwkowa', top: 'bordowy', bottom: 'granatowy', shoes: 'bialy', hat: 'czerwony' } },
 };
 
-// Real questions from the arena bank. The blows are stronger than in a real duel, so the whole match fits into two rounds.
 export const DUEL_ROUNDS: { category: string; question: string; answers: string[]; correct: number; picks: Record<Side, number>; damage: Record<Side, number> }[] = [
   { category: 'Linux', question: 'Plik ma tryb 640. Jakie prawa ma grupa właścicielska?', answers: ['Odczyt i zapis', 'Tylko odczyt', 'Odczyt i wykonanie', 'Brak uprawnień'], correct: 1, picks: { me: 1, rival: 1 }, damage: { me: 35, rival: 55 } },
   { category: 'Blue Team', question: 'Atak wystąpił, lecz reguła go nie wykryła. Jak nazywa się taki wynik detekcji?', answers: ['False negative', 'True negative', 'False positive', 'True positive'], correct: 0, picks: { me: 0, rival: 2 }, damage: { me: 0, rival: 45 } },
@@ -39,20 +36,8 @@ const other = (side: Side): Side => side === 'me' ? 'rival' : 'me';
 type Phase = 'enter' | 'question' | 'blow' | 'landed' | 'arrive' | 'drag';
 export const PHASE_MS: Record<Phase, number> = { enter: 1100, question: 2200, blow: FLIGHT_FRAMES * FRAME_MS, landed: 1600, arrive: 1800, drag: 3600 };
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-// Without motion the duel rests on its clearest moment: my right answer flies at the rival who got it wrong.
 const STILL: { turn: number; phase: Phase } = { turn: 1, phase: 'blow' };
 const STILL_FRAMES: Record<Side, number> = { me: 14, rival: 39 };
-const prefersStill = () => document.documentElement.dataset.reducedMotion === 'true'
-  || (typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_QUERY).matches);
-const subscribeStill = (onChange: () => void) => {
-  const query = typeof window.matchMedia === 'function' ? window.matchMedia(REDUCED_MOTION_QUERY) : null;
-  const observer = new MutationObserver(onChange);
-  query?.addEventListener('change', onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduced-motion'] });
-  return () => { query?.removeEventListener('change', onChange); observer.disconnect(); };
-};
-export const useStill = () => useSyncExternalStore(subscribeStill, prefersStill, () => false);
 
 export function DuelFighter({ side, pose = IDLE, still }: { side: Side; pose?: Pose; still: boolean }) {
   const look = DUEL_FIGHTERS[side];
@@ -81,21 +66,10 @@ function Plate({ side, hp }: { side: Side; hp: number }) {
   );
 }
 
-function usePlaying() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.2 });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return { ref, visible };
-}
-
 export default function LandingDuel() {
-  const still = useStill();
-  const { ref, visible } = usePlaying();
+  const still = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useVisible(ref);
   const [state, setState] = useState<{ turn: number; phase: Phase }>({ turn: 0, phase: 'question' });
   useEffect(() => {
     if (still || !visible) return;

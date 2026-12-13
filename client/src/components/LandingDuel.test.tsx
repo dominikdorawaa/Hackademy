@@ -1,11 +1,16 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import LandingDuel, { DUEL_ROUNDS, PHASE_MS } from './LandingDuel';
 
 vi.mock('./arena/avatar/useAvatarAtlas', () => ({ useAvatarAtlas: () => ({ atlas: 'blob:atlas', front: null }), useAvatarPortrait: () => 'blob:portrait' }));
 
 const ROUND_MS = PHASE_MS.question + PHASE_MS.blow + PHASE_MS.landed;
 const pass = (ms: number) => { for (let left = ms; left > 0; left -= 10) act(() => { vi.advanceTimersByTime(10); }); };
+function StopMotion() {
+  const { setReducedMotion } = useTheme();
+  return <button type="button" onClick={() => setReducedMotion(true)}>Stop</button>;
+}
 const fighter = (name: string) => screen.getByRole('img', { name, hidden: true });
 
 function mockSystemMotion(reduce: boolean) {
@@ -26,6 +31,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  localStorage.removeItem('app-reduced-motion');
   delete document.documentElement.dataset.reducedMotion;
 });
 
@@ -87,11 +93,11 @@ it('stops the duel when the system asks for reduced motion mid view', () => {
   expect(document.querySelector('.landing-duel')?.innerHTML).toBe(resting);
 });
 
-it('stops the duel when the app motion setting changes', async () => {
+it('stops the duel when the app motion setting changes', () => {
   mockSystemMotion(false);
-  render(<LandingDuel />);
+  render(<ThemeProvider><LandingDuel /><StopMotion /></ThemeProvider>);
   pass(PHASE_MS.question + 300);
-  await act(async () => { document.documentElement.dataset.reducedMotion = 'true'; await Promise.resolve(); });
+  fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
   expect(fighter('Twój awatar')).toHaveAttribute('data-frame', '14');
   expect(screen.getByText(DUEL_ROUNDS[1].question)).toBeInTheDocument();
 });

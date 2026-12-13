@@ -18,7 +18,7 @@ const ME = DUEL_FIGHTERS.me;
 const STANDING = [73];
 const GUARD = [0];
 const SCENES = ['avatar', 'learn', 'ranking'];
-export const FLAG = 'flag{witaj_w_grze}';
+export const FLAG = 'HACK{witaj_w_grze}';
 
 const LOOKS: Avatar[] = [
   { ...DEFAULT_AVATAR, outfit: 'baza', hair: 'irokez', colors: { ...DEFAULT_AVATAR.colors, hair: 'rude', skin: 'oliwkowa', top: 'turkusowy', bottom: 'grafitowy' } },
@@ -30,11 +30,10 @@ const CHOSEN = LOOKS.length - 1;
 
 export const ACTS = [
   { title: 'Tworzysz postać', text: 'Wybierasz strój, fryzurę i kolory.' },
-  { title: 'Zdobywasz nią XP', text: 'Za każdą flagę wpadają punkty do kolejnego poziomu.' },
+  { title: 'Zdobywasz nią XP', text: 'Ukończone pokoje dają punkty do kolejnego poziomu.' },
   { title: 'Zbierasz odznaki', text: 'Za zadania, passę i znajomych. Pokażesz je w profilu.' },
 ];
 
-// Four real badges, in the order a new player tends to earn them.
 export const BADGES: { name: string; text: string; icon: ProfileIconKind }[] = [
   { name: 'Hello World', text: 'Pierwsze zadanie', icon: 'terminal' },
   { name: 'Streak Novice', text: '3 dni z rzędu', icon: 'flame' },
@@ -43,12 +42,11 @@ export const BADGES: { name: string; text: string; icon: ProfileIconKind }[] = [
 ];
 
 interface Beat { act: number; ms: number; look?: number; run?: boolean; flag?: 'typing' | 'accepted'; badges?: number; gain?: string; xp?: number }
-// Outfits first, then a run to the campus for a flag and on to the trophy hall for badges.
 export const BEATS: Beat[] = [
   { act: 0, look: 0, ms: 1100 }, { act: 0, look: 1, ms: 1100 }, { act: 0, look: 2, ms: 1100 }, { act: 0, ms: 1700 },
-  { act: 1, run: true, ms: 1000 }, { act: 1, flag: 'typing', ms: 2600 }, { act: 1, flag: 'accepted', gain: '+50 XP', xp: 50, ms: 3000 },
-  { act: 2, run: true, badges: 0, xp: 50, ms: 1000 }, { act: 2, badges: 1, xp: 50, ms: 650 },
-  { act: 2, badges: 2, xp: 50, ms: 650 }, { act: 2, badges: 3, xp: 50, ms: 650 }, { act: 2, badges: 4, xp: 100, ms: 4000 },
+  { act: 1, run: true, ms: 1000 }, { act: 1, flag: 'typing', ms: 2600 }, { act: 1, flag: 'accepted', gain: '+100 XP', xp: 100, ms: 3000 },
+  { act: 2, run: true, badges: 0, xp: 100, ms: 1000 }, { act: 2, badges: 1, xp: 100, ms: 650 },
+  { act: 2, badges: 2, xp: 100, ms: 650 }, { act: 2, badges: 3, xp: 100, ms: 650 }, { act: 2, badges: 4, xp: 100, ms: 4000 },
 ];
 const BEATS_MS = BEATS.map(beat => beat.ms);
 const firstOf = (act: number) => BEATS.findIndex(beat => beat.act === act);

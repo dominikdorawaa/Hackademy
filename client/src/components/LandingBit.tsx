@@ -3,12 +3,12 @@ import { PixelSprite } from './PixelSprite';
 import type { SpriteSheet } from './PixelSprite';
 import { MASCOT_SPRITES } from './mascot/Mascot';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useVisible } from './landingMotion';
 import './LandingBit.css';
 
 export const LINE_MS = 3600;
 const peek = (pose: string): SpriteSheet => ({ src: `/assets/mascot/bit-peek/side-${pose}.png`, frames: 12, width: 64, height: 64 });
 
-// Bit acts out what he says with the same moves he uses in the app.
 export const BIT_LINES: { text: string; sprite: SpriteSheet; duration: number }[] = [
   { text: 'Hej, tu Bit!', sprite: MASCOT_SPRITES.wave, duration: 1000 },
   { text: 'Pokażę Ci, co tu gdzie jest.', sprite: MASCOT_SPRITES.talk, duration: 900 },
@@ -20,14 +20,8 @@ export const BIT_LINES: { text: string; sprite: SpriteSheet; duration: number }[
 export default function LandingBit() {
   const still = useReducedMotion();
   const desk = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const visible = useVisible(desk);
   const [at, setAt] = useState(0);
-  useEffect(() => {
-    if (!desk.current) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.3 });
-    observer.observe(desk.current);
-    return () => observer.disconnect();
-  }, []);
   useEffect(() => {
     if (still || !visible) return;
     const timer = setTimeout(() => setAt((at + 1) % BIT_LINES.length), LINE_MS);

@@ -1,4 +1,3 @@
-// Snapshot of the published path "Web od środka"; it is kept in code on purpose.
 export const LANDING_PATH = {
   title: "Web od środka",
   chapters: [
@@ -92,7 +91,7 @@ export const LANDING_PATH = {
       "title": "Sprawdzian",
       "rooms": [
         {
-          "title": "Audyt sklepu Bajtex",
+          "title": "Audyt sklepu TechKram",
           "about": "Łańcuch podatności, bez podpowiedzi",
           "difficulty": "HARD",
           "points": 150

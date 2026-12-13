@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
 import { expect, it, vi } from 'vitest';
@@ -24,8 +24,9 @@ it('shows real players by XP and leaves the missing places free', async () => {
   expect(screen.getByRole('link', { name: /Dołącz do rankingu/ })).toHaveAttribute('href', '/register');
 });
 
-it('leaves the section out when the ranking cannot be read', async () => {
+it('says so when the ranking cannot be read', async () => {
   server.use(http.get(url, () => new HttpResponse(null, { status: 500 })));
-  const { container } = show();
-  await waitFor(() => expect(container).toBeEmptyDOMElement());
+  show();
+  expect(await screen.findByText(/Ranking chwilowo się nie wczytuje/)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Top hakerzy' })).toBeInTheDocument();
 });

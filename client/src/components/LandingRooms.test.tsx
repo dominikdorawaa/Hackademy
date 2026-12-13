@@ -41,9 +41,25 @@ it('rests on a clicked room and then climbs on from there', () => {
 
 it('steps with the arrows and stops them at both ends', () => {
   show();
-  expect(screen.getByRole('button', { name: 'Poprzedni pokój' })).toBeDisabled();
+  const previous = screen.getByRole('button', { name: 'Poprzedni pokój' });
+  expect(previous).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(previous);
+  expect(title()).toBe(ROOMS[0].title);
   fireEvent.click(screen.getByRole('button', { name: 'Następny pokój' }));
   expect(title()).toBe(ROOMS[1].title);
   fireEvent.click(screen.getByRole('button', { name: `Pokój 12: ${ROOMS[11].title}` }));
-  expect(screen.getByRole('button', { name: 'Następny pokój' })).toBeDisabled();
+  const next = screen.getByRole('button', { name: 'Następny pokój' });
+  next.focus();
+  fireEvent.click(next);
+  expect(title()).toBe(ROOMS[11].title);
+  expect(next).toHaveAttribute('aria-disabled', 'true');
+  expect(next).toHaveFocus();
+});
+
+it('turns Bit around when he heads back from the summit', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: `Pokój 12: ${ROOMS[11].title}` }));
+  act(() => { vi.advanceTimersByTime(REST_MS); });
+  expect(title()).toBe(ROOMS[0].title);
+  expect(document.querySelector('.landing-trail-climber')).toHaveAttribute('data-back');
 });

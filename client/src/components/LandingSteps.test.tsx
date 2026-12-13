@@ -13,7 +13,7 @@ beforeEach(() => {
     disconnect() {}
   });
 });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); delete document.documentElement.dataset.reducedMotion; });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); localStorage.removeItem('app-reduced-motion'); });
 
 const button = (index: number) => screen.getByRole('button', { name: new RegExp(`^${ACTS[index].title}`) });
 const earned = () => document.querySelectorAll('.landing-steps-badges [data-earned]');
@@ -40,18 +40,18 @@ it('pays XP only for an accepted flag', () => {
   expect(gain()).toBeUndefined();
   pass(BEATS[5].ms);
   expect(screen.getByText('Flaga przyjęta')).toBeInTheDocument();
-  expect(gain()).toBe('+50 XP');
+  expect(gain()).toBe('+100 XP');
 });
 
-it('unlocks the badges one by one and reaches level 2 with 100 XP', () => {
+it('unlocks the badges one by one without paying extra XP', () => {
   render(<LandingSteps />);
   fireEvent.click(button(2));
   for (const beat of BEATS.filter(item => item.act === 2)) {
     expect(earned()).toHaveLength(beat.badges ?? 0);
+    expect(screen.getByText('Poziom 2')).toBeInTheDocument();
     if (beat.badges) expect(screen.getByText(BADGES[beat.badges - 1].name)).toBeInTheDocument();
     if (beat.badges !== BADGES.length) pass(beat.ms);
   }
-  expect(screen.getByText('Poziom 2')).toBeInTheDocument();
 });
 
 it('rests on the picked step and then carries on by itself', () => {
@@ -68,7 +68,7 @@ it('rests on the picked step and then carries on by itself', () => {
 });
 
 it('keeps every step readable and clickable without motion', () => {
-  document.documentElement.dataset.reducedMotion = 'true';
+  localStorage.setItem('app-reduced-motion', 'true');
   render(<LandingSteps />);
   pass(30_000);
   expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(ACTS.map(({ title, text }) => title + text));

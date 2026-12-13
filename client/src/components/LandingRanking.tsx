@@ -67,12 +67,12 @@ function Board({ ranking }: { ranking: RankingEntry[] }) {
 
 export default function LandingRanking() {
   const ranking = useRanking();
-  if (ranking === 'error') return null;
   return (
     <section id="leaderboard" className="landing-ranking">
       <div className="hackademy-container">
         <h2>Top hakerzy</h2>
-        {ranking ? <Board ranking={ranking} /> : <div className="lr-board lr-loading" role="status" aria-label="Ładowanie rankingu" />}
+        {ranking === 'error' ? <p className="lr-error">Ranking chwilowo się nie wczytuje. Zajrzyj tu za chwilę.</p>
+          : ranking ? <Board ranking={ranking} /> : <div className="lr-board lr-loading" role="status" aria-label="Ładowanie rankingu" />}
       </div>
     </section>
   );

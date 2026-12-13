@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { ThemeProvider } from '../context/ThemeContext';
 import Footer from './Footer';
 
@@ -30,4 +30,12 @@ it('lets guests stop and restart the landing animations', async () => {
 it('keeps the motion switch on the landing page only', () => {
   show('/terms');
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('hides the switch when the system already stops motion', () => {
+  localStorage.setItem('app-reduced-motion', 'true');
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => undefined, removeEventListener: () => undefined }));
+  show();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  vi.unstubAllGlobals();
 });

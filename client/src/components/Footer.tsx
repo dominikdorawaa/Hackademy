@@ -1,12 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useSystemReducedMotion } from '../hooks/useReducedMotion';
 
-// Guests cannot reach the app settings, so the animated landing offers the switch itself.
 function MotionToggle() {
   const { reducedMotion, setReducedMotion } = useTheme();
-  const stoppedBySystem = useReducedMotion() && !reducedMotion;
-  if (stoppedBySystem) return null;
+  if (useSystemReducedMotion()) return null;
   return <button type="button" className="footer-motion" onClick={() => setReducedMotion(!reducedMotion)}>{reducedMotion ? 'Włącz animacje' : 'Zatrzymaj animacje'}</button>;
 }
 

@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { RefObject } from 'react';
-import { useStill } from './LandingDuel';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
-// How long a scene rests on what the visitor picked before it moves on by itself.
 export const REST_MS = 8000;
 
-function useVisible(ref: RefObject<HTMLElement | null>) {
+export function useVisible(ref: RefObject<HTMLElement | null>) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
@@ -16,10 +15,8 @@ function useVisible(ref: RefObject<HTMLElement | null>) {
   return visible;
 }
 
-// Walks through timed steps in a loop while the element is on screen. `go(from, rest)` plays from one step
-// to another, rests there and then carries on; reduced motion shows the picked step or `stillAt` at once.
 export function useSteps(durations: number[], ref: RefObject<HTMLElement | null>, stillAt: number) {
-  const still = useStill();
+  const still = useReducedMotion();
   const visible = useVisible(ref);
   const [state, setState] = useState<{ step: number; rest: number | null }>({ step: 0, rest: null });
   useEffect(() => {
