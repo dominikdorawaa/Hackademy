@@ -197,4 +197,6 @@ export const server: Record<string, string> = {
   'Pokój {id} nie istnieje': 'Room {id} doesn\'t exist',
   'Saldo przekroczyłoby limit {limit} Bajtów.': 'The balance would exceed the limit of {limit} Bytes.',
   'Saldo nie może spaść poniżej zera. Obecne saldo: {balance}.': 'The balance can\'t go below zero. Current balance: {balance}.',
+  'Krótki opis połączono z opisem. Odśwież edytor i wpisz tekst w polu Opis.': 'The short description was merged into the description. Reload the editor and enter the text in the Description field.',
+  'Opis dłuższy niż {max} znaków trafia na początek pierwszego zadania, które przekroczyłoby wtedy 20000 znaków': 'A description longer than {max} characters goes to the start of the first task, which would then exceed 20000 characters',
 };

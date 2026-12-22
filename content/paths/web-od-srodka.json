@@ -8,8 +8,7 @@
       "rooms": [
         {
           "title": "Żądanie i odpowiedź HTTP",
-          "description": "Każda strona, którą otwierasz, to rozmowa przeglądarki z serwerem w protokole HTTP. Zanim zaczniesz szukać podatności, musisz rozumieć, jak taka rozmowa wygląda.",
-          "shortDescription": "Metody, adresy i kody statusu",
+          "description": "Metody, adresy i kody statusu",
           "difficulty": "EASY",
           "category": "Web",
           "points": 50,
@@ -17,7 +16,7 @@
           "tasks": [
             {
               "title": "Żądanie i metody HTTP",
-              "content": "<p>Przeglądarka wysyła do serwera <strong>żądanie</strong>. Na jego początku stoi <strong>metoda</strong>, czyli informacja, co chcesz zrobić z zasobem. Najważniejsze metody:</p><ul><li><code>GET</code> pobiera zasób, np. stronę albo obrazek. Parametry trafiają do adresu URL.</li><li><code>POST</code> wysyła dane w treści żądania, np. formularz logowania.</li><li><code>PUT</code> i <code>DELETE</code> zmieniają lub usuwają zasób, zwykle w API.</li></ul><p>Pierwsza linia żądania zawiera metodę, ścieżkę i wersję protokołu, a pod nią są nagłówki:</p><pre><code>GET /profil?id=7 HTTP/1.1\nHost: sklep.example</code></pre><p>Serwer odpowiada linią statusu, nagłówkami i treścią, np. kodem HTML strony.</p>",
+              "content": "<p>Każda strona, którą otwierasz, to rozmowa przeglądarki z serwerem w protokole HTTP. Zanim zaczniesz szukać podatności, musisz rozumieć, jak taka rozmowa wygląda.</p><p>Przeglądarka wysyła do serwera <strong>żądanie</strong>. Na jego początku stoi <strong>metoda</strong>, czyli informacja, co chcesz zrobić z zasobem. Najważniejsze metody:</p><ul><li><code>GET</code> pobiera zasób, np. stronę albo obrazek. Parametry trafiają do adresu URL.</li><li><code>POST</code> wysyła dane w treści żądania, np. formularz logowania.</li><li><code>PUT</code> i <code>DELETE</code> zmieniają lub usuwają zasób, zwykle w API.</li></ul><p>Pierwsza linia żądania zawiera metodę, ścieżkę i wersję protokołu, a pod nią są nagłówki:</p><pre><code>GET /profil?id=7 HTTP/1.1\nHost: sklep.example</code></pre><p>Serwer odpowiada linią statusu, nagłówkami i treścią, np. kodem HTML strony.</p>",
               "question": "Jaką metodą HTTP przeglądarka pobiera stronę po wpisaniu adresu?",
               "answer": "GET"
             },
@@ -40,8 +39,7 @@
         },
         {
           "title": "Nagłówki i ciasteczka",
-          "description": "Nagłówki HTTP niosą informacje, których nie widać na stronie: kim jest klient, jaki to typ danych i jaka sesja trwa. Czasem zdradzają więcej, niż powinny.",
-          "shortDescription": "Co serwer mówi poza treścią strony",
+          "description": "Co serwer mówi poza treścią strony",
           "difficulty": "EASY",
           "category": "Web",
           "points": 50,
@@ -49,7 +47,7 @@
           "tasks": [
             {
               "title": "Nagłówki żądania",
-              "content": "<p>Przykładowe nagłówki wysyłane przez przeglądarkę:</p><pre><code>Host: sklep.example\nUser-Agent: Mozilla/5.0 (Windows NT 10.0)\nAccept: text/html</code></pre><p><code>Host</code> mówi, do której domeny kierujesz żądanie (jeden serwer może obsługiwać wiele stron). <code>User-Agent</code> opisuje przeglądarkę i łatwo go podrobić.</p>",
+              "content": "<p>Nagłówki HTTP niosą informacje, których nie widać na stronie: kim jest klient, jaki to typ danych i jaka sesja trwa. Czasem zdradzają więcej, niż powinny.</p><p>Przykładowe nagłówki wysyłane przez przeglądarkę:</p><pre><code>Host: sklep.example\nUser-Agent: Mozilla/5.0 (Windows NT 10.0)\nAccept: text/html</code></pre><p><code>Host</code> mówi, do której domeny kierujesz żądanie (jeden serwer może obsługiwać wiele stron). <code>User-Agent</code> opisuje przeglądarkę i łatwo go podrobić.</p>",
               "question": "Który nagłówek żądania wskazuje nazwę domeny serwera?",
               "answer": "Host"
             },
@@ -78,8 +76,7 @@
         },
         {
           "title": "Kodowanie to nie szyfrowanie",
-          "description": "W ruchu sieciowym ciągle widać dziwne ciągi znaków. Większość z nich to tylko kodowanie, które każdy odwróci w kilka sekund. Naucz się je rozpoznawać.",
-          "shortDescription": "Base64, URL i hex w praktyce",
+          "description": "Base64, URL i hex w praktyce",
           "difficulty": "EASY",
           "category": "Kryptografia",
           "points": 50,
@@ -87,7 +84,7 @@
           "tasks": [
             {
               "title": "Base64",
-              "content": "<p>Base64 zapisuje dowolne bajty za pomocą liter, cyfr oraz <code>+</code> i <code>/</code>. Na końcu często pojawia się <code>=</code> jako dopełnienie. Zdekodujesz go poleceniem:</p><pre><code>echo 'aGFja2FkZW15' | base64 -d</code></pre><p>Możesz też użyć narzędzia CyberChef (operacja From Base64).</p>",
+              "content": "<p>W ruchu sieciowym ciągle widać dziwne ciągi znaków. Większość z nich to tylko kodowanie, które każdy odwróci w kilka sekund. Naucz się je rozpoznawać.</p><p>Base64 zapisuje dowolne bajty za pomocą liter, cyfr oraz <code>+</code> i <code>/</code>. Na końcu często pojawia się <code>=</code> jako dopełnienie. Zdekodujesz go poleceniem:</p><pre><code>echo 'aGFja2FkZW15' | base64 -d</code></pre><p>Możesz też użyć narzędzia CyberChef (operacja From Base64).</p>",
               "question": "Co oznacza ciąg aGFja2FkZW15?",
               "answer": "hackademy"
             },
@@ -127,8 +124,7 @@
       "rooms": [
         {
           "title": "Hasła i hashowanie",
-          "description": "Bazy danych wyciekają. To, czy wyciek oznacza katastrofę, zależy od tego, jak zapisano hasła.",
-          "shortDescription": "Jak serwer powinien przechowywać hasła",
+          "description": "Jak serwer powinien przechowywać hasła",
           "difficulty": "EASY",
           "category": "Kryptografia",
           "points": 50,
@@ -136,7 +132,7 @@
           "tasks": [
             {
               "title": "Funkcja skrótu",
-              "content": "<p>Funkcja skrótu (hash) zamienia dowolne dane w ciąg o stałej długości. Nie da się jej odwrócić, a nawet mała zmiana danych daje zupełnie inny wynik. Przy logowaniu serwer liczy skrót podanego hasła i porównuje go z zapisanym.</p><pre><code>echo -n 'hackademy' | sha256sum</code></pre><p>SHA-256 daje 256 bitów, a każdy znak szesnastkowy zapisuje 4 bity.</p>",
+              "content": "<p>Bazy danych wyciekają. To, czy wyciek oznacza katastrofę, zależy od tego, jak zapisano hasła.</p><p>Funkcja skrótu (hash) zamienia dowolne dane w ciąg o stałej długości. Nie da się jej odwrócić, a nawet mała zmiana danych daje zupełnie inny wynik. Przy logowaniu serwer liczy skrót podanego hasła i porównuje go z zapisanym.</p><pre><code>echo -n 'hackademy' | sha256sum</code></pre><p>SHA-256 daje 256 bitów, a każdy znak szesnastkowy zapisuje 4 bity.</p>",
               "question": "Ile znaków szesnastkowych ma skrót SHA-256?",
               "answer": "64"
             },
@@ -165,8 +161,7 @@
         },
         {
           "title": "Sesja w ciasteczku",
-          "description": "Po zalogowaniu Twoja tożsamość to zwykle jedno ciasteczko. Sprawdź, jak je chronić i co się dzieje, gdy serwer ufa temu, co w nim jest.",
-          "shortDescription": "Atrybuty ciasteczek i podrabianie sesji",
+          "description": "Atrybuty ciasteczek i podrabianie sesji",
           "difficulty": "MEDIUM",
           "category": "Uwierzytelnianie",
           "points": 100,
@@ -174,7 +169,7 @@
           "tasks": [
             {
               "title": "Ochrona przed skryptami",
-              "content": "<p>Jeśli na stronie uda się uruchomić obcy JavaScript (XSS), skrypt może odczytać <code>document.cookie</code> i wysłać sesję atakującemu. Jeden atrybut w <code>Set-Cookie</code> sprawia, że ciasteczko jest niewidoczne dla JavaScriptu.</p><pre><code>Set-Cookie: sesja=c41d7e09; Path=/; ______</code></pre>",
+              "content": "<p>Po zalogowaniu Twoja tożsamość to zwykle jedno ciasteczko. Sprawdź, jak je chronić i co się dzieje, gdy serwer ufa temu, co w nim jest.</p><p>Jeśli na stronie uda się uruchomić obcy JavaScript (XSS), skrypt może odczytać <code>document.cookie</code> i wysłać sesję atakującemu. Jeden atrybut w <code>Set-Cookie</code> sprawia, że ciasteczko jest niewidoczne dla JavaScriptu.</p><pre><code>Set-Cookie: sesja=c41d7e09; Path=/; ______</code></pre>",
               "question": "Jaki atrybut wpiszesz w miejsce luki?",
               "answer": "HttpOnly"
             },
@@ -204,8 +199,7 @@
         },
         {
           "title": "JWT od środka",
-          "description": "JSON Web Token to popularny sposób przekazywania tożsamości w API. Wygląda groźnie, ale jego treść może przeczytać każdy.",
-          "shortDescription": "Budowa tokenu i typowe błędy",
+          "description": "Budowa tokenu i typowe błędy",
           "difficulty": "MEDIUM",
           "category": "Uwierzytelnianie",
           "points": 100,
@@ -213,7 +207,7 @@
           "tasks": [
             {
               "title": "Budowa tokenu",
-              "content": "<p>JWT składa się z części zakodowanych w Base64URL i połączonych kropkami: <strong>nagłówek</strong>, <strong>payload</strong> (dane) i <strong>podpis</strong>.</p><pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJqYW4iLCJyb2xlIjoidXNlciIsImZsYWciOiJIQUNLe2p3dF90b190eWxrb19iYXNlNjR9In0.GjnPIYwFgofuLN2OF5iOKbTKvSApt1oh9BMEG08Uwv0</code></pre>",
+              "content": "<p>JSON Web Token to popularny sposób przekazywania tożsamości w API. Wygląda groźnie, ale jego treść może przeczytać każdy.</p><p>JWT składa się z części zakodowanych w Base64URL i połączonych kropkami: <strong>nagłówek</strong>, <strong>payload</strong> (dane) i <strong>podpis</strong>.</p><pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJqYW4iLCJyb2xlIjoidXNlciIsImZsYWciOiJIQUNLe2p3dF90b190eWxrb19iYXNlNjR9In0.GjnPIYwFgofuLN2OF5iOKbTKvSApt1oh9BMEG08Uwv0</code></pre>",
               "question": "Z ilu części składa się JWT?",
               "answer": "3"
             },
@@ -247,8 +241,7 @@
       "rooms": [
         {
           "title": "SQL Injection",
-          "description": "Aplikacja skleja zapytanie SQL z tym, co wpiszesz w formularzu. Jeden znak wystarczy, żeby zmienić sens zapytania.",
-          "shortDescription": "Gdy dane stają się kodem SQL",
+          "description": "Gdy dane stają się kodem SQL",
           "difficulty": "MEDIUM",
           "category": "Web",
           "points": 100,
@@ -256,7 +249,7 @@
           "tasks": [
             {
               "title": "Sklejanie zapytania",
-              "content": "<p>Kod logowania wygląda tak:</p><pre><code>query = \"SELECT * FROM users WHERE login = '\" + login + \"' AND haslo = '\" + haslo + \"'\"</code></pre><p>Wartość <code>login</code> trafia między apostrofy. Jeśli wpiszesz w niej ten sam znak, zamkniesz tekst wcześniej, niż chciał programista, a reszta zostanie potraktowana jak kod SQL.</p>",
+              "content": "<p>Aplikacja skleja zapytanie SQL z tym, co wpiszesz w formularzu. Jeden znak wystarczy, żeby zmienić sens zapytania.</p><p>Kod logowania wygląda tak:</p><pre><code>query = \"SELECT * FROM users WHERE login = '\" + login + \"' AND haslo = '\" + haslo + \"'\"</code></pre><p>Wartość <code>login</code> trafia między apostrofy. Jeśli wpiszesz w niej ten sam znak, zamkniesz tekst wcześniej, niż chciał programista, a reszta zostanie potraktowana jak kod SQL.</p>",
               "question": "Jaki znak w polu login zamyka tekst w tym zapytaniu?",
               "answer": "'"
             },
@@ -291,8 +284,7 @@
         },
         {
           "title": "XSS",
-          "description": "Cross-Site Scripting pozwala atakującemu uruchomić własny skrypt w przeglądarce ofiary, na zaufanej stronie. Skrypt widzi to samo co ofiara.",
-          "shortDescription": "Obcy JavaScript na Twojej stronie",
+          "description": "Obcy JavaScript na Twojej stronie",
           "difficulty": "MEDIUM",
           "category": "Web",
           "points": 100,
@@ -300,7 +292,7 @@
           "tasks": [
             {
               "title": "Odbity XSS",
-              "content": "<p>Wyszukiwarka wypisuje frazę bez żadnej obróbki:</p><pre><code>/szukaj?q=buty\n&lt;p&gt;Wyniki dla: &lt;b&gt;buty&lt;/b&gt;&lt;/p&gt;</code></pre><p>Jeśli w <code>q</code> podasz kod HTML, przeglądarka go wykona. Klasyczny test to tag, który uruchamia JavaScript, np. z <code>alert(1)</code> w środku.</p>",
+              "content": "<p>Cross-Site Scripting pozwala atakującemu uruchomić własny skrypt w przeglądarce ofiary, na zaufanej stronie. Skrypt widzi to samo co ofiara.</p><p>Wyszukiwarka wypisuje frazę bez żadnej obróbki:</p><pre><code>/szukaj?q=buty\n&lt;p&gt;Wyniki dla: &lt;b&gt;buty&lt;/b&gt;&lt;/p&gt;</code></pre><p>Jeśli w <code>q</code> podasz kod HTML, przeglądarka go wykona. Klasyczny test to tag, który uruchamia JavaScript, np. z <code>alert(1)</code> w środku.</p>",
               "question": "Jak nazywa się tag HTML, który zawiera kod JavaScript? Podaj samą nazwę, bez nawiasów.",
               "answer": "script"
             },
@@ -335,8 +327,7 @@
         },
         {
           "title": "Command Injection",
-          "description": "Panel routera ma formularz do sprawdzania łączności. Pod spodem aplikacja uruchamia polecenie systemowe, doklejając do niego Twój adres IP.",
-          "shortDescription": "Gdy aplikacja woła powłokę",
+          "description": "Gdy aplikacja woła powłokę",
           "difficulty": "MEDIUM",
           "category": "Web",
           "points": 100,
@@ -344,7 +335,7 @@
           "tasks": [
             {
               "title": "Łączenie poleceń",
-              "content": "<p>Aplikacja wykonuje:</p><pre><code>system(\"ping -c 1 \" + ip)</code></pre><p>Powłoka pozwala zapisać kilka poleceń w jednej linii. Jeden znak oddziela polecenia i uruchamia drugie niezależnie od wyniku pierwszego.</p>",
+              "content": "<p>Panel routera ma formularz do sprawdzania łączności. Pod spodem aplikacja uruchamia polecenie systemowe, doklejając do niego Twój adres IP.</p><p>Aplikacja wykonuje:</p><pre><code>system(\"ping -c 1 \" + ip)</code></pre><p>Powłoka pozwala zapisać kilka poleceń w jednej linii. Jeden znak oddziela polecenia i uruchamia drugie niezależnie od wyniku pierwszego.</p>",
               "question": "Jaki to znak?",
               "answer": ";"
             },
@@ -378,8 +369,7 @@
       "rooms": [
         {
           "title": "IDOR",
-          "description": "Po zalogowaniu do sklepu pobierasz swoją fakturę. Sprawdź, czy serwer pilnuje, czyje faktury Ci pokazuje.",
-          "shortDescription": "Cudze dane o jeden numer dalej",
+          "description": "Cudze dane o jeden numer dalej",
           "difficulty": "MEDIUM",
           "category": "Web",
           "points": 100,
@@ -387,7 +377,7 @@
           "tasks": [
             {
               "title": "Bezpośrednie odwołanie",
-              "content": "<p>Twoja faktura jest dostępna pod adresem:</p><pre><code>GET /api/faktury/1043</code></pre><p>Jeśli serwer sprawdza tylko, czy jesteś zalogowany, a nie czy faktura jest Twoja, mamy podatność IDOR: Insecure Direct Object ______.</p>",
+              "content": "<p>Po zalogowaniu do sklepu pobierasz swoją fakturę. Sprawdź, czy serwer pilnuje, czyje faktury Ci pokazuje.</p><p>Twoja faktura jest dostępna pod adresem:</p><pre><code>GET /api/faktury/1043</code></pre><p>Jeśli serwer sprawdza tylko, czy jesteś zalogowany, a nie czy faktura jest Twoja, mamy podatność IDOR: Insecure Direct Object ______.</p>",
               "question": "Jakiego angielskiego słowa brakuje w nazwie?",
               "answer": "Reference"
             },
@@ -416,8 +406,7 @@
         },
         {
           "title": "Path Traversal",
-          "description": "Sklep udostępnia pliki do pobrania przez parametr w adresie. Sprawdź, czy da się pobrać coś, czego nikt nie planował udostępniać.",
-          "shortDescription": "Wyjście poza katalog z plikami",
+          "description": "Wyjście poza katalog z plikami",
           "difficulty": "HARD",
           "category": "Web",
           "points": 150,
@@ -425,7 +414,7 @@
           "tasks": [
             {
               "title": "Katalog nadrzędny",
-              "content": "<p>Endpoint pobierania:</p><pre><code>/pobierz?plik=regulamin.pdf\n\n// serwer otwiera: \"/var/www/pliki/\" + plik</code></pre><p>W ścieżkach plików specjalny ciąg oznacza katalog nadrzędny. Jeśli serwer go nie odrzuci, możesz wyjść z <code>/var/www/pliki/</code>.</p>",
+              "content": "<p>Sklep udostępnia pliki do pobrania przez parametr w adresie. Sprawdź, czy da się pobrać coś, czego nikt nie planował udostępniać.</p><p>Endpoint pobierania:</p><pre><code>/pobierz?plik=regulamin.pdf\n\n// serwer otwiera: \"/var/www/pliki/\" + plik</code></pre><p>W ścieżkach plików specjalny ciąg oznacza katalog nadrzędny. Jeśli serwer go nie odrzuci, możesz wyjść z <code>/var/www/pliki/</code>.</p>",
               "question": "Jaki ciąg (z ukośnikiem na końcu) oznacza przejście do katalogu nadrzędnego?",
               "answer": "../"
             },
@@ -468,8 +457,7 @@
       "rooms": [
         {
           "title": "Audyt sklepu TechKram",
-          "description": "Właściciel sklepu TechKram zlecił Ci test penetracyjny. Masz pisemną zgodę i zakres: cała aplikacja sklep.techkram.example. Każde zadanie korzysta z tego, co znalazłeś w poprzednim. Ten pokój nie ma podpowiedzi.",
-          "shortDescription": "Łańcuch podatności, bez podpowiedzi",
+          "description": "Łańcuch podatności, bez podpowiedzi",
           "difficulty": "HARD",
           "category": "Web",
           "points": 150,
@@ -477,7 +465,7 @@
           "tasks": [
             {
               "title": "Rozpoznanie kont",
-              "content": "<p>Formularz logowania reaguje różnie na różne loginy. Twoje próby z tym samym hasłem:</p><pre><code>anna       -&gt; Nieznany użytkownik\nkierownik  -&gt; Niepoprawne hasło\ntest       -&gt; Nieznany użytkownik\nadmin      -&gt; Nieznany użytkownik</code></pre><p>Różne komunikaty pozwalają ustalić, które konta istnieją (user enumeration).</p>",
+              "content": "<p>Właściciel sklepu TechKram zlecił Ci test penetracyjny. Masz pisemną zgodę i zakres: cała aplikacja sklep.techkram.example. Każde zadanie korzysta z tego, co znalazłeś w poprzednim. Ten pokój nie ma podpowiedzi.</p><p>Formularz logowania reaguje różnie na różne loginy. Twoje próby z tym samym hasłem:</p><pre><code>anna       -&gt; Nieznany użytkownik\nkierownik  -&gt; Niepoprawne hasło\ntest       -&gt; Nieznany użytkownik\nadmin      -&gt; Nieznany użytkownik</code></pre><p>Różne komunikaty pozwalają ustalić, które konta istnieją (user enumeration).</p>",
               "question": "Który login istnieje w sklepie?",
               "answer": "kierownik"
             },

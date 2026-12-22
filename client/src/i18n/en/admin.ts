@@ -425,7 +425,6 @@ export const admin = {
   'Dane pokoju': 'Room details',
   'Typ pokoju': 'Room type',
   'Zmiana typu zachowuje zadania i postępy graczy.': 'Changing the type keeps tasks and players\' progress.',
-  'Krótki opis': 'Short description',
   'XP *': 'XP *',
   'Podpowiedź dla tej trudności: {xp}. Możesz wpisać inną wartość.': 'Suggested for this difficulty: {xp}. You can enter a different value.',
   'Wybierz trudność, a XP uzupełni się samo.': 'Choose a difficulty and XP will fill in by itself.',
