@@ -21,6 +21,7 @@ public record RateLimitProperties(boolean enabled, int maxKeys, Rules rules) {
             case API_READ -> rules.apiRead();
             case API_WRITE -> rules.apiWrite();
             case BUG_REPORT -> rules.bugReport();
+            case PROMO_CODE -> rules.promoCode();
             case ANONYMOUS -> rules.anonymous();
             case PUBLIC_BANNER -> rules.publicBanner();
             case WEBSOCKET_HANDSHAKE -> rules.websocketHandshake();
@@ -29,11 +30,11 @@ public record RateLimitProperties(boolean enabled, int maxKeys, Rules rules) {
     }
 
     public record Rules(Rule apiRead, Rule apiWrite, Rule anonymous, Rule publicBanner, Rule websocketHandshake,
-                        Rule websocketTransport, Rule bugReport, Rule roomAnswer) {
+                        Rule websocketTransport, Rule bugReport, Rule roomAnswer, Rule promoCode) {
 
         public Rules {
             if (apiRead == null || apiWrite == null || anonymous == null || publicBanner == null || websocketHandshake == null
-                    || websocketTransport == null || bugReport == null || roomAnswer == null) {
+                    || websocketTransport == null || bugReport == null || roomAnswer == null || promoCode == null) {
                 throw new IllegalArgumentException("application.rate-limit.rules must define every group");
             }
         }

@@ -1,6 +1,7 @@
 package com.hackademy.server.subscription;
 
 import com.hackademy.server.friendship.FriendshipRepository;
+import com.hackademy.server.subscription.dto.PromoCodeRedeemRequest;
 import com.hackademy.server.subscription.dto.SubscriptionDto;
 import com.hackademy.server.subscription.dto.SubscriptionOrderDto;
 import com.hackademy.server.subscription.dto.SubscriptionOrderRequest;
@@ -24,7 +25,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubscriptionController {
 
+    public static final String PROMO_CODES_PATH = "/api/subscription/promo-codes";
+
     private final SubscriptionService subscriptions;
+    private final PromoCodeService promoCodes;
     private final SubscriptionAccess access;
     private final FriendshipRepository friendships;
 
@@ -40,6 +44,13 @@ public class SubscriptionController {
     @GetMapping("/friends/out-of-games")
     public List<Long> friendsOutOfGames() {
         return access.outOfGames(friendships.findAcceptedFriendIds(currentUser().getId())).stream().sorted().toList();
+    }
+
+    @PostMapping("/promo-codes")
+    public SubscriptionDto redeem(@RequestBody PromoCodeRedeemRequest request) {
+        User user = currentUser();
+        promoCodes.redeem(user.getId(), request.code());
+        return subscriptions.status(user);
     }
 
     @PostMapping("/orders")

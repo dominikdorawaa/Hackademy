@@ -46,6 +46,7 @@ class RateLimitDefaultsLoadTest {
     @Test
     void allowsFiveWrongRoomAnswersEveryFiveMinutes() {
         assertEquals(new RateLimitProperties.Rule(5, 5, Duration.ofMinutes(5)), properties.rules().roomAnswer());
+        assertEquals(new RateLimitProperties.Rule(10, 10, Duration.ofMinutes(1)), properties.rule(RateLimitGroup.PROMO_CODE));
     }
 
     @Test

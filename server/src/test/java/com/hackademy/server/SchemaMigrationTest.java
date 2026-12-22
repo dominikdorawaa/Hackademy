@@ -29,7 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Testcontainers
 class SchemaMigrationTest {
-    static final int SCHEMA_VERSION = 49;
+    static final int SCHEMA_VERSION = 51;
+    static final int MIGRATION_COUNT = 50;
     @Container
     private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17.11-alpine");
 
@@ -65,7 +66,7 @@ class SchemaMigrationTest {
     @Test
     void migratesEmptyDatabaseWithBadgesOnly() throws Exception {
         var flyway = flyway();
-        assertEquals(SCHEMA_VERSION, flyway.migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT, flyway.migrate().migrationsExecuted);
         assertEquals(7, scalar("SELECT count(*) FROM badges"));
         assertEquals(0, scalar("SELECT count(*) FROM users"));
         assertEquals(0, scalar("SELECT count(*) FROM rooms"));
@@ -80,7 +81,7 @@ class SchemaMigrationTest {
         insertUser(1, "Alice", "alice@example.com");
         execute("INSERT INTO user_notification_preferences (user_id, sound, friend_online, friend_online_bell) VALUES (1, false, false, false)");
 
-        assertEquals(SCHEMA_VERSION - 20, flyway().migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT - 20, flyway().migrate().migrationsExecuted);
         assertEquals(String.valueOf(SCHEMA_VERSION), text("SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1"));
         assertEquals("clerk identity", text("SELECT description FROM flyway_schema_history WHERE version = '21'"));
         assertEquals(1, scalar("SELECT count(*) FROM users WHERE id = 1 AND username = 'Alice' AND email = 'alice@example.com' AND password = 'p' AND clerk_user_id IS NULL"));
@@ -94,7 +95,7 @@ class SchemaMigrationTest {
     void deletionBlocksSurviveUserRemovalAndIdentityCannotBeReassigned() throws Exception {
         flyway("21").migrate();
         insertUser(1, "Alice", "alice@example.com");
-        assertEquals(SCHEMA_VERSION - 21, flyway().migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT - 21, flyway().migrate().migrationsExecuted);
         execute("INSERT INTO account_deletions (user_id, clerk_user_id) VALUES (1, 'user_alice')");
         execute("DELETE FROM users WHERE id = 1");
         assertEquals("user_alice", text("SELECT clerk_user_id FROM account_deletions WHERE user_id = 1"));
@@ -109,7 +110,7 @@ class SchemaMigrationTest {
         execute("INSERT INTO users (id, username, email, password, role, points, streak, bio, created_at, updated_at) VALUES (1, 'Alice', 'alice@example.com', 'p', 'USER', 0, 0, 'Learning Linux', now(), now())");
         assertEquals(11, flyway("16").migrate().migrationsExecuted);
         assertEquals("Alice", text("SELECT avatar_seed FROM users WHERE id = 1"));
-        assertEquals(SCHEMA_VERSION - 16, flyway().migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT - 16, flyway().migrate().migrationsExecuted);
         assertEquals(0, scalar("SELECT count(*) FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'avatar_seed'"));
         assertEquals("COMPLETED", text("SELECT tour_status FROM users WHERE id = 1"));
         assertEquals(1, scalar("SELECT count(*) FROM users WHERE id = 1 AND avatar_confirmed_at IS NOT NULL"));
@@ -392,6 +393,31 @@ class SchemaMigrationTest {
     }
 
     @Test
+    void linksOldArenaResultsToTheOpponentAndKeepsRoundsAfterAccountsAndQuestionsGo() throws Exception {
+        flyway("47").migrate();
+        insertUser(1, "Alice", "alice@example.com");
+        insertUser(2, "Bob", "bob@example.com");
+        execute("INSERT INTO arena_matches (id, user_id, game_id, opponent_name, result, elo_change, finished_at) VALUES (1, 1, 'g1', 'Bob', 'WIN', 16, now()), (2, 2, 'g1', 'Alice', 'LOSS', -16, now()), (3, 1, 'g2', 'kruk', 'LOSS', -9, now())");
+        assertEquals(1, flyway("48").migrate().migrationsExecuted);
+        assertEquals("2,1,", text("SELECT string_agg(coalesce(opponent_id::text, ''), ',' ORDER BY id) FROM arena_matches"));
+        long question = scalar("SELECT min(id) FROM arena_questions");
+        execute("""
+                INSERT INTO arena_match_rounds (match_id, round_number, question_id, content, category, difficulty, answer_1, answer_2, answer_3, answer_4,
+                    correct_answer, choice, answer_millis, opponent_choice, opponent_answer_millis, hp_after, opponent_hp_after)
+                VALUES (1, 1, %d, 'Pytanie', 'WEB', 'EASY', 'a', 'b', 'c', 'd', 2, 2, 1800, NULL, NULL, 100, 82)
+                """.formatted(question));
+        assertSqlState("23505", "INSERT INTO arena_match_rounds (match_id, round_number, content, category, answer_1, answer_2, answer_3, answer_4, correct_answer, hp_after, opponent_hp_after) VALUES (1, 1, 'x', 'WEB', 'a', 'b', 'c', 'd', 0, 1, 1)");
+        assertSqlState("23514", "INSERT INTO arena_match_rounds (match_id, round_number, content, category, answer_1, answer_2, answer_3, answer_4, correct_answer, hp_after, opponent_hp_after) VALUES (1, 2, 'x', 'WEB', 'a', 'b', 'c', 'd', 4, 1, 1)");
+        execute("DELETE FROM arena_questions WHERE id = " + question);
+        execute("DELETE FROM users WHERE id = 2");
+        assertEquals(":Pytanie", text("SELECT coalesce(question_id::text, '') || ':' || content FROM arena_match_rounds WHERE match_id = 1"));
+        assertEquals(",", text("SELECT string_agg(coalesce(opponent_id::text, ''), ',' ORDER BY id) FROM arena_matches"));
+        execute("DELETE FROM users WHERE id = 1");
+        assertEquals(0, scalar("SELECT count(*) FROM arena_match_rounds"));
+        assertTrue(flyway("48").validateWithResult().validationSuccessful);
+    }
+
+    @Test
     void movesRoomHintsToTheFirstTaskOfTheRoomAndKeepsUnlocks() throws Exception {
         flyway("41").migrate();
         insertUser(1, "Alice", "alice@example.com");
@@ -470,7 +496,7 @@ class SchemaMigrationTest {
         flyway("13").migrate();
         insertUser(1, "Alice", "alice@example.com");
         execute("INSERT INTO user_avatars (user_id, outfit, hair, hat, skin, hair_color, top_color, bottom_color, shoes_color, hat_color) VALUES (1, 'dres', 'kucyk', 'brak', 'heban', 'rude', 'bialy', 'granatowy', 'czerwony', 'bialy')");
-        assertEquals(SCHEMA_VERSION - 13, flyway().migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT - 13, flyway().migrate().migrationsExecuted);
         assertEquals("przod", text("SELECT pose FROM user_avatars WHERE user_id = 1"));
         assertEquals("kucyk", text("SELECT hair FROM user_avatars WHERE user_id = 1"));
         execute("UPDATE user_avatars SET pose = 'profil' WHERE user_id = 1");
@@ -483,7 +509,7 @@ class SchemaMigrationTest {
         flyway("29").migrate();
         insertUser(1, "Alice", "alice@example.com");
         execute("INSERT INTO user_avatars (user_id, outfit, hair, hat, skin, hair_color, top_color, bottom_color, shoes_color, hat_color) VALUES (1, 'dres', 'kucyk', 'brak', 'heban', 'rude', 'bialy', 'granatowy', 'czerwony', 'bialy')");
-        assertEquals(SCHEMA_VERSION - 29, flyway().migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT - 29, flyway().migrate().migrationsExecuted);
         assertEquals("beam", text("SELECT finisher FROM user_avatars WHERE user_id = 1"));
         assertEquals("groove", text("SELECT victory_dance FROM user_avatars WHERE user_id = 1"));
         execute("UPDATE user_avatars SET finisher = 'combo', victory_dance = 'scuba' WHERE user_id = 1");
@@ -736,7 +762,7 @@ Druga linia', 'MEDIUM', 'Web', 100, 'FLAG{sql}', 1, false, 'CTF', true, 0, 2, no
                 INSERT INTO user_completed_tasks (user_id, task_id, completed_at) VALUES (1, 10, now()), (1, 50, now());
                 """);
 
-        assertEquals(SCHEMA_VERSION - 38, flyway().migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT - 38, flyway().migrate().migrationsExecuted);
 
         assertEquals(0, scalar("SELECT count(*) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'rooms' AND column_name = 'published'"));
         assertEquals(5, scalar("SELECT count(*) FROM rooms"));
@@ -801,7 +827,7 @@ Druga linia', 'MEDIUM', 'Web', 100, 'FLAG{sql}', 1, false, 'CTF', true, 0, 2, no
             assertEquals(1, scalar("SELECT count(*) FROM users WHERE password IS NULL"));
         }
         try (var ignored = startApplication()) {
-            assertEquals(SCHEMA_VERSION, scalar("SELECT count(*) FROM flyway_schema_history WHERE success"));
+            assertEquals(MIGRATION_COUNT, scalar("SELECT count(*) FROM flyway_schema_history WHERE success"));
         }
     }
 
@@ -902,7 +928,7 @@ Druga linia', 'MEDIUM', 'Web', 100, 'FLAG{sql}', 1, false, 'CTF', true, 0, 2, no
         assertEquals(1, scalar("SELECT count(*) FROM chapter_rooms WHERE room_id = 5"));
         assertEquals(1, flyway("4").migrate().migrationsExecuted);
         assertEquals(0, scalar("SELECT count(*) FROM chapter_rooms WHERE room_id = 5"));
-        assertEquals(SCHEMA_VERSION - 4, flyway().migrate().migrationsExecuted);
+        assertEquals(MIGRATION_COUNT - 4, flyway().migrate().migrationsExecuted);
         assertEquals(5, scalar("SELECT sum(tasks_revision) FROM rooms"));
         assertEquals(1, scalar("SELECT count(*) FROM rooms WHERE id = 5 AND room_type = 'CTF'"));
         assertEquals("Zadania CTF", text("SELECT p.title FROM chapter_rooms cr JOIN path_chapters pc ON pc.id = cr.chapter_id JOIN paths p ON p.id = pc.path_id WHERE cr.room_id = 5"));
@@ -1065,7 +1091,7 @@ Druga linia', 'MEDIUM', 'Web', 100, 'FLAG{sql}', 1, false, 'CTF', true, 0, 2, no
                 INSERT INTO user_completed_tasks (user_id, task_id, completed_at) VALUES (1, 40, now()), (1, 41, now());
                 """);
 
-        flyway("48").migrate();
+        flyway("50").migrate();
         assertEquals(1, flyway().migrate().migrationsExecuted);
         assertEquals(String.valueOf(SCHEMA_VERSION), text("SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1"));
 
@@ -1145,6 +1171,23 @@ Druga linia', 'MEDIUM', 'Web', 100, 'FLAG{sql}', 1, false, 'CTF', true, 0, 2, no
         execute("DELETE FROM users WHERE id = 1");
         assertEquals(0, scalar("SELECT count(*) FROM subscriptions"));
         assertEquals(1, scalar("SELECT count(*) FROM subscription_orders WHERE user_id IS NULL"));
+    }
+
+    @Test
+    void addsPromoCodesWithTheFreeMonth() throws Exception {
+        flyway("48").migrate();
+        insertUser(1, "Alice", "alice@example.com");
+        flyway("50").migrate();
+
+        assertEquals(1, scalar("SELECT count(*) FROM promo_codes WHERE code = 'FREE' AND days = 30 AND active AND max_uses IS NULL AND expires_on IS NULL"));
+        assertSqlState("23505", "INSERT INTO promo_codes (code, days) VALUES ('FREE', 7)");
+        assertSqlState("23514", "INSERT INTO promo_codes (code, days) VALUES ('free', 7)");
+        assertSqlState("23514", "INSERT INTO promo_codes (code, days) VALUES ('ZERO', 0)");
+        assertSqlState("23514", "INSERT INTO promo_codes (code, days, max_uses) VALUES ('NONE', 7, 0)");
+        execute("INSERT INTO promo_code_redemptions (promo_code_id, user_id, days) SELECT id, 1, days FROM promo_codes");
+        assertSqlState("23505", "INSERT INTO promo_code_redemptions (promo_code_id, user_id, days) SELECT id, 1, days FROM promo_codes");
+        execute("DELETE FROM users WHERE id = 1");
+        assertEquals(0, scalar("SELECT count(*) FROM promo_code_redemptions"));
     }
 
     private void insertUser(long id, String username, String email) throws SQLException {

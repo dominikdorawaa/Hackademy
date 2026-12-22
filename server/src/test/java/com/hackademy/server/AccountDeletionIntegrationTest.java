@@ -276,6 +276,7 @@ class AccountDeletionIntegrationTest extends PostgresIntegrationTest {
         jdbcTemplate.update("INSERT INTO user_notification_preferences (user_id) VALUES (?) ON CONFLICT DO NOTHING", id);
         jdbcTemplate.update("INSERT INTO ukos_lab_progress (user_id, completed_steps) VALUES (?, 3)", id);
         jdbcTemplate.update("INSERT INTO arena_matches (user_id, game_id, opponent_name, result, elo_change, finished_at) VALUES (?, ?, 'Rywal', 'WIN', 16, now())", id, "game-" + id);
+        jdbcTemplate.update("INSERT INTO arena_matches (user_id, game_id, opponent_name, opponent_id, result, elo_change, finished_at) VALUES (?, ?, 'Rywal', ?, 'LOSS', -16, now())", friend.id(), "game-vs-" + id, id);
         jdbcTemplate.update("""
                 INSERT INTO user_avatars (user_id, outfit, hair, hat, skin, hair_color, top_color, bottom_color, shoes_color, hat_color)
                 VALUES (?, 'dres', 'krotkie', 'brak', 'jasna', 'czarne', 'bordowy', 'grafitowy', 'bialy', 'granatowy') ON CONFLICT DO NOTHING
@@ -300,6 +301,7 @@ class AccountDeletionIntegrationTest extends PostgresIntegrationTest {
                 INSERT INTO subscription_orders (user_id, plan_id, days, coins, price_minor, currency, provider, status, paid_at)
                 VALUES (?, 'monthly', 30, 1000, 2999, 'PLN', 'TEST', 'PAID', now())
                 """, id);
+        jdbcTemplate.update("INSERT INTO promo_code_redemptions (promo_code_id, user_id, days) SELECT id, ?, days FROM promo_codes WHERE code = 'FREE' ON CONFLICT DO NOTHING", id);
     }
 
     private static String report(Account owner) {

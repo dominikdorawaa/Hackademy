@@ -14,6 +14,8 @@ const LearnPage = lazy(() => import('./pages/LearnPage'));
 const UserDashboardPage = lazy(() => import('./pages/UserDashboardPage'));
 const PathDetailPage = lazy(() => import('./pages/PathDetailPage'));
 const ArenaPage = lazy(() => import('./pages/ArenaPage'));
+const ArenaHistoryPage = lazy(() => import('./pages/ArenaHistoryPage'));
+const ArenaMatchPage = lazy(() => import('./pages/ArenaMatchPage'));
 const RankingPage = lazy(() => import('./pages/RankingPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
@@ -23,6 +25,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ShopTopUpPage = lazy(() => import('./pages/ShopTopUpPage'));
 const PremiumPage = lazy(() => import('./pages/PremiumPage'));
+const PremiumCheckoutPage = lazy(() => import('./pages/PremiumCheckoutPage'));
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import adminRoutes from './pages/admin/adminRoutes';
 import onboardingRoutes from './pages/onboardingRoutes';
@@ -52,6 +55,9 @@ function App() {
             {onboardingRoutes}
             <Route path="/arena/avatar" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Ładowanie kreatora awatara" />}><ArenaAvatarPage /></Suspense></ProtectedRoute>} />
 
+            <Route path="/arena/history" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję historię bitew" />}><ArenaHistoryPage /></Suspense></ProtectedRoute>} />
+            <Route path="/arena/history/game/:gameId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję bitwę" />}><ArenaMatchPage /></Suspense></ProtectedRoute>} />
+            <Route path="/arena/history/:matchId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję bitwę" />}><ArenaMatchPage /></Suspense></ProtectedRoute>} />
             <Route path="/arena/battle/:gameId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję walkę" />}><ArenaBattlePage /></Suspense></ProtectedRoute>} />
             <Route
               path="/arena"
@@ -66,6 +72,7 @@ function App() {
             <Route path="/shop" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram Sklep" />}><ShopPage /></Suspense></ProtectedRoute>} />
             <Route path="/shop/top-up" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram doładowanie" />}><ShopTopUpPage /></Suspense></ProtectedRoute>} />
             <Route path="/premium" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram Premium" />}><PremiumPage /></Suspense></ProtectedRoute>} />
+            <Route path="/premium/checkout" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram zakup Premium" />}><PremiumCheckoutPage /></Suspense></ProtectedRoute>} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route

@@ -11,8 +11,10 @@ const subscribe = (onChange: () => void) => {
 };
 const systemReducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
+export const useSystemReducedMotion = () => useSyncExternalStore(subscribe, systemReducedMotion, () => false);
+
 export function useReducedMotion() {
-  const system = useSyncExternalStore(subscribe, systemReducedMotion, () => false);
+  const system = useSystemReducedMotion();
   const app = useAppReducedMotion();
   return system || app;
 }
