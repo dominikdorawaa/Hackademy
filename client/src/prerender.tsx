@@ -6,7 +6,6 @@ import { localizedPath, routerBase } from './i18n/urls';
 
 export { alternates, pageHead, PUBLIC_PAGES } from './lib/seo';
 
-/** Renders what a signed-out visitor sees before Clerk loads. */
 export async function renderPage(path: string, publishableKey: string) {
   const router = createMemoryRouter(routes, { basename: routerBase(language), initialEntries: [localizedPath(path, language)] });
   const { prelude } = await prerenderToNodeStream(<Application router={router} publishableKey={publishableKey} />);

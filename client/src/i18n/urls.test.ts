@@ -4,7 +4,7 @@ import { browserLanguage, languageOf, languageRedirect, localizedPath, rememberL
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36';
 const GOOGLE = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 const visit = (address: string, options: Partial<Parameters<typeof languageRedirect>[0]> = {}) =>
-  languageRedirect({ location: new URL(address, 'https://hackademy.app'), languages: ['en-US'], userAgent: CHROME, saved: null, ...options });
+  languageRedirect({ location: new URL(address, 'https://hackademy.app'), languages: ['en-US'], userAgent: CHROME, saved: null, referrer: '', ...options });
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -33,6 +33,12 @@ describe('language addresses', () => {
   it('puts the saved choice before browser languages', () => {
     expect(visit('/', { saved: 'pl' })).toBeNull();
     expect(visit('/', { languages: ['pl'], saved: 'en' })).toBe('/en');
+  });
+
+  it('keeps Polish for a visitor who switched to it from the English version', () => {
+    expect(visit('/ranking', { referrer: 'https://hackademy.app/en/ranking' })).toBeNull();
+    expect(visit('/ranking', { referrer: 'https://hackademy.app/' })).toBe('/en/ranking');
+    expect(visit('/ranking', { referrer: 'https://example.com/en' })).toBe('/en/ranking');
   });
 
   it('never moves crawlers', () => {

@@ -239,7 +239,7 @@ const FriendsPage = () => {
                                     </div>
                                     <p className="friends-card-stats">
                                         <span className="room-chip room-chip--points">{formatXp(friend.points)}</span>
-                                        <span className="room-chip"><PixelSprite sprite={SPRITES.flame} still={!friend.streak} className="friends-flame" />{t('{streak} dni', { streak: friend.streak })}</span>
+                                        <span className="room-chip"><PixelSprite sprite={SPRITES.flame} still={!friend.streak} className="friends-flame" />{friend.streak === 1 ? t('1 dzień') : t('{streak} dni', { streak: friend.streak })}</span>
                                     </p>
                                     <div className="friends-card-actions">
                                         <Link to={`/profile/${friend.username}`} className="room-btn room-btn--small">

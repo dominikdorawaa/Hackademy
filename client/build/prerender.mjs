@@ -10,13 +10,10 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
 const server = join(root, 'dist-ssr')
 
-/** Clerk only needs a well formed key here. The pages do not contain it. */
 const PLACEHOLDER_KEY = `pk_test_${Buffer.from('clerk.example.com$').toString('base64')}`
 
-/** Pages loaded on demand, whose styles must be in the static file as well. */
 const LAZY_PAGES = { '/ranking': 'src/pages/RankingPage.tsx' }
 
-/** The language is fixed when page modules load, so each language runs in its own thread. */
 async function renderLanguage(language) {
   const { load } = await import(pathToFileURL(join(server, 'prerenderEntry.js')))
   const { alternates, pageHead, PUBLIC_PAGES, renderPage } = await load(language)

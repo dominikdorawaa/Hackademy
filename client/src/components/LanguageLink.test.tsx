@@ -29,7 +29,7 @@ describe('language switcher', () => {
     const link = screen.getByRole('link', { name: 'Polski' });
     expect(link).toHaveTextContent('PL');
     expect(link).toHaveAttribute('href', '/ranking');
-    fireEvent.click(link);
+    fireEvent(link, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
     expect(savedLanguage()).toBe('pl');
   });
 });

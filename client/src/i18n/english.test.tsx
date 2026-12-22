@@ -30,6 +30,12 @@ describe('English version', () => {
     expect(await (await request('/api/rooms/2')).text()).toBe('not json');
   });
 
+  it('translates limits and username problems from the API', async () => {
+    const { serverText } = await import('./index');
+    expect(serverText('Zbyt wiele żądań. Spróbuj ponownie za 12 s.')).toBe('Too many requests. Try again in 12 s.');
+    expect(serverText('Ta nazwa jest zajęta')).not.toMatch(/[ąćęłńśźż]/);
+  });
+
   it('shows a battle with a deleted opponent and dates in English', async () => {
     const [{ BattleRow }, { MemoryRouter }] = await Promise.all([import('../components/arena/history/BattleRow'), import('react-router-dom')]);
     const battle = { id: 3, result: 'WIN', opponentName: 'Usunięte konto', opponentAvatar: null, eloChange: 12, finishedAt: '2026-03-05T12:00:00Z' };

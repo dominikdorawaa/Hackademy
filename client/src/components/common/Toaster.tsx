@@ -95,7 +95,6 @@ const neverChanges = () => () => undefined;
 
 export default function Toaster() {
   const toasts = useSyncExternalStore(subscribeToasts, currentToasts, currentToasts);
-  // A portal cannot be prerendered, so it appears right after hydration.
   const inBrowser = useSyncExternalStore(neverChanges, () => true, () => false);
   const stack = useRef<HTMLDivElement>(null);
   const lift = useLift(stack, toasts.length > 0);

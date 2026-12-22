@@ -158,7 +158,7 @@ Uruchom Docker Engine, a następnie wykonaj `mvn -B -ntp verify` w katalogu `ser
 
 W katalogu `client` wykonaj `npm ci`, a następnie `npm test`. Sam zestaw testów logowania i chronionych tras uruchomisz przez `npm run test:integration`. Workflow `Frontend` wykonuje lint, build z kontrolą typów i pełny zestaw testów na każdym pull requeście.
 
-Teksty interfejsu przechodzą przez `t('Polski tekst')` z `client/src/i18n`. Kluczem jest polski tekst, a angielskie tłumaczenia są w `client/src/i18n/en`; brak tłumaczenia albo parametru zgłasza `npm run typecheck`. Komunikaty z API tłumaczy `serverText` na podstawie `en/server.ts`. Adresy wersji językowych i strony publiczne opisuje [docs/deployment.md](docs/deployment.md#języki-i-strony-publiczne).
+Teksty interfejsu przechodzą przez `t('Polski tekst')` z `client/src/i18n`. Kluczem jest polski tekst, a angielskie tłumaczenia są w `client/src/i18n/en`; brak tłumaczenia albo parametru zgłasza `npm run typecheck`. Komunikaty z API tłumaczy `serverText` na podstawie `en/server.ts`. Język jest stały do przeładowania strony, bo wiele modułów tworzy teksty przy imporcie: `startLanguage` musi zadziałać przed importem modułów z `t`, a przełącznik otwiera drugi adres zamiast zmieniać stan. Adresy wersji językowych i strony publiczne opisuje [docs/deployment.md](docs/deployment.md#języki-i-strony-publiczne).
 
 Testy korzystają z Vitest, React Testing Library, `user-event` i matcherów `jest-dom`. Helper `src/test/renderWithAuth.tsx` renderuje trasy z `MemoryRouter` i prawdziwym `AuthProvider`. Sesję Clerka przygotowuje `setClerkSession()` z `src/test/clerk.tsx`. Mock SDK jest ograniczony do testów. Produkcyjny kod nie przechowuje tokenów w localStorage.
 

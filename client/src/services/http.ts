@@ -70,7 +70,6 @@ export async function sessionToken(scope: SessionScope, skipCache = false) {
   return token;
 }
 
-/** The API answers in Polish. Errors may also carry a message for each form field. */
 async function translated(response: Response) {
   if (!response.headers.get('Content-Type')?.includes('json')) return response;
   const body: unknown = await response.clone().json().catch(() => null);

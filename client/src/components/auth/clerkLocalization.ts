@@ -111,7 +111,6 @@ export const clerkLocalization: ClerkLocalization = {
   },
 };
 
-/** Clerk is English by default, so only the texts that mention Hackademy are changed. */
 export const clerkEnglish: ClerkLocalization = {
   locale: 'en-US',
   signIn: {

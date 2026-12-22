@@ -13,7 +13,6 @@ const home: PageText = {
   description: t('Hackademy to polska platforma do nauki cyberbezpieczeństwa: ćwicz na praktycznych zadaniach CTF, zdobywaj flagi i rywalizuj w rankingu.'),
 };
 
-/** Pages that search engines may index. Each one is prerendered in every language. */
 export const PUBLIC_PAGES: Record<string, PageText> = {
   '/': home,
   '/ranking': {
@@ -45,7 +44,6 @@ const url = (path: string, version: Language) => `${SITE_URL}${localizedPath(pat
 const meta = (key: 'name' | 'property', name: string, content: string): HeadTag => ({ tag: 'meta', attributes: { [key]: name, content } });
 const link = (attributes: Record<string, string>): HeadTag => ({ tag: 'link', attributes });
 
-/** All language versions of a page. `x-default` is the address that picks a language for the visitor. */
 export function alternates(path: string) {
   return [
     ...LANGUAGES.map(version => ({ hreflang: version as string, href: url(path, version) })),
@@ -53,7 +51,6 @@ export function alternates(path: string) {
   ];
 }
 
-/** Head of the page at an app path, given without the language prefix. */
 export function pageHead(pathname: string): PageHead {
   const path = pathname.replace(/\/+$/, '') || '/';
   const page = Object.hasOwn(PUBLIC_PAGES, path) ? PUBLIC_PAGES[path] : null;

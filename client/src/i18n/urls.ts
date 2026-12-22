@@ -16,7 +16,6 @@ export function withoutLanguage(pathname: string) {
   return pathname.replace(ENGLISH_PREFIX, '') || '/';
 }
 
-/** Address of an app path such as `/ranking?x=1#top` in the given language version. */
 export function localizedPath(path: string, language: Language) {
   return language === 'en' ? `/en${path.replace(/^\/(?=$|[?#])/, '')}` : path;
 }
@@ -34,7 +33,6 @@ export function rememberLanguage(language: Language) {
   try { localStorage.setItem(STORAGE_KEY, language); } catch { return; }
 }
 
-/** The first Polish or English entry wins. Readers of other languages get English. */
 export function browserLanguage(languages: readonly string[]): Language {
   const known = languages.map(entry => entry.toLowerCase().split('-')[0]).find(entry => entry === 'pl' || entry === 'en');
   if (known) return known as Language;
@@ -42,18 +40,21 @@ export function browserLanguage(languages: readonly string[]): Language {
 }
 
 interface Visit {
-  location: Pick<Location, 'pathname' | 'search' | 'hash'>;
+  location: Pick<Location, 'origin' | 'pathname' | 'search' | 'hash'>;
   languages: readonly string[];
   userAgent: string;
   saved: Language | null;
+  referrer: string;
 }
 
-/**
- * An address with `/en` always shows English. An address without it shows Polish, unless the visitor
- * prefers English. Crawlers are never moved, so both versions stay available for indexing.
- */
-export function languageRedirect({ location, languages, userAgent, saved }: Visit) {
-  if (languageOf(location.pathname) === 'en' || CRAWLER.test(userAgent)) return null;
+function cameFromEnglish(referrer: string, origin: string) {
+  if (!URL.canParse(referrer)) return false;
+  const previous = new URL(referrer);
+  return previous.origin === origin && languageOf(previous.pathname) === 'en';
+}
+
+export function languageRedirect({ location, languages, userAgent, saved, referrer }: Visit) {
+  if (languageOf(location.pathname) === 'en' || CRAWLER.test(userAgent) || cameFromEnglish(referrer, location.origin)) return null;
   if ((saved ?? browserLanguage(languages)) === 'pl') return null;
   return localizedPath(`${location.pathname}${location.search}${location.hash}`, 'en');
 }

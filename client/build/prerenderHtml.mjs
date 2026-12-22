@@ -3,12 +3,10 @@ const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').r
 const tag = ({ tag: name, attributes }) =>
   `<${name} ${Object.entries(attributes).map(([key, value]) => `${key}="${escape(value)}"`).join(' ')} data-page-head="" />`
 
-/** File that Cloudflare Pages serves at an address without an extension, such as `/en/ranking`. */
 export function outputFile(address) {
   return address === '/' ? 'index.html' : `${address.slice(1)}.html`
 }
 
-/** Files a page needs besides the entry: the listed modules with everything they import statically. */
 export function pageAssets(manifest, modules) {
   const seen = new Set()
   const visit = key => {
@@ -17,7 +15,6 @@ export function pageAssets(manifest, modules) {
     seen.add(key)
     manifest[key].imports?.forEach(visit)
   }
-  // A module merged into a shared chunk is listed under the chunk's name instead of its own path.
   const byName = module => Object.keys(manifest).find(key => key.startsWith('_') && manifest[key].name === module.match(/([^/]+)\.\w+$/)?.[1])
   for (const module of modules) visit(manifest[module] ? module : byName(module) ?? module)
   const chunks = [...seen].map(key => manifest[key])
@@ -29,7 +26,6 @@ function replaceOnce(html, target, value) {
   return html.replace(target, () => value)
 }
 
-/** Puts a page head, and optionally prerendered content, into the built `index.html`. */
 export function pageHtml(shell, { head, language = 'pl', content = '', assets = { scripts: [], styles: [] }, firstPaint = '' }) {
   const isNew = file => !shell.includes(`"/${file}"`)
   const lines = [
@@ -40,13 +36,11 @@ export function pageHtml(shell, { head, language = 'pl', content = '', assets = 
   ]
   let html = replaceOnce(shell, '<title>Hackademy</title>', lines.join('\n    '))
   html = replaceOnce(html, '<html lang="pl">', `<html lang="${language}">`)
-  // After the entry styles, in the order the browser would load them.
   const styles = assets.styles.filter(isNew).map(file => `<link rel="stylesheet" crossorigin href="/${file}">`)
   html = replaceOnce(html, '</head>', [...styles, '</head>'].join('\n    '))
   return replaceOnce(html, '<div id="root"></div>', `<div id="root">${content}</div>`)
 }
 
-/** Sitemap with every language version of every page, as Google expects for hreflang. */
 export function sitemap(pages) {
   const urls = pages.map(({ url, alternates }) => [
     '  <url>',

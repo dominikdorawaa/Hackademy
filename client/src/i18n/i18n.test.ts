@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { language, locale, serverText, startLanguage, t } from './index';
+import { language, locale, serverList, serverText, startLanguage, t } from './index';
 import { messages, serverMessages } from './en';
 import { admin } from './en/admin';
 import { app } from './en/app';
@@ -31,8 +31,14 @@ describe('texts', () => {
     expect(serverText('Usunięte konto')).toBe('Deleted account');
     expect(serverText('Podstawy sieci')).toBe('Podstawy sieci');
     expect(serverText('toString')).toBe('toString');
-    // RoomPage recognizes a finished room by this phrase.
     expect(serverText('Poprawna odpowiedź! Pokój ukończony!')).toContain(t('Pokój ukończony'));
+  });
+
+  it('translates lists of problems and places in an imported file', () => {
+    english();
+    expect(serverText('Uzupełnij pokoje przed publikacją ścieżki. „Sieci”: uzupełnij opis, zadanie 2: podaj flagę; „DNS”: dodaj przynajmniej jedno zadanie.'))
+      .toBe('Complete the rooms before publishing the path. „Sieci”: add a description, task 2: enter a flag; „DNS”: add at least one task.');
+    expect(serverList('rozdział 1, pokój 2, zadanie 3: title')).toBe('chapter 1, room 2, task 3: title');
   });
 
   it('fills values into API messages', () => {

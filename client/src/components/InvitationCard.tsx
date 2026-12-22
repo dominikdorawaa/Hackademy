@@ -24,7 +24,7 @@ export default function InvitationCard({ kind, actor, avatar, elo, ownName, ownA
       ? <div className="invite-duel">
         <Fighter name={actor} avatar={avatar} elo={elo} label={t('Elo {actor}', { actor })} />
         <span className="invite-versus" aria-hidden="true">{t('VS')}</span>
-        <Fighter name={ownName ?? 'Ty'} avatar={ownAvatar} elo={ownElo} label={t('Twoje Elo')} own />
+        <Fighter name={ownName ?? t('Ty')} avatar={ownAvatar} elo={ownElo} label={t('Twoje Elo')} own />
       </div>
       : <UserAvatar className="invite-portrait" username={actor} avatar={avatar} alt="" />}
     <div className="invite-copy">

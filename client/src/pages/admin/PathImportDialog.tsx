@@ -1,4 +1,4 @@
-import { t } from '../../i18n';
+import { serverList, t } from '../../i18n';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, FileJson, ChevronDown } from 'lucide-react';
@@ -57,7 +57,7 @@ export default function PathImportDialog({ existing, requestOpen, onImported, di
       }
     } catch (error) {
       const fields = error instanceof ContentError ? Object.entries(error.fields) : [];
-      setErrors(fields.length ? fields.map(([field, message]) => `${field}: ${message}`) : [error instanceof Error ? error.message : t('Nie udało się zaimportować ścieżki.')]);
+      setErrors(fields.length ? fields.map(([field, message]) => `${serverList(field)}: ${message}`) : [error instanceof Error ? error.message : t('Nie udało się zaimportować ścieżki.')]);
     } finally {
       setBusy(false);
     }

@@ -4,7 +4,6 @@ import { clerkEnglish, clerkLocalization } from './clerkLocalization';
 
 const path = (target: string) => localizedPath(target, language);
 
-/** Keeps Clerk in the language of the page, both its texts and the addresses it opens. */
 export const clerkLanguage = {
   localization: language === 'en' ? clerkEnglish : clerkLocalization,
   signInUrl: path('/login'),

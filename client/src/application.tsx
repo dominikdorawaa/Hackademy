@@ -20,7 +20,6 @@ function ClerkApplication({ router, publishableKey }: ApplicationProps) {
   </ClerkProvider>;
 }
 
-/** The same tree runs in the browser and in the prerender, so the static page can be hydrated. */
 export function Application(props: ApplicationProps) {
   return <StrictMode><ThemeProvider><ClerkApplication {...props} /></ThemeProvider></StrictMode>;
 }

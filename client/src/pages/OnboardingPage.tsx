@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { serverText, t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -81,7 +81,7 @@ export default function OnboardingPage() {
         .then(async response => {
           if (!response.ok) throw new Error('check');
           const result = await response.json();
-          setCheck({ name: chosen, state: result.available ? 'available' : result.reason === 'taken' ? 'taken' : 'invalid', message: result.message });
+          setCheck({ name: chosen, state: result.available ? 'available' : result.reason === 'taken' ? 'taken' : 'invalid', message: result.message && serverText(result.message) });
         })
         .catch(() => { if (!controller.signal.aborted) setCheck({ name: chosen, state: 'error', message: null }); });
     }, CHECK_DELAY_MS);

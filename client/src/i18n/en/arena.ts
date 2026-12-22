@@ -438,6 +438,7 @@ export const arena = {
   'Chce dodać Cię do znajomych': 'Wants to add you as a friend',
   'Twoi Znajomi ({count})': 'Your Friends ({count})',
   'Nie masz jeszcze żadnych znajomych.': 'You don\'t have any friends yet.',
+  '1 dzień': '1 day',
   '{streak} dni': '{streak} days',
   'Wyzwij na pojedynek': 'Challenge to a duel',
   'Wyzwano': 'Challenged',
