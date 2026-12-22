@@ -1112,12 +1112,12 @@ Druga linia', 'MEDIUM', 'Web', 100, 'FLAG{sql}', 1, false, 'CTF', true, 0, 2, no
                 expected.append("Zadanie ").append(i).append('|').append(order == 0 ? merged.movedContent() : "").append("<p>Treść ").append(c.id()).append('.').append(i).append("</p>|-|odp");
             }
             if (c.tasks() == 0 && moved) {
-                expected.append("Wstęp|").append(merged.movedContent()).append("|Ten pokój nie ma jeszcze pytania. Wróć do niego później.|locked");
+                expected.append("Wstęp|").append(merged.movedContent()).append("|Ten pokój nie ma jeszcze pytania. Wróć do niego później.|").append(c.id() == 11 ? "locked" : "-");
                 tasks = tasks.replaceFirst("\\|[0-9a-f]{32}$", "|locked");
                 var created = RoomTask.builder().title("Wstęp").content(merged.movedContent()).sortOrder(0)
                         .question(text("SELECT question FROM room_tasks WHERE room_id = " + c.id()))
                         .answer(text("SELECT answer FROM room_tasks WHERE room_id = " + c.id())).build();
-                assertEquals(List.of(), RoomReadiness.taskProblems(RoomType.valueOf(c.type()), List.of(created)), "room " + c.id());
+                assertEquals(c.id() == 11 ? List.of() : List.of("zadanie 1: podaj " + (c.type().equals("CTF") ? "flagę" : "odpowiedź na pytanie")), RoomReadiness.taskProblems(RoomType.valueOf(c.type()), List.of(created)), "room " + c.id());
             }
             assertEquals(expected.toString(), tasks, "room " + c.id());
         }
@@ -1130,10 +1130,29 @@ Druga linia', 'MEDIUM', 'Web', 100, 'FLAG{sql}', 1, false, 'CTF', true, 0, 2, no
                 FROM user_completed_tasks u JOIN room_tasks t ON t.id = u.task_id
                 """));
         assertEquals(0, scalar("SELECT count(*) FROM room_tasks WHERE room_id IN (12, 14)"));
-        assertEquals(2, scalar("SELECT count(DISTINCT answer) FROM room_tasks WHERE room_id IN (11, 13)"));
         assertEquals("1:101|5:101|5:102|11:101|15:103", text("SELECT string_agg(room_id || ':' || path_id, '|' ORDER BY room_id, path_id) FROM chapter_rooms"));
         assertEquals(0, flyway().migrate().migrationsExecuted);
         assertTrue(flyway().validateWithResult().validationSuccessful);
+    }
+
+    @Test
+    void doesNotRepeatDescriptionsThatTheFlagMigrationAlreadyCopiedToTheTask() throws Exception {
+        flyway("36").migrate();
+        String overlong = "Pierwsze zdanie. " + "Kolejne zdanie z <b>tagiem</b>. ".repeat(10) + "Koniec.";
+        execute("""
+                INSERT INTO rooms (id, title, description, short_description, difficulty, category, points, flag, solutions_count, requires_vpn, room_type, published, created_at, updated_at) VALUES
+                (1, 'A', 'Pełny opis', 'Krótki opis', 'EASY', 'Web', 50, 'f1', 0, false, 'CTF', false, now(), now()),
+                (2, 'B', '%s', NULL, 'EASY', 'Web', 50, 'f2', 0, false, 'CTF', false, now(), now());
+                """.formatted(overlong));
+        flyway("50").migrate();
+        String before = text("SELECT string_agg(content, '#' ORDER BY room_id) FROM room_tasks");
+        assertEquals("<p>Pełny opis</p>#" + "<p>" + overlong.replace("<", "&lt;").replace(">", "&gt;") + "</p>", before);
+
+        assertEquals(1, flyway().migrate().migrationsExecuted);
+
+        assertEquals(before, text("SELECT string_agg(content, '#' ORDER BY room_id) FROM room_tasks"));
+        assertEquals("Krótki opis", text("SELECT description FROM rooms WHERE id = 1"));
+        assertEquals(RoomDescription.merge(null, overlong).description(), text("SELECT description FROM rooms WHERE id = 2"));
     }
 
     @Test

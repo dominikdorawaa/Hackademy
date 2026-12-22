@@ -48,7 +48,11 @@ WITH source AS (
            r.description AS old_description,
            pg_temp.trim_space(r.short_description) AS short_text,
            pg_temp.trim_space(r.description) AS full_text,
-           EXISTS (SELECT 1 FROM room_tasks t WHERE t.room_id = r.id) AS has_tasks
+           EXISTS (SELECT 1 FROM room_tasks t WHERE t.room_id = r.id) AS has_tasks,
+           coalesce((SELECT t.content = pg_temp.paragraph(r.description)
+                     FROM room_tasks t WHERE t.room_id = r.id ORDER BY t.sort_order, t.id LIMIT 1), false) AS already_in_task,
+           EXISTS (SELECT 1 FROM chapter_rooms cr JOIN path_chapters pc ON pc.id = cr.chapter_id JOIN paths p ON p.id = pc.path_id
+                   WHERE cr.room_id = r.id AND p.published) AS live
     FROM rooms r
 ), chosen AS (
     SELECT s.*, CASE WHEN s.short_text <> '' THEN s.short_text ELSE s.full_text END AS lead_text
@@ -57,16 +61,17 @@ WITH source AS (
     SELECT l.*, pg_temp.description_head(l.lead_text) AS head
     FROM chosen l
 ), merged AS (
-    SELECT c.room_id, c.old_description, c.has_tasks, c.head AS description,
+    SELECT c.room_id, c.old_description, c.has_tasks, c.live, c.head AS description,
            concat(
                CASE WHEN pg_temp.trim_space(substr(c.lead_text, char_length(c.head) + 1)) <> ''
+                         AND NOT (c.already_in_task AND c.short_text = '')
                     THEN pg_temp.paragraph(pg_temp.trim_space(substr(c.lead_text, char_length(c.head) + 1))) END,
-               CASE WHEN c.short_text <> '' AND c.full_text <> '' AND c.full_text <> c.short_text
+               CASE WHEN c.short_text <> '' AND c.full_text <> '' AND c.full_text <> c.short_text AND NOT c.already_in_task
                     THEN pg_temp.paragraph(c.full_text) END
            ) AS moved
     FROM cut c
 )
-SELECT room_id, has_tasks, description, moved
+SELECT room_id, has_tasks, live, description, moved
 FROM merged
 WHERE description <> old_description OR moved <> '';
 
@@ -78,7 +83,8 @@ WHERE m.moved <> ''
   AND t.id = (SELECT f.id FROM room_tasks f WHERE f.room_id = m.room_id ORDER BY f.sort_order, f.id LIMIT 1);
 
 INSERT INTO room_tasks (room_id, title, content, question, answer, sort_order)
-SELECT m.room_id, 'Wstęp', m.moved, 'Ten pokój nie ma jeszcze pytania. Wróć do niego później.', md5(random()::text || clock_timestamp()::text || m.room_id), 0
+SELECT m.room_id, 'Wstęp', m.moved, 'Ten pokój nie ma jeszcze pytania. Wróć do niego później.',
+       CASE WHEN m.live THEN md5(random()::text || clock_timestamp()::text || m.room_id) END, 0
 FROM room_description_merge m
 WHERE m.moved <> ''
   AND NOT m.has_tasks;
