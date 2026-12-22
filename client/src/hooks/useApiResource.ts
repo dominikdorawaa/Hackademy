@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import type { ApiResponse } from '../services/http';
 import { rateLimitText } from '../services/rateLimit';
@@ -40,8 +41,8 @@ export function useApiResource<T>(
             loading: false,
             error:
               response.status === 404
-                ? 'Nie znaleziono użytkownika.'
-                : 'Nie udało się pobrać danych.',
+                ? t('Nie znaleziono użytkownika.')
+                : t('Nie udało się pobrać danych.'),
           });
           return;
         }
@@ -49,7 +50,7 @@ export function useApiResource<T>(
         if (!controller.signal.aborted) setState({ data, loading: false, error: null });
       } catch {
         if (!controller.signal.aborted)
-          setState({ data: null, loading: false, error: 'Nie udało się połączyć z serwerem.' });
+          setState({ data: null, loading: false, error: t('Nie udało się połączyć z serwerem.') });
       }
     };
     void fetchData();

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { RankingEntry } from '../../types/api';
@@ -13,7 +14,7 @@ export function ArenaRankPanel({ rank }: { rank: RankingEntry | null }) {
       <div className="ud-section-head">
         <h2 id="ud-arena-title">Arena</h2>
         <Link className="ud-link" to="/arena">
-          Graj
+          {t('Graj')}
         </Link>
       </div>
       {rank ? <ArenaRank rank={rank} /> : <ArenaRankMissing />}
@@ -30,7 +31,7 @@ function ArenaRank({ rank }: { rank: RankingEntry }) {
       <div className="ud-arena-hero">
         <LeagueIcon league={league} className="ud-arena-badge" />
         <div className="ud-arena-who">
-          <span>Liga {league.name}</span>
+          <span>{t('Liga {name}', { name: league.name })}</span>
           <p className="ud-level-xp">
             <strong>{formatNumberPL(elo)}</strong>{' '}
             <EloHelp />
@@ -45,7 +46,7 @@ function ArenaRank({ rank }: { rank: RankingEntry }) {
             <div
               className="ud-meter"
               role="progressbar"
-              aria-label={`Postęp do ligi ${next.name}`}
+              aria-label={t('Postęp do ligi {name}', { name: next.name })}
               aria-valuemin={league.min}
               aria-valuemax={next.min}
               aria-valuenow={elo}
@@ -67,18 +68,18 @@ function ArenaRank({ rank }: { rank: RankingEntry }) {
 
       <dl className="ud-facts">
         <div>
-          <dt>Miejsce w arenie</dt>
+          <dt>{t('Miejsce w arenie')}</dt>
           <dd>{rank.rankElo != null ? `#${rank.rankElo}` : '–'}</dd>
         </div>
         {next ? (
           <div>
-            <dt>Do awansu</dt>
+            <dt>{t('Do awansu')}</dt>
             <dd>{formatElo(next.min - elo)}</dd>
           </div>
         ) : (
           <div>
-            <dt>Liga</dt>
-            <dd>Najwyższa</dd>
+            <dt>{t('Liga')}</dt>
+            <dd>{t('Najwyższa')}</dd>
           </div>
         )}
       </dl>
@@ -93,7 +94,7 @@ function ArenaRankMissing() {
         <strong>–</strong> {ELO_UNIT}
       </p>
       <p className="ud-muted" role="status">
-        Nie udało się wczytać rangi areny.
+        {t('Nie udało się wczytać rangi areny.')}
       </p>
     </>
   );

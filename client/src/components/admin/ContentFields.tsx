@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -7,7 +8,7 @@ export function TextField({ name, label, value, limit, required = false, multili
   name: string; label: string; value: string; limit: number; required?: boolean; multiline?: boolean; compact?: boolean;
   placeholder?: string; mono?: boolean; error?: string; onChange: (value: string) => void;
 }) {
-  const problem = error || (value.length > limit ? `Maksymalnie ${limit} znaków` : undefined);
+  const problem = error || (value.length > limit ? t('Maksymalnie {limit} znaków', { limit }) : undefined);
   const id = `content-${name}`;
   const props = { id, name, value, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(event.target.value),
     'aria-invalid': !!problem, 'aria-describedby': `${id}-count${problem ? ` ${id}-error` : ''}`, 'aria-required': required, placeholder };
@@ -28,6 +29,6 @@ export function focusError(errors: FieldErrors) {
   });
 }
 export function checkText(errors: FieldErrors, field: string, value: string, limit: number, required = false) {
-  if (required && !value.trim()) errors[field] = 'To pole jest wymagane';
-  else if (value.length > limit) errors[field] = `Maksymalnie ${limit} znaków`;
+  if (required && !value.trim()) errors[field] = t('To pole jest wymagane');
+  else if (value.length > limit) errors[field] = t('Maksymalnie {limit} znaków', { limit });
 }

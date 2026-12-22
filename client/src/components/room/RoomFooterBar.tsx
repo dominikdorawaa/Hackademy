@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronLeft, ChevronRight, List, Lock } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -70,7 +71,7 @@ export default function RoomFooterBar({ progress, title, badge, back, next }: Ro
           <nav id={listId} className="room-steps" aria-label={progress.listLabel}>
             <div className="room-steps-head">
               <div className="room-steps-title">
-                <p className="room-kicker">Zadania</p>
+                <p className="room-kicker">{t('Zadania')}</p>
               </div>
               {progress.listHeader && <div className="room-steps-meta">{progress.listHeader}</div>}
             </div>
@@ -78,7 +79,7 @@ export default function RoomFooterBar({ progress, title, badge, back, next }: Ro
               {progress.steps.map((step, index) => (
                 <li key={step.key}>
                   <button type="button" disabled={step.locked} aria-current={index === progress.current ? 'step' : undefined}
-                    aria-label={step.done ? `${step.title}, ukończone` : undefined}
+                    aria-label={step.done ? t('{title}, ukończone', { title: step.title }) : undefined}
                     className={cn(step.done && 'is-done')}
                     onClick={() => { setOpen(false); progress.onSelect(index); }}>
                     <span className="room-steps-mark" aria-hidden="true">

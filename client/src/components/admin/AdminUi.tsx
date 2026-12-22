@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Upload, X } from 'lucide-react';
@@ -87,7 +88,7 @@ export function EmptyState({ title, description, action }: { title: string; desc
   );
 }
 
-export function LoadingRows({ rows = 4, label = 'Ładowanie danych' }: { rows?: number; label?: string }) {
+export function LoadingRows({ rows = 4, label = t('Ładowanie danych') }: { rows?: number; label?: string }) {
   return (
     <div role="status" aria-label={label} className="space-y-2">
       {Array.from({ length: rows }, (_, index) => (
@@ -117,15 +118,15 @@ export function FilePicker({ id, file, onChange, accept, describedBy }: {
         onChange={(event) => onChange(event.target.files?.[0] ?? null)}
       />
       <Button type="button" variant="outline" onClick={() => input.current?.click()} aria-controls={id}>
-        <Upload />Wybierz plik
+        <Upload />{t('Wybierz plik')}
       </Button>
-      <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{file ? file.name : 'Nie wybrano pliku'}</span>
+      <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{file ? file.name : t('Nie wybrano pliku')}</span>
       {file && (
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Usuń wybrany plik"
+          aria-label={t('Usuń wybrany plik')}
           onClick={() => {
             if (input.current) input.current.value = '';
             onChange(null);

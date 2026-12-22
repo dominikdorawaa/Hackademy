@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import ProfileIcon from './ProfileIcon';
 import { useEffect, useRef, useState } from 'react';
 import type { BadgeDto } from '../../types/api';
@@ -32,40 +33,40 @@ export default function ProfileBadges({ badges, own = true }: { badges: BadgeDto
     setCatalog(true); setFilter(nextFilter);
   }
   function iconRow(items: BadgeDto[], status: 'earned' | 'locked') {
-    return <div className="profile-achievement-row" role="group" aria-label={status === 'earned' ? 'Zdobyte odznaki' : 'Zablokowane odznaki'}>
+    return <div className="profile-achievement-row" role="group" aria-label={status === 'earned' ? t('Zdobyte odznaki') : t('Zablokowane odznaki')}>
       {items.slice(0, PAGE_SIZE).map(badge => <button key={badge.id} type="button"
         className="profile-achievement-tile" aria-pressed={selected?.id === badge.id}
-        aria-label={`${badge.name} - ${badge.earned ? 'zdobyta' : 'zablokowana'}`}
+        aria-label={badge.earned ? t('{name} - zdobyta', { name: badge.name }) : t('{name} - zablokowana', { name: badge.name })}
         title={badge.name} onClick={() => setSelectedId(badge.id)}>
         <BadgeIcon badge={badge} />
       </button>)}
       {items.length > PAGE_SIZE && <button type="button" className="profile-achievement-more"
-        aria-label={`Zobacz ${status === 'earned' ? 'zdobyte' : 'zablokowane'} odznaki - pozostało ${items.length - PAGE_SIZE}`}
+        aria-label={status === 'earned' ? t('Zobacz zdobyte odznaki - pozostało {count}', { count: items.length - PAGE_SIZE }) : t('Zobacz zablokowane odznaki - pozostało {count}', { count: items.length - PAGE_SIZE })}
         onClick={event => openCatalog(status, event.currentTarget)}>+{items.length - PAGE_SIZE}</button>}
     </div>;
   }
 
-  if (!badges.length) return <p className="profile-muted">Brak dostępnych odznak.</p>;
+  if (!badges.length) return <p className="profile-muted">{t('Brak dostępnych odznak.')}</p>;
 
   return <div className="profile-achievements">
     <div className="profile-achievement-summary"><div className="profile-achievement-progress">
-      <p>Odblokowano <strong>{earned.length}/{badges.length}</strong> <span>({percent}%)</span></p>
+      <p>{t('Odblokowano')} <strong>{earned.length}/{badges.length}</strong> <span>({percent}%)</span></p>
     </div>
       {selected && <div className="profile-achievement-featured" aria-live="polite">
         <BadgeIcon badge={selected} />
         <div><h3>{selected.name}</h3><p>{selected.description}</p>
-          <span className="profile-achievement-state" data-earned={selected.earned}><ProfileIcon kind={selected.earned ? 'earned' : 'lock'} /> {selected.earned ? 'Zdobyta' : 'Do zdobycia'}</span>
+          <span className="profile-achievement-state" data-earned={selected.earned}><ProfileIcon kind={selected.earned ? 'earned' : 'lock'} /> {selected.earned ? t('Zdobyta') : t('Do zdobycia')}</span>
         </div>
       </div>}
     </div>
     <div className="profile-collection-content">
-      {earned.length ? <div><p className="profile-collection-label">Zdobyte osiągnięcia</p>{iconRow(earned, 'earned')}</div> : <p className="profile-muted">Nie zdobyto jeszcze żadnej odznaki.</p>}
+      {earned.length ? <div><p className="profile-collection-label">{t('Zdobyte osiągnięcia')}</p>{iconRow(earned, 'earned')}</div> : <p className="profile-muted">{t('Nie zdobyto jeszcze żadnej odznaki.')}</p>}
       {locked.length > 0 && <div className="profile-achievement-locked">
-        <p className="profile-muted">Zablokowane osiągnięcia</p>
+        <p className="profile-muted">{t('Zablokowane osiągnięcia')}</p>
         {iconRow(locked, 'locked')}
       </div>}
       <Button variant="link" size="sm" className="profile-achievement-all" onClick={event => openCatalog('all', event.currentTarget)}>
-        Zobacz wszystkie odznaki
+        {t('Zobacz wszystkie odznaki')}
       </Button>
     </div>
     {catalog && <BadgeCatalog badges={badges} initialFilter={filter} own={own} onClose={() => setCatalog(false)} />}

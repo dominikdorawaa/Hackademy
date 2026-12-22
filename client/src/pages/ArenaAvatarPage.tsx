@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -59,18 +60,18 @@ export default function ArenaAvatarPage() {
     setSaved(JSON.stringify(avatar));
     setStatus('idle');
   };
-  const note = status === 'error' ? 'Nie udało się zapisać awatara na koncie. Spróbuj ponownie.'
-    : accountState === 'loading' ? 'Wczytuję awatar z Twojego konta…'
-    : accountState === 'error' ? 'Nie udało się wczytać awatara z konta. Odśwież stronę, żeby zapisać zmiany.'
-    : signedIn && saved === '' ? 'Ten awatar nie jest jeszcze zapisany na Twoim koncie.'
-    : dirty ? 'Masz niezapisane zmiany.'
-    : signedIn ? 'Awatar jest zapisany na Twoim koncie i widoczny w profilu, rankingu i u znajomych.'
-    : 'Awatar jest zapisany w tej przeglądarce. Zaloguj się, żeby zapisać go na koncie.';
+  const note = status === 'error' ? t('Nie udało się zapisać awatara na koncie. Spróbuj ponownie.')
+    : accountState === 'loading' ? t('Wczytuję awatar z Twojego konta…')
+    : accountState === 'error' ? t('Nie udało się wczytać awatara z konta. Odśwież stronę, żeby zapisać zmiany.')
+    : signedIn && saved === '' ? t('Ten awatar nie jest jeszcze zapisany na Twoim koncie.')
+    : dirty ? t('Masz niezapisane zmiany.')
+    : signedIn ? t('Awatar jest zapisany na Twoim koncie i widoczny w profilu, rankingu i u znajomych.')
+    : t('Awatar jest zapisany w tej przeglądarce. Zaloguj się, żeby zapisać go na koncie.');
   return <div className="user-dashboard avatar-page">
     <header className="avatar-heading">
-      <div><Link to={fromProfile ? '/profile' : '/arena'}><ArrowLeft size={16} aria-hidden="true" />{fromProfile ? 'Wróć do profilu' : 'Wróć do Areny'}</Link><h1>Twój awatar</h1></div>
+      <div><Link to={fromProfile ? '/profile' : '/arena'}><ArrowLeft size={16} aria-hidden="true" />{fromProfile ? t('Wróć do profilu') : t('Wróć do Areny')}</Link><h1>{t('Twój awatar')}</h1></div>
       <div className="avatar-actions">
-        <button type="button" className="ud-btn ud-btn-solid" onClick={save} disabled={!dirty || blocked || status === 'saving'}>{status === 'saving' ? 'Zapisuję…' : dirty ? 'Zapisz awatar' : 'Zapisano'}</button>
+        <button type="button" className="ud-btn ud-btn-solid" onClick={save} disabled={!dirty || blocked || status === 'saving'}>{status === 'saving' ? t('Zapisuję…') : dirty ? t('Zapisz awatar') : t('Zapisano')}</button>
       </div>
     </header>
     <AvatarStudio avatar={avatar} onChange={setAvatar} reducedMotion={reducedMotion} tab={tab} onTab={setTab} disabled={accountState === 'loading'}

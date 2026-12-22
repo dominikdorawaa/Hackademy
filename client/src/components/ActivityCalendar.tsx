@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n';
 import { useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import type { ActivityDto } from '../types/api';
@@ -31,7 +32,7 @@ function CalendarGrid({ data, dates }: { data: ActivityDto[]; dates: Date[] }) {
     index === 0 || date.getDate() === 1
       ? [
           {
-            label: date.toLocaleDateString('pl-PL', { month: 'short' }),
+            label: date.toLocaleDateString(locale, { month: 'short' }),
             column: Math.floor((index + offset) / 7) + 1,
           },
         ]
@@ -43,7 +44,7 @@ function CalendarGrid({ data, dates }: { data: ActivityDto[]; dates: Date[] }) {
       <div
         className="activity-calendar-scroll"
         role="region"
-        aria-label="Kalendarz rozwiązanych pokoi"
+        aria-label={t('Kalendarz rozwiązanych pokoi')}
         tabIndex={0}
       >
         <div
@@ -58,7 +59,7 @@ function CalendarGrid({ data, dates }: { data: ActivityDto[]; dates: Date[] }) {
             ))}
           </div>
           <div className="activity-calendar-days" aria-hidden="true">
-            {['Pn', '', 'Śr', '', 'Pt', '', ''].map((day, index) => (
+            {[t('Pn'), '', t('Śr'), '', t('Pt'), '', ''].map((day, index) => (
               <span key={index}>{day}</span>
             ))}
           </div>
@@ -99,7 +100,7 @@ function CalendarGrid({ data, dates }: { data: ActivityDto[]; dates: Date[] }) {
       <div className="activity-calendar-footer">
         <p className="activity-calendar-detail" aria-live="polite">
           {selected === null
-            ? 'Wybierz dzień, aby zobaczyć liczbę rozwiązań.'
+            ? t('Wybierz dzień, aby zobaczyć liczbę rozwiązań.')
             : activityDescription(
                 dates[selected],
                 counts.get(localDateKey(dates[selected])) ?? 0,
@@ -107,13 +108,13 @@ function CalendarGrid({ data, dates }: { data: ActivityDto[]; dates: Date[] }) {
         </p>
         <div
           className="activity-calendar-legend"
-          aria-label="Intensywność: od zera do co najmniej czterech rozwiązanych pokoi"
+          aria-label={t('Intensywność: od zera do co najmniej czterech rozwiązanych pokoi')}
         >
-          <span>Mniej</span>
+          <span>{t('Mniej')}</span>
           {[0, 1, 2, 3, 4].map((level) => (
             <span key={level} data-level={level} aria-hidden="true" />
           ))}
-          <span>Więcej</span>
+          <span>{t('Więcej')}</span>
         </div>
       </div>
     </>
@@ -131,8 +132,8 @@ export default function ActivityCalendar({ data }: { data: ActivityDto[] }) {
             <strong>{summary.solved}</strong> {solvedRoomsLabel(summary.solved)}
           </p>
           <p className="activity-calendar-period">
-            {summary.activeDays} {summary.activeDays === 1 ? 'dzień' : 'dni'}{' '}
-            aktywności · ostatnie 12 tygodni
+            {summary.activeDays} {summary.activeDays === 1 ? t('dzień') : t('dni')}{' '}
+            {t('aktywności · ostatnie 12 tygodni')}
           </p>
         </div>
       </div>

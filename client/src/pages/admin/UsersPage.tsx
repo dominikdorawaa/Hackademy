@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageControls } from '../../components/admin/PageControls';
 import { Coins, Search, Trash2 } from 'lucide-react';
@@ -13,7 +14,7 @@ import { dateFormat, errorText } from '../../components/admin/adminFormat';
 import { WalletDialog } from './WalletDialog';
 import { toast } from '../../components/common/toast';
 
-const roleLabels: Record<Role, string> = { USER: 'Użytkownik', EXPERT: 'Ekspert', ADMIN: 'Administrator' };
+const roleLabels: Record<Role, string> = { USER: t('Użytkownik'), EXPERT: t('Ekspert'), ADMIN: t('Administrator') };
 
 export default function UsersPage() {
   const { sessionKey } = useAuth();
@@ -42,7 +43,7 @@ export default function UsersPage() {
       setError(null);
     } catch (err) {
       if (generation !== requestId.current) return;
-      setError(errorText(err, 'Nie udało się pobrać użytkowników.'));
+      setError(errorText(err, t('Nie udało się pobrać użytkowników.')));
     } finally {
       if (generation === requestId.current) setLoading(false);
     }
@@ -59,55 +60,55 @@ export default function UsersPage() {
   const changeRole = async (userId: number, role: Role) => {
     try {
       await adminApi.updateUserRole(userId, role, sessionKey);
-      toast.success(`Zmieniono rolę na „${roleLabels[role]}”.`);
+      toast.success(t('Zmieniono rolę na „{value}”.', { value: roleLabels[role] }));
       await load();
     } catch (err) {
-      toast.error(errorText(err, 'Nie udało się zmienić roli.'));
+      toast.error(errorText(err, t('Nie udało się zmienić roli.')));
     }
   };
 
   const remove = async (userId: number) => {
     try {
       await adminApi.deleteUser(userId, sessionKey);
-      toast.success('Użytkownik został usunięty.');
+      toast.success(t('Użytkownik został usunięty.'));
       if (users.length === 1 && page > 0) setPage(page - 1); else await load();
     } catch (err) {
-      toast.error(errorText(err, 'Nie udało się usunąć użytkownika.'));
+      toast.error(errorText(err, t('Nie udało się usunąć użytkownika.')));
     }
   };
 
   return (
     <>
-      <PageHeader title="Użytkownicy" description="Zmieniaj role, przyznawaj Bajty i usuwaj konta. Zmiana roli działa od razu." />
+      <PageHeader title={t('Użytkownicy')} description={t('Zmieniaj role, przyznawaj Bajty i usuwaj konta. Zmiana roli działa od razu.')} />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            aria-label="Szukaj użytkownika"
-            placeholder="Szukaj po nazwie…"
+            aria-label={t('Szukaj użytkownika')}
+            placeholder={t('Szukaj po nazwie…')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="pl-9"
           />
         </div>
-        {!loading && <p className="text-sm text-muted-foreground tabular-nums">{filtered.length} z {users.length}</p>}
+        {!loading && <p className="text-sm text-muted-foreground tabular-nums">{t('{part} z {total}', { part: filtered.length, total: users.length })}</p>}
       </div>
       {error && <div className="mb-4"><StatusMessage kind="error">{error}</StatusMessage></div>}
       {loading ? (
-        <LoadingRows label="Ładowanie użytkowników" />
+        <LoadingRows label={t('Ładowanie użytkowników')} />
       ) : filtered.length === 0 ? (
-        <EmptyState title="Nie znaleziono użytkowników" description={query ? 'Zmień frazę wyszukiwania.' : undefined} />
+        <EmptyState title={t('Nie znaleziono użytkowników')} description={query ? t('Zmień frazę wyszukiwania.') : undefined} />
       ) : (
         <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16">ID</TableHead>
-                <TableHead>Nazwa</TableHead>
-                <TableHead className="hidden md:table-cell">E-mail</TableHead>
-                <TableHead className="w-44">Rola</TableHead>
-                <TableHead className="hidden lg:table-cell">Dołączył</TableHead>
-                <TableHead className="w-24"><span className="sr-only">Akcje</span></TableHead>
+                <TableHead className="w-16">{t('ID')}</TableHead>
+                <TableHead>{t('Nazwa')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('E-mail')}</TableHead>
+                <TableHead className="w-44">{t('Rola')}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t('Dołączył')}</TableHead>
+                <TableHead className="w-24"><span className="sr-only">{t('Akcje')}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -118,7 +119,7 @@ export default function UsersPage() {
                   <TableCell className="hidden text-muted-foreground md:table-cell">{user.email}</TableCell>
                   <TableCell>
                     <Select value={user.role} onValueChange={(value) => void changeRole(user.id, value as Role)}>
-                      <SelectTrigger size="sm" aria-label={`Rola użytkownika ${user.username}`} className="w-40">
+                      <SelectTrigger size="sm" aria-label={t('Rola użytkownika {username}', { username: user.username })} className="w-40">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -132,16 +133,16 @@ export default function UsersPage() {
                     {dateFormat.format(new Date(user.createdAt))}
                   </TableCell>
                   <TableCell className="text-right whitespace-nowrap">
-                    <Button variant="ghost" size="icon-sm" aria-label={`Bajty użytkownika ${user.username}`} className="text-muted-foreground" onClick={() => setWalletUser(user)}>
+                    <Button variant="ghost" size="icon-sm" aria-label={t('Bajty użytkownika {username}', { username: user.username })} className="text-muted-foreground" onClick={() => setWalletUser(user)}>
                       <Coins />
                     </Button>
                     <ConfirmAction
-                      title={`Usunąć konto ${user.username}?`}
-                      description="Konto, postępy i wiadomości użytkownika zostaną trwale usunięte."
-                      confirmLabel="Usuń konto"
+                      title={t('Usunąć konto {username}?', { username: user.username })}
+                      description={t('Konto, postępy i wiadomości użytkownika zostaną trwale usunięte.')}
+                      confirmLabel={t('Usuń konto')}
                       onConfirm={() => remove(user.id)}
                       trigger={
-                        <Button variant="ghost" size="icon-sm" aria-label={`Usuń ${user.username}`} className="text-muted-foreground hover:text-destructive">
+                        <Button variant="ghost" size="icon-sm" aria-label={t('Usuń {username}', { username: user.username })} className="text-muted-foreground hover:text-destructive">
                           <Trash2 />
                         </Button>
                       }

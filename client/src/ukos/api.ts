@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { request } from "../services/http";
 
 export type CourseState = {
@@ -8,8 +9,8 @@ export class CourseError extends Error {
   constructor(public readonly status: number) {
     super(
       status === 401 || status === 403
-        ? "Sesja wygasła. Zaloguj się ponownie."
-        : "Nie udało się połączyć z serwerem. Spróbuj ponownie.",
+        ? t('Sesja wygasła. Zaloguj się ponownie.')
+        : t('Nie udało się połączyć z serwerem. Spróbuj ponownie.'),
     );
   }
 }

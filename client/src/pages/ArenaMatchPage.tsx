@@ -1,3 +1,4 @@
+import { serverText, t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -56,13 +57,13 @@ export default function ArenaMatchPage() {
   return (
     <div className="user-dashboard bh-history-page">
       <div className="bh-history-shell">
-        <Link className="bh-back" to="/arena/history"><i className="fas fa-chevron-left" aria-hidden="true"></i> Wszystkie bitwy</Link>
+        <Link className="bh-back" to="/arena/history"><i className="fas fa-chevron-left" aria-hidden="true"></i> {t('Wszystkie bitwy')}</Link>
         {state.status === 'loading' ? (
-          <ArenaLoader label="Wczytuję bitwę" />
+          <ArenaLoader label={t('Wczytuję bitwę')} />
         ) : state.status === 'missing' ? (
-          <section className="ud-panel"><h1 className="bh-history-title">Nie ma takiej bitwy</h1><p className="ud-empty">Ta bitwa nie istnieje albo nie należy do Twojej historii.</p></section>
+          <section className="ud-panel"><h1 className="bh-history-title">{t('Nie ma takiej bitwy')}</h1><p className="ud-empty">{t('Ta bitwa nie istnieje albo nie należy do Twojej historii.')}</p></section>
         ) : state.status === 'error' ? (
-          <section className="ud-panel"><h1 className="bh-history-title">Nie udało się wczytać bitwy</h1><p className="ud-empty">Odśwież stronę, żeby spróbować ponownie.</p></section>
+          <section className="ud-panel"><h1 className="bh-history-title">{t('Nie udało się wczytać bitwy')}</h1><p className="ud-empty">{t('Odśwież stronę, żeby spróbować ponownie.')}</p></section>
         ) : (
           <MatchView detail={state.detail} me={me} />
         )}
@@ -80,7 +81,7 @@ function MatchView({ detail, me }: { detail: ArenaMatchDetail; me: Me | null }) 
   const rivalLeague = detail.opponentElo != null ? leagueFor(detail.opponentElo).league : null;
   const note = detail.eloBefore != null ? leagueNote(detail.eloBefore, summary.eloChange) : null;
   const hasHp = detail.hp != null && detail.opponentHp != null;
-  const myName = me?.username ?? 'Ty';
+  const myName = me?.username ?? t('Ty');
 
   return (
     <>
@@ -88,18 +89,18 @@ function MatchView({ detail, me }: { detail: ArenaMatchDetail; me: Me | null }) 
         <div className="bh-sum-top">
           <p className="bh-sum-meta">{[formatBattleDate(summary.finishedAt), finish].filter(Boolean).join(' · ')}</p>
           <div className="bh-sum-verdict">
-            <h1 id="bh-sum-title"><span className={`bh-tone-${tone}`}>{resultLabel(summary.result)}</span> z {summary.opponentName}</h1>
+            <h1 id="bh-sum-title"><span className={`bh-tone-${tone}`}>{resultLabel(summary.result)}</span> {t('z')} {serverText(summary.opponentName)}</h1>
             <span className={`bh-sum-elo bh-tone-${tone}`}>{formatEloChange(summary.eloChange)}</span>
           </div>
         </div>
         <div className="bh-duel">
           <Fighter side="me" name="Ty" username={myName} avatar={me?.avatar} league={myLeague} hp={hasHp ? detail.hp! : null} />
-          <Fighter side="rival" name={summary.opponentName} username={summary.opponentName} avatar={summary.opponentAvatar} league={rivalLeague} hp={hasHp ? detail.opponentHp! : null} />
+          <Fighter side="rival" name={serverText(summary.opponentName)} username={summary.opponentName} avatar={summary.opponentAvatar} league={rivalLeague} hp={hasHp ? detail.opponentHp! : null} />
         </div>
         <dl className="bh-stats">
-          {rounds.length > 0 && <div><dt>Dobre odpowiedzi</dt><dd>{correctCount(rounds, 'me')} : {correctCount(rounds, 'opponent')}</dd></div>}
-          {detail.eloBefore != null && eloAfter != null && <div><dt>Twoje Elo</dt><dd>{formatNumberPL(detail.eloBefore)} <i className="fas fa-arrow-right" aria-hidden="true"></i><span className="sr-only">do</span> {formatNumberPL(eloAfter)}</dd></div>}
-          {detail.durationSeconds != null && <div><dt>Czas bitwy</dt><dd>{formatDuration(detail.durationSeconds)}</dd></div>}
+          {rounds.length > 0 && <div><dt>{t('Dobre odpowiedzi')}</dt><dd>{correctCount(rounds, 'me')} : {correctCount(rounds, 'opponent')}</dd></div>}
+          {detail.eloBefore != null && eloAfter != null && <div><dt>{t('Twoje Elo')}</dt><dd>{formatNumberPL(detail.eloBefore)} <i className="fas fa-arrow-right" aria-hidden="true"></i><span className="sr-only">{t('do')}</span> {formatNumberPL(eloAfter)}</dd></div>}
+          {detail.durationSeconds != null && <div><dt>{t('Czas bitwy')}</dt><dd>{formatDuration(detail.durationSeconds)}</dd></div>}
         </dl>
         {note && (
           <p className={`bh-league-note bh-league-${note.kind}`}>
@@ -110,7 +111,7 @@ function MatchView({ detail, me }: { detail: ArenaMatchDetail; me: Me | null }) 
       </section>
       {rounds.length > 0 ? <Rounds rounds={rounds} /> : (
         <section className="ud-panel bh-rounds-empty">
-          <p className="ud-empty">Przebieg rund zapisujemy od niedawna. Ta bitwa odbyła się wcześniej, więc nie ma zapisanych pytań.</p>
+          <p className="ud-empty">{t('Przebieg rund zapisujemy od niedawna. Ta bitwa odbyła się wcześniej, więc nie ma zapisanych pytań.')}</p>
         </section>
       )}
     </>
@@ -126,12 +127,12 @@ function Fighter({ side, name, username, avatar, league, hp }: {
       <UserAvatar className="bh-fighter-avatar" username={username} avatar={avatar} alt="" />
       <span className="bh-fighter-who">
         <span className="bh-fighter-name">{name}</span>
-        {league && <span className="bh-fighter-league"><LeagueIcon league={league} className="bh-fighter-league-icon" />Liga {league.name}</span>}
+        {league && <span className="bh-fighter-league"><LeagueIcon league={league} className="bh-fighter-league-icon" />{t('Liga {name}', { name: league.name })}</span>}
       </span>
       {hp != null && (
         <>
-          <span className="bh-fighter-hp">{hp} HP</span>
-          <span className="bh-fighter-bar" role="img" aria-label={`${name}: zostało ${hp} z 100 HP`}>
+          <span className="bh-fighter-hp">{t('{hp} HP', { hp })}</span>
+          <span className="bh-fighter-bar" role="img" aria-label={t('{name}: zostało {hp} z 100 HP', { name, hp })}>
             <span style={{ '--bh-hp': `${Math.max(0, Math.min(100, hp))}%` } as CSSProperties} />
           </span>
         </>
@@ -159,9 +160,9 @@ function Rounds({ rounds }: { rounds: ArenaMatchRound[] }) {
   return (
     <section className="bh-rounds" aria-labelledby="bh-rounds-title">
       <div className="bh-rounds-head">
-        <h2 id="bh-rounds-title">Pytania</h2>
+        <h2 id="bh-rounds-title">{t('Pytania')}</h2>
         <button type="button" className="bh-text-button" onClick={() => setOpen(allOpen ? new Set() : new Set(rounds.map(round => round.round)))}>
-          {allOpen ? 'Zwiń wszystkie' : 'Rozwiń wszystkie'}
+          {allOpen ? t('Zwiń wszystkie') : t('Rozwiń wszystkie')}
         </button>
       </div>
       <ol className="bh-round-list">
@@ -173,7 +174,7 @@ function Rounds({ rounds }: { rounds: ArenaMatchRound[] }) {
                 <summary onClick={event => { event.preventDefault(); toggle(round.round); }}>
                   <span className="bh-round-number">{round.round}</span>
                   <span className="bh-round-question">{round.content}</span>
-                  <span className="sr-only">{state === 'good' ? 'Twoja odpowiedź była poprawna.' : round.choice == null ? 'Brak Twojej odpowiedzi.' : 'Twoja odpowiedź była błędna.'}</span>
+                  <span className="sr-only">{state === 'good' ? t('Twoja odpowiedź była poprawna.') : round.choice == null ? t('Brak Twojej odpowiedzi.') : t('Twoja odpowiedź była błędna.')}</span>
                   <i className="fas fa-chevron-right bh-round-chevron" aria-hidden="true"></i>
                 </summary>
                 <div className="bh-round-body">
@@ -189,13 +190,13 @@ function Rounds({ rounds }: { rounds: ArenaMatchRound[] }) {
                       return (
                         <li key={answerIndex} className={`bh-answer bh-answer-${kind}`}>
                           <span className="bh-answer-mark">
-                            {kind === 'right' && <i className="fas fa-check" role="img" aria-label="Poprawna odpowiedź"></i>}
-                            {kind === 'wrong' && <i className="fas fa-times" role="img" aria-label="Błędna odpowiedź"></i>}
+                            {kind === 'right' && <i className="fas fa-check" role="img" aria-label={t('Poprawna odpowiedź')}></i>}
+                            {kind === 'wrong' && <i className="fas fa-times" role="img" aria-label={t('Błędna odpowiedź')}></i>}
                           </span>
                           <span className="bh-answer-text">{answer}</span>
                           <span className="bh-answer-tags">
-                            {mine && <span className="bh-tag bh-tag-me">Ty{round.answerMillis != null ? `, ${formatAnswerTime(round.answerMillis)}` : ''}</span>}
-                            {theirs && <span className="bh-tag bh-tag-rival">rywal{round.opponentAnswerMillis != null ? `, ${formatAnswerTime(round.opponentAnswerMillis)}` : ''}</span>}
+                            {mine && <span className="bh-tag bh-tag-me">{t('Ty')}{round.answerMillis != null ? `, ${formatAnswerTime(round.answerMillis)}` : ''}</span>}
+                            {theirs && <span className="bh-tag bh-tag-rival">{t('rywal')}{round.opponentAnswerMillis != null ? `, ${formatAnswerTime(round.opponentAnswerMillis)}` : ''}</span>}
                           </span>
                         </li>
                       );
@@ -203,17 +204,17 @@ function Rounds({ rounds }: { rounds: ArenaMatchRound[] }) {
                   </ul>
                   {(round.choice == null || round.opponentChoice == null) && (
                     <p className="bh-round-note">
-                      {round.choice == null && round.opponentChoice == null ? 'Nikt nie odpowiedział w 15 sekund.'
-                        : round.choice == null ? 'Brak Twojej odpowiedzi w 15 sekund.' : 'Rywal nie odpowiedział w 15 sekund.'}
+                      {round.choice == null && round.opponentChoice == null ? t('Nikt nie odpowiedział w 15 sekund.')
+                        : round.choice == null ? t('Brak Twojej odpowiedzi w 15 sekund.') : t('Rywal nie odpowiedział w 15 sekund.')}
                     </p>
                   )}
-                  <p className="bh-round-hp">Po rundzie: Ty {round.hpAfter} HP, rywal {round.opponentHpAfter} HP.</p>
+                  <p className="bh-round-hp">{t('Po rundzie: Ty {hpAfter} HP, rywal {opponentHpAfter} HP.', { hpAfter: round.hpAfter, opponentHpAfter: round.opponentHpAfter })}</p>
                   <div className="bh-round-nav">
                     <button type="button" className="bh-text-button" disabled={index === 0} onClick={() => go(index - 1)}>
-                      <i className="fas fa-chevron-left" aria-hidden="true"></i> Poprzednie
+                      <i className="fas fa-chevron-left" aria-hidden="true"></i> {t('Poprzednie')}
                     </button>
                     <button type="button" className="bh-text-button" disabled={index === rounds.length - 1} onClick={() => go(index + 1)}>
-                      Następne <i className="fas fa-chevron-right" aria-hidden="true"></i>
+                      {t('Następne')} <i className="fas fa-chevron-right" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>

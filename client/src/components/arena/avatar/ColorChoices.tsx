@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { Check, X } from 'lucide-react';
@@ -45,14 +46,14 @@ function ColorWheel({ label, initial, onPick, onClose }: { label: string; initia
   };
   const marker = { left: `${50 + Math.sin(hsv.h * Math.PI / 180) * hsv.s * 50}%`, top: `${50 - Math.cos(hsv.h * Math.PI / 180) * hsv.s * 50}%`, background: hex } as CSSProperties;
 
-  return <div ref={popover} className="color-wheel-popover" role="dialog" aria-label={`${label}: wybierz dowolny kolor`}
+  return <div ref={popover} className="color-wheel-popover" role="dialog" aria-label={t('{label}: wybierz dowolny kolor', { label })}
     onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } }}>
     <div className="color-wheel-head">
-      <p>{label}: dowolny kolor</p>
-      <button type="button" className="color-wheel-close" aria-label="Zamknij" onClick={onClose}><X size={18} aria-hidden="true" /></button>
+      <p>{t('{label}: dowolny kolor', { label })}</p>
+      <button type="button" className="color-wheel-close" aria-label={t('Zamknij')} onClick={onClose}><X size={18} aria-hidden="true" /></button>
     </div>
-    <div ref={wheel} className="color-wheel" tabIndex={0} role="slider" aria-label="Koło kolorów" aria-valuemin={0} aria-valuemax={359} aria-valuenow={Math.round(hsv.h)}
-      aria-valuetext={`Odcień ${Math.round(hsv.h)} stopni, nasycenie ${Math.round(hsv.s * 100)} procent`}
+    <div ref={wheel} className="color-wheel" tabIndex={0} role="slider" aria-label={t('Koło kolorów')} aria-valuemin={0} aria-valuemax={359} aria-valuenow={Math.round(hsv.h)}
+      aria-valuetext={t('Odcień {hue} stopni, nasycenie {saturation} procent', { hue: Math.round(hsv.h), saturation: Math.round(hsv.s * 100) })}
       onKeyDown={keys}
       onPointerDown={event => { dragging.current = true; event.currentTarget.setPointerCapture?.(event.pointerId); fromPointer(event); }}
       onPointerMove={event => { if (dragging.current) fromPointer(event); }}
@@ -60,13 +61,13 @@ function ColorWheel({ label, initial, onPick, onClose }: { label: string; initia
       <span className="color-wheel-marker" style={marker} aria-hidden="true" />
     </div>
     <label className="color-wheel-row" htmlFor={`${id}-value`}>
-      <span>Jasność</span>
+      <span>{t('Jasność')}</span>
       <input id={`${id}-value`} type="range" min={0} max={100} value={Math.round(hsv.v * 100)} style={{ '--hue': hsvToHex({ ...hsv, v: 1 }) } as CSSProperties}
         onChange={event => commit({ ...hsv, v: Number(event.target.value) / 100 })} />
     </label>
     <div className="color-wheel-row">
       <span className="color-wheel-preview" style={{ background: hex }} aria-hidden="true" />
-      <label htmlFor={`${id}-hex`} className="sr-only">Kod koloru</label>
+      <label htmlFor={`${id}-hex`} className="sr-only">{t('Kod koloru')}</label>
       <input id={`${id}-hex`} className="color-wheel-hex" value={draft} maxLength={7} spellCheck={false}
         aria-invalid={!CUSTOM_COLOR.test(draft.toLowerCase())}
         onChange={event => {
@@ -74,7 +75,7 @@ function ColorWheel({ label, initial, onPick, onClose }: { label: string; initia
           setDraft(text);
           if (CUSTOM_COLOR.test(text.toLowerCase())) { setHsv(hexToHsv(text.toLowerCase())); onPick(text.toLowerCase()); }
         }} />
-      <button type="button" className="ud-btn ud-btn-solid ud-btn-small" onClick={onClose}>Gotowe</button>
+      <button type="button" className="ud-btn ud-btn-solid ud-btn-small" onClick={onClose}>{t('Gotowe')}</button>
     </div>
   </div>;
 }
@@ -108,7 +109,7 @@ export function ColorChoices({ legend, value, options, presets, onChange, name }
         </span>
       </label>)}
       <button ref={trigger} type="button" className="color-custom" data-selected={custom} aria-haspopup="dialog" aria-expanded={open}
-        aria-label={custom ? `${legend}: ${colorName(value)}, zmień` : `${legend}: wybierz własny kolor`} title="Własny kolor" onClick={() => setOpen(state => !state)}>
+        aria-label={custom ? t('{legend}: {colorName}, zmień', { legend, colorName: colorName(value) }) : t('{legend}: wybierz własny kolor', { legend })} title={t('Własny kolor')} onClick={() => setOpen(state => !state)}>
         <span style={custom ? { background: current } : undefined} aria-hidden="true">
           {custom && <Check size={16} style={{ color: isLight(current) ? '#111827' : '#ffffff' }} />}
         </span>

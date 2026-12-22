@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { PROFILE_UPDATED } from '../lib/profile';
 import type { ProfilePersonalization } from '../lib/profile';
 import { createContext, useState, useContext, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!sessionKey || !authenticated) return;
     invalidateReads();
     const response = await getCurrentUser({ sessionKey });
-    if (!response.ok) throw new Error('Nie udało się pobrać konta.');
+    if (!response.ok) throw new Error(t('Nie udało się pobrać konta.'));
     setProfile({ sessionKey, user: await response.json() });
   }, [sessionKey, authenticated]);
 
@@ -65,7 +66,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!sessionKey || !authenticated) return;
     const controller = new AbortController();
     getCurrentUser({ sessionKey }, controller.signal).then(async response => {
-      if (!response.ok) throw new Error('Nie udało się pobrać konta.');
+      if (!response.ok) throw new Error(t('Nie udało się pobrać konta.'));
       const user = await response.json();
       if (!controller.signal.aborted) setProfile({ sessionKey, user });
     }).catch(() => {});

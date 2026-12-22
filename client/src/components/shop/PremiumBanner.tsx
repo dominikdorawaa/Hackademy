@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { useSubscription } from '../../hooks/useSubscription';
@@ -14,17 +15,17 @@ export function PremiumBanner() {
   return <section className="premium-banner" aria-labelledby="premium-banner-title" data-active={active ? 'true' : undefined}>
     <PremiumCrown className="premium-banner-crown" />
     <div className="premium-banner-copy">
-      <p className="premium-banner-kicker">{active ? `Masz Premium do ${formatUntil(subscription.activeUntil!)}` : 'Subskrypcja'}</p>
-      <h2 id="premium-banner-title">Hackademy Premium</h2>
+      <p className="premium-banner-kicker">{active ? t('Masz Premium do {until}', { until: formatUntil(subscription.activeUntil!) }) : t('Subskrypcja')}</p>
+      <h2 id="premium-banner-title">{t('Hackademy Premium')}</h2>
       <ul className="premium-banner-perks">
-        <li><Check aria-hidden="true" />Wszystkie rozdziały ścieżek</li>
-        <li><Check aria-hidden="true" />Arena bez dziennego limitu</li>
-        <li><Check aria-hidden="true" />{formatBytes(plan.coins)} przy każdym zakupie</li>
+        <li><Check aria-hidden="true" />{t('Wszystkie rozdziały ścieżek')}</li>
+        <li><Check aria-hidden="true" />{t('Arena bez dziennego limitu')}</li>
+        <li><Check aria-hidden="true" />{t('{coins} przy każdym zakupie', { coins: formatBytes(plan.coins) })}</li>
       </ul>
     </div>
     <div className="premium-banner-buy">
-      <p className="premium-banner-price">{formatMoney(plan.priceMinor, plan.currency)}<span>za {plan.days} dni</span></p>
-      <Link className="premium-banner-cta" to="/premium">{active ? 'Przedłuż Premium' : 'Kup Premium'}</Link>
+      <p className="premium-banner-price">{formatMoney(plan.priceMinor, plan.currency)}<span>{t('za {days} dni', { days: plan.days })}</span></p>
+      <Link className="premium-banner-cta" to="/premium">{active ? t('Przedłuż Premium') : t('Kup Premium')}</Link>
     </div>
   </section>;
 }

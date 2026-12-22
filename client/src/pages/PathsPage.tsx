@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import * as pathApi from '../services/pathApi';
 import API_URL from '../apiConfig';
 import React, { useEffect, useState } from 'react';
@@ -18,13 +19,13 @@ const UkosPathCard = ({ p }: { p: PathSummaryDto }) => (
     <DyzurZeroBanner className="path-card-media" />
     <div className="path-card-main">
       <div className="path-card-body">
-        <p className="path-card-kicker"><TerminalSquare aria-hidden="true" />Prawdziwy terminal w przeglądarce</p>
+        <p className="path-card-kicker"><TerminalSquare aria-hidden="true" />{t('Prawdziwy terminal w przeglądarce')}</p>
         <h2 className="path-card-title"><span className="path-card-cursor" aria-hidden="true" />{p.title}</h2>
         <p className="path-card-desc">{p.description}</p>
       </div>
       <div className="path-card-footer">
-        <span className="room-chip">Bash, nano i pliki</span>
-        <span className="path-card-go">Otwórz ścieżkę<ChevronRight aria-hidden="true" /></span>
+        <span className="room-chip">{t('Bash, nano i pliki')}</span>
+        <span className="path-card-go">{t('Otwórz ścieżkę')}<ChevronRight aria-hidden="true" /></span>
       </div>
     </div>
   </Link>
@@ -77,19 +78,19 @@ const PathCard = ({ p, onOpen, onEnroll }: { p: PathSummaryDto; onOpen: () => vo
       }}
     >
       <PathArt seed={p.id} src={inView ? resolveBannerSrc(p) : null} className="path-card-media">
-        {p.enrolled && <span className="path-card-flag"><Check aria-hidden="true" />Zapisany</span>}
+        {p.enrolled && <span className="path-card-flag"><Check aria-hidden="true" />{t('Zapisany')}</span>}
       </PathArt>
       <div className="path-card-main">
         <div className="path-card-body">
           <h2 className="path-card-title"><span className="path-card-cursor" aria-hidden="true" />{p.title}</h2>
-          <p className="path-card-desc">{p.description || 'Opis tej ścieżki pojawi się wkrótce.'}</p>
+          <p className="path-card-desc">{p.description || t('Opis tej ścieżki pojawi się wkrótce.')}</p>
         </div>
         <div className="path-card-footer">
           <span className="room-chip"><Layers aria-hidden="true" />{plural(p.roomsCount ?? 0, ROOMS)}</span>
           {p.enrolled ? (
-            <span className="path-card-go">Otwórz<ChevronRight aria-hidden="true" /></span>
+            <span className="path-card-go">{t('Otwórz')}<ChevronRight aria-hidden="true" /></span>
           ) : (
-            <button type="button" className="room-btn room-btn--primary room-btn--small" onClick={onEnroll}>Dołącz</button>
+            <button type="button" className="room-btn room-btn--primary room-btn--small" onClick={onEnroll}>{t('Dołącz')}</button>
           )}
         </div>
       </div>
@@ -121,7 +122,7 @@ const PathsPage = () => {
         setPaths(Array.isArray(data) ? data : []);
       } catch (e) {
         console.error(e);
-        setError('Nie udało się pobrać ścieżek.');
+        setError(t('Nie udało się pobrać ścieżek.'));
       } finally {
         setLoading(false);
       }
@@ -145,8 +146,8 @@ const PathsPage = () => {
   const header = (count: React.ReactNode, tour?: string) => (
     <header className="paths-head" data-tour={tour}>
       <div>
-        <h1 className="learn-title">Ścieżki</h1>
-        <p className="paths-lead">Każda ścieżka to seria pokoi do przejścia po kolei. Wybierz jedną i zacznij od pierwszego.</p>
+        <h1 className="learn-title">{t('Ścieżki')}</h1>
+        <p className="paths-lead">{t('Każda ścieżka to seria pokoi do przejścia po kolei. Wybierz jedną i zacznij od pierwszego.')}</p>
       </div>
       <p className="paths-count">{count}</p>
     </header>
@@ -156,7 +157,7 @@ const PathsPage = () => {
     return (
       <div className="room-tokens learn-page paths-page">
         {header(<Skeleton width={110} />, 'learn')}
-        <LoadingSkeleton label="Ładowanie ścieżek" className="paths-grid">
+        <LoadingSkeleton label={t('Ładowanie ścieżek')} className="paths-grid">
           {[0, 1, 2].map(index => <div key={index} className="path-card px-frame" aria-hidden="true">
             <div className="path-art path-card-media" />
             <div className="path-card-main">
@@ -178,7 +179,7 @@ const PathsPage = () => {
         {header(null)}
         <div className="paths-empty px-frame" role="alert">
           <p>{error}</p>
-          <button type="button" className="room-btn room-btn--small" onClick={() => window.location.reload()}>Odśwież stronę</button>
+          <button type="button" className="room-btn room-btn--small" onClick={() => window.location.reload()}>{t('Odśwież stronę')}</button>
         </div>
       </div>
     );
@@ -188,12 +189,12 @@ const PathsPage = () => {
 
   return (
     <div className="room-tokens learn-page paths-page">
-      {header(`Dostępne: ${paths.length}`)}
+      {header(t('Dostępne: {count}', { count: paths.length }))}
 
       <div className="paths-grid" data-tour="learn-paths">
         {paths.length === 0 ? (
           <div className="paths-empty px-frame">
-            <p>Nie ma jeszcze żadnej ścieżki. Zajrzyj tu wkrótce.</p>
+            <p>{t('Nie ma jeszcze żadnej ścieżki. Zajrzyj tu wkrótce.')}</p>
           </div>
         ) : (
           ordered.map((p) => (p.systemKey === 'ukos'

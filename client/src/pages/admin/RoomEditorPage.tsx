@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -75,7 +76,7 @@ function RoomEditor({ roomId }: { roomId: string }) {
           const next = fromDetail(detail); setForm(next); setBaseline(next); setParentId(current => current ?? detail.pathId ?? null); setPaths(detail.paths ?? []); setLive(detail.live ?? false);
         }
         if (contextPath) {
-          if (!path || !path.chapters.some(c => c.id === Number(contextChapter)) || Number(contextRevision) !== (path.contentRevision ?? 0)) throw new Error('Ścieżka lub rozdział zmieniły się. Wróć do edytora ścieżki i ponownie wybierz „Utwórz pokój”.');
+          if (!path || !path.chapters.some(c => c.id === Number(contextChapter)) || Number(contextRevision) !== (path.contentRevision ?? 0)) throw new Error(t('Ścieżka lub rozdział zmieniły się. Wróć do edytora ścieżki i ponownie wybierz „Utwórz pokój”.'));
           setContext(path);
         }
         setLoaded(true); setError(null);
@@ -101,13 +102,13 @@ function RoomEditor({ roomId }: { roomId: string }) {
     const current = formRef.current;
     const nextErrors: FieldErrors = {};
     checkText(nextErrors, 'title', current.title, 255, true);
-    if (!nextErrors.title && current.title.trim() !== baseline.title && reservedRoomTitles.includes(current.title.trim().toLowerCase())) nextErrors.title = 'Tytuły „Tutorial VM” i „Tutorial VPN” są zarezerwowane dla pokoi samouczka';
+    if (!nextErrors.title && current.title.trim() !== baseline.title && reservedRoomTitles.includes(current.title.trim().toLowerCase())) nextErrors.title = t('Tytuły „Tutorial VM” i „Tutorial VPN” są zarezerwowane dla pokoi samouczka');
     checkText(nextErrors, 'shortDescription', current.shortDescription ?? '', 100);
     checkText(nextErrors, 'description', current.description, 20000, ready);
     checkText(nextErrors, 'category', current.category, 255, true);
-    if (!current.difficulty) nextErrors.difficulty = 'Wybierz trudność';
-    if (!Number.isSafeInteger(current.points) || current.points < 0 || current.points > 2147483647) nextErrors.points = 'Podaj nieujemną liczbę całkowitą do 2147483647';
-    if (ready && !current.tasks.length) nextErrors.tasks = 'Dodaj przynajmniej jedno zadanie';
+    if (!current.difficulty) nextErrors.difficulty = t('Wybierz trudność');
+    if (!Number.isSafeInteger(current.points) || current.points < 0 || current.points > 2147483647) nextErrors.points = t('Podaj nieujemną liczbę całkowitą do 2147483647');
+    if (ready && !current.tasks.length) nextErrors.tasks = t('Dodaj przynajmniej jedno zadanie');
     current.tasks.forEach((task, i) => {
       checkText(nextErrors, `tasks.${i}.title`, task.title, 255, true);
       checkText(nextErrors, `tasks.${i}.content`, task.content, 20000, ready);
@@ -115,7 +116,7 @@ function RoomEditor({ roomId }: { roomId: string }) {
       checkText(nextErrors, `tasks.${i}.answer`, task.answer ?? '', 255, ready && (current.roomType === 'CTF' || !!task.question?.trim()));
       task.hints?.forEach((hint, h) => checkText(nextErrors, `tasks.${i}.hints.${h}`, hint, 2000, true));
     });
-    if (file && file.size > 50 * 1024 * 1024) nextErrors.file = 'Plik może mieć maksymalnie 50 MB';
+    if (file && file.size > 50 * 1024 * 1024) nextErrors.file = t('Plik może mieć maksymalnie 50 MB');
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) { focusError(nextErrors); return false; }
     savingRef.current = true; setSaving(true);
@@ -128,10 +129,10 @@ function RoomEditor({ roomId }: { roomId: string }) {
       setId(detail.room.id); formRef.current = saved;
       setForm(saved); setBaseline(saved); setFile(null); setPaths(detail.paths ?? []); setLive(detail.live ?? false);
       if (detail.pathId != null) { setParentId(detail.pathId); setParentDraft(null); }
-      if (notify) toast.success('Zapisano pokój.');
+      if (notify) toast.success(t('Zapisano pokój.'));
       return true;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Nie udało się zapisać pokoju.');
+      toast.error(e instanceof Error ? e.message : t('Nie udało się zapisać pokoju.'));
       if (e instanceof contentApi.ContentError) { setErrors(e.fields); focusError(e.fields); }
       return false;
     } finally { savingRef.current = false; setSaving(false); }
@@ -146,7 +147,7 @@ function RoomEditor({ roomId }: { roomId: string }) {
       if (fromChapter) navigate(`/admin/paths/${contextPath ?? parentId}`, { replace: true, state: { arrivedRoomId: idRef.current } });
       else {
         navigate(`${base}/${idRef.current}`, { replace: true });
-        toast.success('Zapisano pokój.');
+        toast.success(t('Zapisano pokój.'));
       }
     }
   };
@@ -155,41 +156,41 @@ function RoomEditor({ roomId }: { roomId: string }) {
   const chapterTitle = context?.chapters.find(c => c.id === Number(contextChapter))?.title ?? parentDraft?.chapters[creation?.chapterIndex ?? 0]?.title ?? creation?.chapterTitle;
   return <>
     {guard.dialog}
-    {(contextPath || parentId) && pathTitle ? <nav aria-label="Okruszki" className="mb-3">
+    {(contextPath || parentId) && pathTitle ? <nav aria-label={t('Okruszki')} className="mb-3">
       <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
         <li className="min-w-0"><Link to={returnPath} className="block truncate underline-offset-4 hover:text-foreground hover:underline">{pathTitle}</Link></li>
         {chapterTitle && <><li aria-hidden="true"><ChevronRight className="size-4" /></li><li className="min-w-0 truncate">{chapterTitle}</li></>}
         <li aria-hidden="true"><ChevronRight className="size-4" /></li>
-        <li aria-current="page" className="min-w-0 truncate font-medium text-foreground">{id == null ? 'Nowy pokój' : form.title || 'Pokój'}</li>
+        <li aria-current="page" className="min-w-0 truncate font-medium text-foreground">{id == null ? t('Nowy pokój') : form.title || t('Pokój')}</li>
       </ol>
-    </nav> : <Button asChild variant="ghost" className="mb-3"><Link to={returnPath}>← {contextPath || parentId ? 'Wróć do edytora ścieżki' : 'Pokoje'}</Link></Button>}
-    <PageHeader title={id == null ? 'Nowy pokój' : form.title || 'Edycja pokoju'} actions={<><Button variant="outline" disabled={saving} onClick={() => guard.request(() => { if (idRef.current != null) navigate(`/admin/preview/rooms/${idRef.current}${contextPath ? `?pathId=${contextPath}` : ''}`); else toast.warning('Zapisz pokój przed podglądem.'); })}>Podgląd</Button>{id != null && isAdmin && <ConfirmAction title="Usunąć ten pokój?" description={<DeleteRoomDescription paths={paths} />} confirmLabel="Usuń pokój" onConfirm={async () => { await adminApi.deleteRoom(id, sessionKey); guard.allowNavigation(); navigate(returnPath); }} trigger={<Button variant="outline">Usuń pokój</Button>} />}</>} />
-    {publishedPathsWarning(paths) && <StatusMessage kind="warning">{publishedPathsWarning(paths)} Przypisania zmienisz w edytorze ścieżki.</StatusMessage>}
+    </nav> : <Button asChild variant="ghost" className="mb-3"><Link to={returnPath}>← {contextPath || parentId ? t('Wróć do edytora ścieżki') : t('Pokoje')}</Link></Button>}
+    <PageHeader title={id == null ? t('Nowy pokój') : form.title || t('Edycja pokoju')} actions={<><Button variant="outline" disabled={saving} onClick={() => guard.request(() => { if (idRef.current != null) navigate(`/admin/preview/rooms/${idRef.current}${contextPath ? `?pathId=${contextPath}` : ''}`); else toast.warning(t('Zapisz pokój przed podglądem.')); })}>{t('Podgląd')}</Button>{id != null && isAdmin && <ConfirmAction title={t('Usunąć ten pokój?')} description={<DeleteRoomDescription paths={paths} />} confirmLabel={t('Usuń pokój')} onConfirm={async () => { await adminApi.deleteRoom(id, sessionKey); guard.allowNavigation(); navigate(returnPath); }} trigger={<Button variant="outline">{t('Usuń pokój')}</Button>} />}</>} />
+    {publishedPathsWarning(paths) && <StatusMessage kind="warning">{t('{publishedPathsWarning} Przypisania zmienisz w edytorze ścieżki.', { publishedPathsWarning: publishedPathsWarning(paths) })}</StatusMessage>}
     {error && <StatusMessage kind="error">{error}</StatusMessage>}
-    {loading ? <LoadingRows label="Ładowanie pokoju" /> : !loaded ? <Button onClick={() => setAttempt(a => a + 1)}>Spróbuj ponownie</Button> :
-      <form noValidate onSubmit={e => { e.preventDefault(); void normalSave(); }} className="mt-4 grid gap-6" aria-label="Edytor pokoju">
+    {loading ? <LoadingRows label={t('Ładowanie pokoju')} /> : !loaded ? <Button onClick={() => setAttempt(a => a + 1)}>{t('Spróbuj ponownie')}</Button> :
+      <form noValidate onSubmit={e => { e.preventDefault(); void normalSave(); }} className="mt-4 grid gap-6" aria-label={t('Edytor pokoju')}>
         <fieldset disabled={saving} className="grid min-w-0 gap-6">
-          <Section title="Dane pokoju">
+          <Section title={t('Dane pokoju')}>
             <div className="grid gap-5 md:grid-cols-2">
-              <div className="grid gap-2 md:col-span-2"><span className="flex items-center gap-1 text-sm font-medium">Typ pokoju<RoomTypeHelp /></span><RoomTypeSwitch label="Typ pokoju" value={kind} onChange={changeType} /><p className="text-xs text-muted-foreground">Zmiana typu zachowuje zadania i postępy graczy.</p></div>
-              <div className="md:col-span-2"><TextField name="title" label="Tytuł" value={form.title} limit={255} required error={errors.title} onChange={title => change({ title })} /></div>
-              <div className="md:col-span-2"><TextField name="shortDescription" label="Krótki opis" value={form.shortDescription ?? ''} limit={100} error={errors.shortDescription} onChange={shortDescription => change({ shortDescription })} /></div>
-              <div className="md:col-span-2"><TextField name="description" label="Opis" value={form.description} limit={20000} required={ready} multiline error={errors.description} onChange={description => change({ description })} /></div>
-              {kind === 'CTF' && <TextField name="category" label="Kategoria" value={form.category} limit={255} required error={errors.category} onChange={category => change({ category })} />}
-              <div className="grid content-start gap-2"><label htmlFor="content-difficulty">Trudność *</label><select id="content-difficulty" className="rounded border bg-background p-2" value={form.difficulty ?? ''} onChange={e => changeDifficulty(e.target.value as DifficultyLevel)} aria-invalid={!!errors.difficulty} aria-required><option value="" disabled>Wybierz trudność</option>{Object.entries(difficultyLabels).map(([level, label]) => <option key={level} value={level}>{label}</option>)}</select>{errors.difficulty && <p role="alert" className="text-destructive">{errors.difficulty}</p>}</div>
-              <div className="grid content-start gap-2"><label htmlFor="content-points">XP *</label><Input id="content-points" type="number" min={0} value={Number.isNaN(form.points) ? '' : form.points} onChange={e => change({ points: e.target.value === '' ? NaN : Number(e.target.value) })} aria-invalid={!!errors.points} /><span className="text-xs text-muted-foreground">{form.difficulty ? `Podpowiedź dla tej trudności: ${formatXp(pointsForDifficulty[form.difficulty])}. Możesz wpisać inną wartość.` : 'Wybierz trudność, a XP uzupełni się samo.'}</span>{errors.points && <p role="alert" className="text-destructive">{errors.points}</p>}</div>
+              <div className="grid gap-2 md:col-span-2"><span className="flex items-center gap-1 text-sm font-medium">{t('Typ pokoju')}<RoomTypeHelp /></span><RoomTypeSwitch label={t('Typ pokoju')} value={kind} onChange={changeType} /><p className="text-xs text-muted-foreground">{t('Zmiana typu zachowuje zadania i postępy graczy.')}</p></div>
+              <div className="md:col-span-2"><TextField name="title" label={t('Tytuł')} value={form.title} limit={255} required error={errors.title} onChange={title => change({ title })} /></div>
+              <div className="md:col-span-2"><TextField name="shortDescription" label={t('Krótki opis')} value={form.shortDescription ?? ''} limit={100} error={errors.shortDescription} onChange={shortDescription => change({ shortDescription })} /></div>
+              <div className="md:col-span-2"><TextField name="description" label={t('Opis')} value={form.description} limit={20000} required={ready} multiline error={errors.description} onChange={description => change({ description })} /></div>
+              {kind === 'CTF' && <TextField name="category" label={t('Kategoria')} value={form.category} limit={255} required error={errors.category} onChange={category => change({ category })} />}
+              <div className="grid content-start gap-2"><label htmlFor="content-difficulty">{t('Trudność *')}</label><select id="content-difficulty" className="rounded border bg-background p-2" value={form.difficulty ?? ''} onChange={e => changeDifficulty(e.target.value as DifficultyLevel)} aria-invalid={!!errors.difficulty} aria-required><option value="" disabled>{t('Wybierz trudność')}</option>{Object.entries(difficultyLabels).map(([level, label]) => <option key={level} value={level}>{label}</option>)}</select>{errors.difficulty && <p role="alert" className="text-destructive">{errors.difficulty}</p>}</div>
+              <div className="grid content-start gap-2"><label htmlFor="content-points">{t('XP *')}</label><Input id="content-points" type="number" min={0} value={Number.isNaN(form.points) ? '' : form.points} onChange={e => change({ points: e.target.value === '' ? NaN : Number(e.target.value) })} aria-invalid={!!errors.points} /><span className="text-xs text-muted-foreground">{form.difficulty ? t('Podpowiedź dla tej trudności: {xp}. Możesz wpisać inną wartość.', { xp: formatXp(pointsForDifficulty[form.difficulty]) }) : t('Wybierz trudność, a XP uzupełni się samo.')}</span>{errors.points && <p role="alert" className="text-destructive">{errors.points}</p>}</div>
             </div>
           </Section>
-          {(kind === 'CTF' || form.requiresVpn) && <Section title="Dodatki CTF" description="Opcjonalne. Plik i wymóg VPN widzi gracz na początku pokoju.">
+          {(kind === 'CTF' || form.requiresVpn) && <Section title={t('Dodatki CTF')} description={t('Opcjonalne. Plik i wymóg VPN widzi gracz na początku pokoju.')}>
             <div className="grid gap-5 md:grid-cols-2">
-              {kind === 'CTF' && <div className="grid gap-2"><label htmlFor="content-file">Plik do pobrania</label><FilePicker key={form.revision} id="content-file" file={file} onChange={setFile} /><p className="text-xs text-muted-foreground">Do 50 MB. Pozostaw puste, aby zachować zapisany plik.</p>{errors.file && <p role="alert" className="text-destructive">{errors.file}</p>}</div>}
-              <div className="grid content-start gap-2"><div className="flex items-center gap-3"><Switch id="room-vpn" checked={form.requiresVpn} onCheckedChange={requiresVpn => change({ requiresVpn })} /><label htmlFor="room-vpn">Wymaga VPN</label></div><p className="text-xs text-muted-foreground">Gracz otworzy pokój po ukończeniu samouczka VPN.</p></div>
+              {kind === 'CTF' && <div className="grid gap-2"><label htmlFor="content-file">{t('Plik do pobrania')}</label><FilePicker key={form.revision} id="content-file" file={file} onChange={setFile} /><p className="text-xs text-muted-foreground">{t('Do 50 MB. Pozostaw puste, aby zachować zapisany plik.')}</p>{errors.file && <p role="alert" className="text-destructive">{errors.file}</p>}</div>}
+              <div className="grid content-start gap-2"><div className="flex items-center gap-3"><Switch id="room-vpn" checked={form.requiresVpn} onCheckedChange={requiresVpn => change({ requiresVpn })} /><label htmlFor="room-vpn">{t('Wymaga VPN')}</label></div><p className="text-xs text-muted-foreground">{t('Gracz otworzy pokój po ukończeniu samouczka VPN.')}</p></div>
             </div>
           </Section>}
           <ContentTasks tasks={form.tasks} kind={kind} errors={errors} ready={ready} onChange={tasks => change({ tasks })} />
           {errors.path && <p role="alert" className="text-destructive">{errors.path}</p>}
           <div className="flex flex-wrap justify-end gap-3 border-t pt-5">
-            <Button type="submit" data-field="path">{saving ? 'Zapisywanie…' : 'Zapisz'}</Button>
+            <Button type="submit" data-field="path">{saving ? t('Zapisywanie…') : t('Zapisz')}</Button>
           </div>
         </fieldset>
       </form>}

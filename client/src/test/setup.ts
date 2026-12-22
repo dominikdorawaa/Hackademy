@@ -5,14 +5,18 @@ import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { server } from './mocks/server';
 import { toast } from '../components/common/toast';
 
-Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-  configurable: true,
-  value() { this.setAttribute('open', ''); },
-});
-Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-  configurable: true,
-  value() { this.removeAttribute('open'); },
-});
+const inBrowser = typeof document !== 'undefined';
+
+if (inBrowser) {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value() { this.setAttribute('open', ''); },
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value() { this.removeAttribute('open'); },
+  });
+}
 
 vi.mock('@clerk/react', async () => {
   const mock = await import('./clerk');
@@ -27,8 +31,10 @@ afterEach(() => {
   setClerkSession(null);
   setClerkPassword(true);
   reverify.mockReset();
-  localStorage.clear();
-  sessionStorage.clear();
+  if (inBrowser) {
+    localStorage.clear();
+    sessionStorage.clear();
+  }
   server.resetHandlers();
 });
 

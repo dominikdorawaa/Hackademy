@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { AvatarSprite } from '../avatar/AvatarSprite';
@@ -48,7 +49,7 @@ function Dancer({ fighter, still, dance, intro }: { fighter: Fighter; still: boo
   }, [turned, turn.length]);
   if (!atlas) return null;
   return <AvatarSprite key={turned ? 'dance' : 'turn'} atlas={atlas.atlas} atlasHeight={AVATAR_ATLASES[fighter.look.outfit].atlasHeight}
-    frames={turned ? loop : turn} loop={turned} frameTime={FRAME_MS} reducedMotion={still} label={`${fighter.username} tańczy`} />;
+    frames={turned ? loop : turn} loop={turned} frameTime={FRAME_MS} reducedMotion={still} label={t('{username} tańczy', { username: fighter.username })} />;
 }
 
 function Pose({ fighter, frames, frameTime, still, label }: { fighter: Fighter; frames: number[]; frameTime: number; still: boolean; label: string }) {
@@ -64,7 +65,7 @@ function Loser({ fighter, phase, still }: { fighter: Fighter; phase: LoserPhase;
   const source = AVATAR_ATLASES[fighter.look.outfit];
   const frames = phase === 'stand' ? [0] : phase === 'fall' ? FALL : phase === 'drag' || phase === 'grab' ? [source.dragged] : [KNOCKED_OUT];
   return <AvatarSprite key={phase === 'fall' ? 'fall' : frames.join()} atlas={atlas.atlas} atlasHeight={source.atlasHeight}
-    frames={frames} loop={false} frameTime={FALL_FRAME_MS} reducedMotion={still} label={`${fighter.username} przegrywa`} />;
+    frames={frames} loop={false} frameTime={FALL_FRAME_MS} reducedMotion={still} label={t('{username} przegrywa', { username: fighter.username })} />;
 }
 
 function Emote({ session, fighter, serverNow, still }: { session?: GameSession; fighter: Fighter; serverNow: number; still: boolean }) {
@@ -80,16 +81,16 @@ function Controls({ dance, canDance, onReact, notice }: { dance: VictoryDance | 
   const { shop } = useShop();
   return (
     <div className="battle-podium-controls">
-      {canDance && <div className="battle-podium-choice" role="group" aria-label="Twój taniec">
-        <span aria-hidden="true">Taniec</span>
+      {canDance && <div className="battle-podium-choice" role="group" aria-label={t('Twój taniec')}>
+        <span aria-hidden="true">{t('Taniec')}</span>
         {PODIUM_DANCES.map(option => {
           const locked = reactionLocked(shop, option.id);
-          return <button key={option.id} type="button" aria-pressed={dance === option.dance} disabled={locked} title={locked ? 'Kupisz w Sklepie' : undefined}
-            onClick={() => onReact(option.id)}>{option.name}{locked && <span className="sr-only">, do kupienia w Sklepie</span>}</button>;
+          return <button key={option.id} type="button" aria-pressed={dance === option.dance} disabled={locked} title={locked ? t('Kupisz w Sklepie') : undefined}
+            onClick={() => onReact(option.id)}>{option.name}{locked && <span className="sr-only">{t(', do kupienia w Sklepie')}</span>}</button>;
         })}
       </div>}
-      <div className="battle-podium-choice" role="group" aria-label="Szybki czat">
-        <span aria-hidden="true">Czat</span>
+      <div className="battle-podium-choice" role="group" aria-label={t('Szybki czat')}>
+        <span aria-hidden="true">{t('Czat')}</span>
         {PODIUM_EMOTES.filter(option => !reactionLocked(shop, option.id)).map(option => <button key={option.id} type="button" onClick={() => onReact(option.id)}>{option.text}</button>)}
       </div>
       {notice && <p className="battle-podium-notice" role="status">{notice}</p>}
@@ -98,7 +99,7 @@ function Controls({ dance, canDance, onReact, notice }: { dance: VictoryDance | 
 }
 
 function NameTag({ fighter, mine }: { fighter: Fighter; mine: boolean }) {
-  return <p className="battle-podium-name">{fighter.username}{mine && <span>Ty</span>}</p>;
+  return <p className="battle-podium-name">{fighter.username}{mine && <span>{t('Ty')}</span>}</p>;
 }
 
 export function BattlePodium({ me, rival, result, title, change, still, session, serverNow = 0, onReact, notice = null }: {
@@ -125,7 +126,7 @@ export function BattlePodium({ me, rival, result, title, change, still, session,
             <div className="battle-podium-sprite">
               <Loser fighter={loser} phase={phase} still={still} />
               {emote(loser)}
-              {(phase === 'arrive' || phase === 'grab' || phase === 'drag') && <span className="battle-podium-bit" role="img" aria-label="Bit wyciąga przegranego z areny" />}
+              {(phase === 'arrive' || phase === 'grab' || phase === 'drag') && <span className="battle-podium-bit" role="img" aria-label={t('Bit wyciąga przegranego z areny')} />}
             </div>
             <figcaption><NameTag fighter={loser} mine={loser.id === me.id} /></figcaption>
           </figure>

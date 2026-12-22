@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { onRateLimit, rateLimitMessage } from '../services/rateLimit';
 import './RateLimitNotice.css';
@@ -32,7 +33,7 @@ export default function RateLimitNotice() {
       <span className="rate-limit-notice-dot" aria-hidden="true" />
       <span className="sr-only">{rateLimitMessage(limit.announced)}</span>
       <span aria-hidden="true" className="rate-limit-notice-text">{rateLimitMessage(remaining)}</span>
-      <button type="button" className="rate-limit-notice-close" aria-label="Zamknij komunikat o limicie żądań"
+      <button type="button" className="rate-limit-notice-close" aria-label={t('Zamknij komunikat o limicie żądań')}
         onClick={() => setLimit(null)}>
         <i className="fas fa-times" aria-hidden="true"></i>
       </button>

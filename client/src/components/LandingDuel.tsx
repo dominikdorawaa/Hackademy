@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { AvatarSprite } from './arena/avatar/AvatarSprite';
 import { AVATAR_ATLASES, KNOCKED_OUT, runFrames, victoryDance } from './arena/avatar/fighters';
@@ -26,8 +27,8 @@ export const DUEL_FIGHTERS: Record<Side, Avatar> = {
 };
 
 export const DUEL_ROUNDS: { category: string; question: string; answers: string[]; correct: number; picks: Record<Side, number>; damage: Record<Side, number> }[] = [
-  { category: 'Linux', question: 'Plik ma tryb 640. Jakie prawa ma grupa właścicielska?', answers: ['Odczyt i zapis', 'Tylko odczyt', 'Odczyt i wykonanie', 'Brak uprawnień'], correct: 1, picks: { me: 1, rival: 1 }, damage: { me: 35, rival: 55 } },
-  { category: 'Blue Team', question: 'Atak wystąpił, lecz reguła go nie wykryła. Jak nazywa się taki wynik detekcji?', answers: ['False negative', 'True negative', 'False positive', 'True positive'], correct: 0, picks: { me: 0, rival: 2 }, damage: { me: 0, rival: 45 } },
+  { category: 'Linux', question: t('Plik ma tryb 640. Jakie prawa ma grupa właścicielska?'), answers: [t('Odczyt i zapis'), t('Tylko odczyt'), t('Odczyt i wykonanie'), t('Brak uprawnień')], correct: 1, picks: { me: 1, rival: 1 }, damage: { me: 35, rival: 55 } },
+  { category: 'Blue Team', question: t('Atak wystąpił, lecz reguła go nie wykryła. Jak nazywa się taki wynik detekcji?'), answers: ['False negative', 'True negative', 'False positive', 'True positive'], correct: 0, picks: { me: 0, rival: 2 }, damage: { me: 0, rival: 45 } },
 ];
 const SIDES: Side[] = ['me', 'rival'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -45,22 +46,22 @@ export function DuelFighter({ side, pose = IDLE, still }: { side: Side; pose?: P
   return (
     <div className={`landing-fighter is-${side}`} data-ready={Boolean(atlas)} aria-hidden="true">
       {atlas && <AvatarSprite key={pose.key} atlas={atlas.atlas} atlasHeight={AVATAR_ATLASES[look.outfit].atlasHeight}
-        frames={pose.frames} loop={pose.loop} frameTime={FRAME_MS} reducedMotion={still} label={side === 'me' ? 'Twój awatar' : 'Awatar rywala'} />}
+        frames={pose.frames} loop={pose.loop} frameTime={FRAME_MS} reducedMotion={still} label={side === 'me' ? t('Twój awatar') : t('Awatar rywala')} />}
     </div>
   );
 }
 
 const PORTRAITS = { me: toAvatarConfig(DUEL_FIGHTERS.me), rival: toAvatarConfig(DUEL_FIGHTERS.rival) };
 function Portrait({ side }: { side: Side }) {
-  return <UserAvatar className={`landing-duel-portrait is-${side}`} username={side === 'me' ? 'Ty' : 'Rywal'} avatar={PORTRAITS[side]} alt="" />;
+  return <UserAvatar className={`landing-duel-portrait is-${side}`} username={side === 'me' ? t('Ty') : t('Rywal')} avatar={PORTRAITS[side]} alt="" />;
 }
 
 function Plate({ side, hp }: { side: Side; hp: number }) {
   return (
     <div className={`landing-duel-plate is-${side}`}>
       <Portrait side={side} />
-      <span>{side === 'me' ? 'Ty' : 'Rywal'}</span>
-      <span>{hp} HP</span>
+      <span>{side === 'me' ? t('Ty') : t('Rywal')}</span>
+      <span>{t('{hp} HP', { hp })}</span>
       <span className="landing-duel-hp"><span style={{ transform: `scaleX(${hp / 100})` }} /></span>
     </div>
   );
@@ -107,8 +108,8 @@ export default function LandingDuel() {
       <Plate side="me" hp={hp('me')} />
       <Plate side="rival" hp={hp('rival')} />
       <div className="landing-duel-screen" data-message={over || phase === 'enter' || undefined}>
-        {over || phase === 'enter' ? <p className="landing-duel-ko">{over ? `Nokaut w ${DUEL_ROUNDS.length}. rundzie` : 'Następny rywal'}</p> : <>
-          <p className="landing-duel-round"><span>Runda {turn + 1}</span><span>{round.category}</span></p>
+        {over || phase === 'enter' ? <p className="landing-duel-ko">{over ? t('Nokaut w {count}. rundzie', { count: DUEL_ROUNDS.length }) : t('Następny rywal')}</p> : <>
+          <p className="landing-duel-round"><span>{t('Runda {value}', { value: turn + 1 })}</span><span>{round.category}</span></p>
           <p className="landing-duel-question">{round.question}</p>
           <ul>{round.answers.map((answer, index) => {
             const pickers = answered ? SIDES.filter(side => round.picks[side] === index) : [];

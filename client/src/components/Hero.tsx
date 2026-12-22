@@ -1,10 +1,11 @@
+import { t } from '../i18n';
 import { Link } from 'react-router-dom';
 import './LandingHero.css';
 
 const FACTS = [
-  { title: 'Od zera', text: 'Nie musisz nic umieć' },
-  { title: '1 na 1', text: 'Wyzwij znajomego na pojedynek' },
-  { title: 'Za darmo', text: 'Bez podawania karty' },
+  { title: t('Od zera'), text: t('Nie musisz nic umieć') },
+  { title: t('1 na 1'), text: t('Wyzwij znajomego na pojedynek') },
+  { title: t('Za darmo'), text: t('Bez podawania karty') },
 ];
 
 const Hero = () => (
@@ -12,15 +13,13 @@ const Hero = () => (
     <div className="hackademy-container">
       <div className="hero-grid">
         <div className="hero-content">
-          <h1>Zdobywaj flagi.<br />Ucz się. Rywalizuj.</h1>
+          <h1>{t('Zdobywaj flagi.')}<br />{t('Ucz się. Rywalizuj.')}</h1>
           <p>
-            Platforma inspirowana CTF. Trenuj w realistycznych pokojach,
-            rozwiązuj wyzwania i pnij się w rankingu. Dołącz do społeczności
-            hakerów.
+            {t('Platforma inspirowana CTF. Trenuj w realistycznych pokojach, rozwiązuj wyzwania i pnij się w rankingu. Dołącz do społeczności hakerów.')}
           </p>
 
           <div className="hero-buttons">
-            <Link to="/register" className="btn btn-primary">Zacznij naukę za darmo</Link>
+            <Link to="/register" className="btn btn-primary">{t('Zacznij naukę za darmo')}</Link>
           </div>
 
           <ul className="stats-bar">
@@ -36,11 +35,11 @@ const Hero = () => (
               <div className="dot green"></div>
             </div>
             <div className="terminal-body">
-              <p>&gt; init_hackademy.sh</p>
-              <p>&gt; Łączenie z serwerem...</p>
-              <p>&gt; Access Granted <span style={{ color: 'var(--primary-blue)' }}>[SECURE]</span></p>
-              <p>&gt; Wykryto nowego użytkownika.</p>
-              <p>&gt; Gotowy do hackowania. <span className="cursor"></span></p>
+              <p>{t('> init_hackademy.sh')}</p>
+              <p>{t('> Łączenie z serwerem...')}</p>
+              <p>{t('> Access Granted')} <span style={{ color: 'var(--primary-blue)' }}>{t('[SECURE]')}</span></p>
+              <p>{t('> Wykryto nowego użytkownika.')}</p>
+              <p>{t('> Gotowy do hackowania.')} <span className="cursor"></span></p>
             </div>
           </div>
         </div>

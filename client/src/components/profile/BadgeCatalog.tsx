@@ -1,3 +1,4 @@
+import { locale, serverText, t } from '../../i18n';
 import ProfileIcon from './ProfileIcon';
 import { useEffect, useRef, useState } from 'react';
 import type { BadgeDto } from '../../types/api';
@@ -30,10 +31,10 @@ export default function BadgeCatalog({ badges, initialFilter, own, onClose }: {
   const [page, setPage] = useState(0);
   const earnedCount = badges.filter(badge => badge.earned).length;
   const percent = Math.round(earnedCount / badges.length * 100);
-  const query = search.trim().toLocaleLowerCase('pl-PL');
+  const query = search.trim().toLocaleLowerCase(locale);
   const filtered = badges.filter(badge =>
     (view === 'global' || filter === 'all' || (filter === 'earned' ? badge.earned : !badge.earned)) &&
-    `${badge.name} ${badge.description}`.toLocaleLowerCase('pl-PL').includes(query),
+    `${badge.name} ${serverText(badge.description)}`.toLocaleLowerCase(locale).includes(query),
   ).sort((a, b) => view === 'global'
     ? b.rarityPercentage - a.rarityPercentage || a.id - b.id
     : Number(b.earned) - Number(a.earned) || (b.earnedAt ?? '').localeCompare(a.earnedAt ?? '') || a.id - b.id,
@@ -73,72 +74,72 @@ export default function BadgeCatalog({ badges, initialFilter, own, onClose }: {
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <header className="badge-catalog-header">
       <div className="badge-catalog-title-row">
-        <h2 id="badge-catalog-title"><AchievementGlyph /> Osiągnięcia Hackademy</h2>
-        <Button variant="ghost" size="sm" aria-label="Zamknij osiągnięcia" onClick={onClose}>
+        <h2 id="badge-catalog-title"><AchievementGlyph /> {t('Osiągnięcia Hackademy')}</h2>
+        <Button variant="ghost" size="sm" aria-label={t('Zamknij osiągnięcia')} onClick={onClose}>
           <ProfileIcon kind="close" weight="bold" />
         </Button>
       </div>
       <div className="badge-catalog-progress">
-        <p>Zdobyto <strong>{earnedCount} z {badges.length}</strong> osiągnięć <span>({percent}%)</span></p>
-        <progress aria-label="Zdobyte osiągnięcia" max={badges.length} value={earnedCount} />
+        <p>{t('Zdobyto')} <strong>{t('{part} z {total}', { part: earnedCount, total: badges.length })}</strong> {t('osiągnięć')} <span>({percent}%)</span></p>
+        <progress aria-label={t('Zdobyte osiągnięcia')} max={badges.length} value={earnedCount} />
       </div>
-      <div className="badge-catalog-tabs" role="tablist" aria-label="Widok osiągnięć">
+      <div className="badge-catalog-tabs" role="tablist" aria-label={t('Widok osiągnięć')}>
         <button role="tab" id="badge-personal-tab" aria-controls="badge-catalog-panel" aria-selected={view === 'personal'}
           tabIndex={view === 'personal' ? 0 : -1} onClick={() => switchView('personal')}
           onKeyDown={event => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); switchView('global'); document.getElementById('badge-global-tab')?.focus(); } }}>
-          {own ? 'Moje osiągnięcia' : 'Osiągnięcia użytkownika'}
+          {own ? t('Moje osiągnięcia') : t('Osiągnięcia użytkownika')}
         </button>
         <button role="tab" id="badge-global-tab" aria-controls="badge-catalog-panel" aria-selected={view === 'global'}
           tabIndex={view === 'global' ? 0 : -1} onClick={() => switchView('global')}
           onKeyDown={event => { if (['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); switchView('personal'); document.getElementById('badge-personal-tab')?.focus(); } }}>
-          Osiągnięcia globalne
+          {t('Osiągnięcia globalne')}
         </button>
       </div>
     </header>
     <div className="badge-catalog-body" id="badge-catalog-panel" role="tabpanel"
       aria-labelledby={view === 'personal' ? 'badge-personal-tab' : 'badge-global-tab'}>
       <div className="badge-catalog-toolbar">
-        <input type="search" aria-label="Szukaj osiągnięć" placeholder="Szukaj osiągnięcia…" value={search}
+        <input type="search" aria-label={t('Szukaj osiągnięć')} placeholder={t('Szukaj osiągnięcia…')} value={search}
           onChange={event => { setSearch(event.target.value); setPage(0); }} />
-        {view === 'personal' ? <select aria-label="Filtr odznak" value={filter}
+        {view === 'personal' ? <select aria-label={t('Filtr odznak')} value={filter}
           onChange={event => { setFilter(event.target.value as BadgeFilter); setPage(0); }}>
-          <option value="all">Wszystkie ({badges.length})</option>
-          <option value="earned">Zdobyte ({earnedCount})</option>
-          <option value="locked">Do zdobycia ({badges.length - earnedCount})</option>
-        </select> : <p>Od najczęściej zdobywanych</p>}
+          <option value="all">{t('Wszystkie ({count})', { count: badges.length })}</option>
+          <option value="earned">{t('Zdobyte ({earnedCount})', { earnedCount })}</option>
+          <option value="locked">{t('Do zdobycia ({value})', { value: badges.length - earnedCount })}</option>
+        </select> : <p>{t('Od najczęściej zdobywanych')}</p>}
       </div>
-      {filtered.length ? <ul className="badge-catalog-list" aria-label="Lista odznak">
+      {filtered.length ? <ul className="badge-catalog-list" aria-label={t('Lista odznak')}>
         {filtered.slice(start, start + PAGE_SIZE).map(badge => <li key={badge.id} className="badge-catalog-item">
           <BadgeIcon badge={view === 'global' ? { ...badge, earned: true } : badge} showStatus={view === 'personal'} />
           <div className="badge-catalog-item-copy">
             <h3>{badge.name}</h3>
-            <p>{badge.description}</p>
-            <span>{badge.rarityPercentage.toLocaleString('pl-PL', { maximumFractionDigits: 1 })}% graczy zdobyło to osiągnięcie</span>
+            <p>{serverText(badge.description)}</p>
+            <span>{t('{rarityPercentage}% graczy zdobyło to osiągnięcie', { rarityPercentage: badge.rarityPercentage.toLocaleString(locale, { maximumFractionDigits: 1 }) })}</span>
           </div>
           <div className="badge-catalog-item-status">
             {view === 'global' ? <>
-              <strong>{badge.rarityPercentage.toLocaleString('pl-PL', { maximumFractionDigits: 1 })}%</strong>
-              <progress max={100} value={badge.rarityPercentage} aria-label={`Popularność: ${badge.name}`} />
+              <strong>{badge.rarityPercentage.toLocaleString(locale, { maximumFractionDigits: 1 })}%</strong>
+              <progress max={100} value={badge.rarityPercentage} aria-label={t('Popularność: {name}', { name: badge.name })} />
             </> : badge.earned ? <>
-              <span className="badge-catalog-unlocked">Zdobyta</span>
-              {badge.earnedAt && <time dateTime={badge.earnedAt}>Odblokowano: {new Date(badge.earnedAt).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })}</time>}
-            </> : <span>Do zdobycia</span>}
+              <span className="badge-catalog-unlocked">{t('Zdobyta')}</span>
+              {badge.earnedAt && <time dateTime={badge.earnedAt}>{t('Odblokowano: {value}', { value: new Date(badge.earnedAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) })}</time>}
+            </> : <span>{t('Do zdobycia')}</span>}
             {view === 'personal' && <BadgeProgress badge={badge} />}
           </div>
         </li>)}
-      </ul> : <p role="status" className="profile-muted">Brak osiągnięć pasujących do wyszukiwania i filtra.</p>}
-      {pageCount > 1 && <nav ref={pagination} className="profile-badge-pagination" aria-label="Strony odznak">
-        <p className="profile-muted" aria-live="polite">{start + 1}–{Math.min(start + PAGE_SIZE, filtered.length)} z {filtered.length} odznak</p>
+      </ul> : <p role="status" className="profile-muted">{t('Brak osiągnięć pasujących do wyszukiwania i filtra.')}</p>}
+      {pageCount > 1 && <nav ref={pagination} className="profile-badge-pagination" aria-label={t('Strony odznak')}>
+        <p className="profile-muted" aria-live="polite">{t('{value}–{min} z {count} odznak', { value: start + 1, min: Math.min(start + PAGE_SIZE, filtered.length), count: filtered.length })}</p>
         <div className="profile-badge-page-controls">
-          <Button variant="outline" size="sm" disabled={currentPage === 0} aria-label="Poprzednia strona odznak" onClick={() => step(currentPage - 1)}>
+          <Button variant="outline" size="sm" disabled={currentPage === 0} aria-label={t('Poprzednia strona odznak')} onClick={() => step(currentPage - 1)}>
             <ProfileIcon kind="left" weight="bold" />
           </Button>
           <ol className="profile-badge-pages">{pageSlots(currentPage, pageCount).map((slot, index) => slot === 'gap'
             ? <li key={`gap-${index}`} className="profile-badge-page-gap" aria-hidden="true">…</li>
             : <li key={slot}><Button variant={slot === currentPage ? 'default' : 'outline'} size="sm" className="min-w-8 px-2 max-sm:min-w-7 max-sm:px-1"
-              aria-label={`Strona ${slot + 1} z ${pageCount}`} aria-current={slot === currentPage ? 'page' : undefined}
+              aria-label={t('Strona {value} z {pageCount}', { value: slot + 1, pageCount })} aria-current={slot === currentPage ? 'page' : undefined}
               onClick={() => setPage(slot)}>{slot + 1}</Button></li>)}</ol>
-          <Button variant="outline" size="sm" disabled={currentPage === pageCount - 1} aria-label="Następna strona odznak" onClick={() => step(currentPage + 1)}>
+          <Button variant="outline" size="sm" disabled={currentPage === pageCount - 1} aria-label={t('Następna strona odznak')} onClick={() => step(currentPage + 1)}>
             <ProfileIcon kind="right" weight="bold" />
           </Button>
         </div>

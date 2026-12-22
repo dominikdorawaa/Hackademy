@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import UserAvatar from '../components/UserAvatar';
 import ProfilePeek from '../components/ProfilePeek';
 import * as arenaApi from '../services/arenaApi';
@@ -38,9 +39,9 @@ const formatRelativeTimeFromIso = (isoDateTime: string) =>
 const flagsLabelPL = (n: number) => {
   const mod10 = n % 10;
   const mod100 = n % 100;
-  if (n === 1) return '1 flaga';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} flagi`;
-  return `${n} flag`;
+  if (n === 1) return t('1 flaga');
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return t('{value} flagi', { value: n });
+  return t('{value} flag', { value: n });
 };
 
 const isToday = (isoDateTime: string) => {
@@ -54,9 +55,9 @@ const TODAY_WINDOW = 20;
 const badgesLabelPL = (n: number) => {
   const mod10 = n % 10;
   const mod100 = n % 100;
-  if (n === 1) return '1 odznaka';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} odznaki`;
-  return `${n} odznak`;
+  if (n === 1) return t('1 odznaka');
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return t('{value} odznaki', { value: n });
+  return t('{value} odznak', { value: n });
 };
 
 const FRIENDS_SHOWN = 5;
@@ -66,19 +67,19 @@ type ChallengeState = 'sending' | 'sent' | { error: string };
 const roomsLabelPL = (n: number) => {
   const mod10 = n % 10;
   const mod100 = n % 100;
-  if (n === 1) return '1 pokój';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} pokoje`;
-  return `${n} pokoi`;
+  if (n === 1) return t('1 pokój');
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return t('{value} pokoje', { value: n });
+  return t('{value} pokoi', { value: n });
 };
 
 const difficultyBadge = (difficulty: string) => {
   switch (difficulty) {
     case 'EASY':
-      return { label: 'Łatwy', cls: 'easy' };
+      return { label: t('Łatwy'), cls: 'easy' };
     case 'MEDIUM':
-      return { label: 'Średni', cls: 'medium' };
+      return { label: t('Średni'), cls: 'medium' };
     case 'HARD':
-      return { label: 'Trudny', cls: 'hard' };
+      return { label: t('Trudny'), cls: 'hard' };
     case 'INSANE':
       return { label: 'Insane', cls: 'insane' };
     default:
@@ -112,7 +113,7 @@ const RoomStatusIcon = ({ status }: { status: RoomStatus }) => (
 
 const DashboardSkeleton = () => (
   <div className="user-dashboard">
-    <LoadingSkeleton label="Ładowanie dashboardu" className="ud-shell">
+    <LoadingSkeleton label={t('Ładowanie dashboardu')} className="ud-shell">
       <div className="ud-main">
         <Skeleton className="ud-skel-next" tone="wash" />
         <Skeleton className="ud-skel-block" />
@@ -192,7 +193,7 @@ const UserDashboardPage = () => {
         setCurrentPathRoomsMini(Array.isArray(data?.currentPathRoomsMini) ? data.currentPathRoomsMini : []);
       } catch (e) {
         console.error(e);
-        setError('Nie udało się wczytać dashboardu. Sprawdź połączenie z internetem i spróbuj ponownie.');
+        setError(t('Nie udało się wczytać dashboardu. Sprawdź połączenie z internetem i spróbuj ponownie.'));
       } finally {
         setLoading(false);
       }
@@ -288,10 +289,10 @@ const UserDashboardPage = () => {
         setChallenges((c) => ({ ...c, [username]: 'sent' }));
       } else {
         const body = await res.json();
-        setChallenges((c) => ({ ...c, [username]: { error: body?.message || 'Nie udało się wysłać wyzwania.' } }));
+        setChallenges((c) => ({ ...c, [username]: { error: body?.message || t('Nie udało się wysłać wyzwania.') } }));
       }
     } catch {
-      setChallenges((c) => ({ ...c, [username]: { error: 'Brak połączenia. Spróbuj ponownie.' } }));
+      setChallenges((c) => ({ ...c, [username]: { error: t('Brak połączenia. Spróbuj ponownie.') } }));
     }
   };
 
@@ -299,7 +300,7 @@ const UserDashboardPage = () => {
     const totalPaths = pathsProgress.length;
     const completedPaths = pathsProgress.filter((p) => p?.completed).length;
 
-    const username = userData?.username || 'Użytkowniku';
+    const username = userData?.username || t('Użytkowniku');
     const points = Number(userData?.points ?? userData?.xp ?? 0) || 0;
     const level = levelFromPoints(points);
     const nextLevelPoints = level * 100;
@@ -365,12 +366,12 @@ const UserDashboardPage = () => {
     <p className="ud-today">
       {today.flags > 0 ? (
         <>
-          <span className="ud-today-label">{today.capped ? 'Dzisiaj, co najmniej' : 'Dzisiaj'}</span>
+          <span className="ud-today-label">{today.capped ? t('Dzisiaj, co najmniej') : t('Dzisiaj')}</span>
           <span className="ud-today-xp">+{formatXp(today.xp)}</span>
           <span className="ud-today-flags">{flagsLabelPL(today.flags)}</span>
         </>
       ) : (
-        <span className="ud-today-label">Dzisiaj jeszcze bez flagi. Jeden pokój wystarczy, żeby to zmienić.</span>
+        <span className="ud-today-label">{t('Dzisiaj jeszcze bez flagi. Jeden pokój wystarczy, żeby to zmienić.')}</span>
       )}
     </p>
   );
@@ -381,14 +382,14 @@ const UserDashboardPage = () => {
     return (
       <div className="user-dashboard">
         <div className="ud-state">
-          <h1>Dashboard się nie wczytał</h1>
+          <h1>{t('Dashboard się nie wczytał')}</h1>
           <p>{error}</p>
           <div className="ud-state-actions">
             <button type="button" className="ud-btn ud-btn-solid" onClick={() => setReloadKey((k) => k + 1)}>
-              Spróbuj ponownie
+              {t('Spróbuj ponownie')}
             </button>
             <Link className="ud-btn ud-btn-quiet" to="/learn">
-              Przejdź do ścieżek
+              {t('Przejdź do ścieżek')}
             </Link>
           </div>
         </div>
@@ -419,43 +420,43 @@ const UserDashboardPage = () => {
             <section className="ud-next" aria-labelledby="ud-next-title" data-tour="dashboard-next">
               <div className="ud-next-copy">
                 <h1 className="ud-greet">
-                  Cześć, {stats.username}.{' '}
+                  {t('Cześć, {username}.', { username: stats.username })}{' '}
                   {solvedRooms > 0
-                    ? `Wracasz do ścieżki ${currentPath.title}, następny pokój to:`
-                    : `Zaczynasz ścieżkę ${currentPath.title} od pokoju:`}
+                    ? t('Wracasz do ścieżki {title}, następny pokój to:', { title: currentPath.title })
+                    : t('Zaczynasz ścieżkę {title} od pokoju:', { title: currentPath.title })}
                 </h1>
                 <h2 id="ud-next-title">{nextRoom.title}</h2>
                 <p>
-                  Pokój {nextRoomIdx + 1} z {Math.max(totalRooms, currentPathRoomsMini.length)}
+                  {t('Pokój {value} z {max}', { value: nextRoomIdx + 1, max: Math.max(totalRooms, currentPathRoomsMini.length) })}
                 </p>
               </div>
               <Link className="ud-btn ud-btn-inverse" to={roomHref(nextRoom.id, { kind: 'path', pathId: currentPath.id })}>
-                Wejdź do pokoju
+                {t('Wejdź do pokoju')}
               </Link>
             </section>
           ) : (
             <section className="ud-next" aria-labelledby="ud-next-title" data-tour="dashboard-next">
               <div className="ud-next-copy">
-                <h1 className="ud-greet">Cześć, {stats.username}.</h1>
-                <h2 id="ud-next-title">{currentPath ? 'Ścieżka czeka na Ciebie' : 'Zacznij pierwszą ścieżkę'}</h2>
+                <h1 className="ud-greet">{t('Cześć, {username}.', { username: stats.username })}</h1>
+                <h2 id="ud-next-title">{currentPath ? t('Ścieżka czeka na Ciebie') : t('Zacznij pierwszą ścieżkę')}</h2>
                 <p>
                   {currentPath
-                    ? 'Otwórz ścieżkę, żeby zobaczyć, który pokój jest dostępny jako następny.'
-                    : 'Ścieżki prowadzą od podstaw do pierwszych prawdziwych flag, pokój po pokoju.'}
+                    ? t('Otwórz ścieżkę, żeby zobaczyć, który pokój jest dostępny jako następny.')
+                    : t('Ścieżki prowadzą od podstaw do pierwszych prawdziwych flag, pokój po pokoju.')}
                 </p>
               </div>
               <Link
                 className="ud-btn ud-btn-inverse"
                 to={currentPath?.id ? `/learn/paths/${currentPath.id}` : '/learn'}
               >
-                {currentPath ? 'Otwórz ścieżkę' : 'Przeglądaj ścieżki'}
+                {currentPath ? t('Otwórz ścieżkę') : t('Przeglądaj ścieżki')}
               </Link>
             </section>
           )}
 
           {board.position && (
             <a className="ud-rank-strip" href="#ud-board">
-              <strong>#{board.position}</strong> w rankingu. Zobacz, kto jest obok Ciebie.
+              <strong>#{board.position}</strong> {t('w rankingu. Zobacz, kto jest obok Ciebie.')}
             </a>
           )}
 
@@ -464,21 +465,21 @@ const UserDashboardPage = () => {
               <div className="ud-section-head">
                 <h2 id="ud-path-title">{currentPath.title}</h2>
                 <Link className="ud-link" to={`/learn/paths/${currentPath.id}`}>
-                  Cała ścieżka
+                  {t('Cała ścieżka')}
                 </Link>
               </div>
               <p className="ud-path-count">
-                <strong>{solvedRooms}</strong> z {totalRooms} pokoi ukończonych
+                <strong>{solvedRooms}</strong> {t('z {totalRooms} pokoi ukończonych', { totalRooms })}
               </p>
 
               {railSegments ? (
-                <div className="ud-rail" role="img" aria-label={`Ukończono ${solvedRooms} z ${totalRooms} pokoi`}>
+                <div className="ud-rail" role="img" aria-label={t('Ukończono {solvedRooms} z {totalRooms} pokoi', { solvedRooms, totalRooms })}>
                   {railSegments.map((i) => (
                     <span key={i} className={segmentClass(i)} />
                   ))}
                 </div>
               ) : (
-                <div className="ud-meter" role="img" aria-label={`Ukończono ${solvedRooms} z ${totalRooms} pokoi`}>
+                <div className="ud-meter" role="img" aria-label={t('Ukończono {solvedRooms} z {totalRooms} pokoi', { solvedRooms, totalRooms })}>
                   <span style={{ '--ud-fill': pathRatio } as React.CSSProperties} />
                 </div>
               )}
@@ -487,7 +488,7 @@ const UserDashboardPage = () => {
                 <ul className="ud-rooms">
                   {roomsShown.map((r) => {
                     const status = r.locked ? 'locked' : r.solved ? 'done' : 'open';
-                    const statusLabel = r.locked ? 'Zablokowany' : r.solved ? 'Ukończony' : 'Dostępny';
+                    const statusLabel = r.locked ? t('Zablokowany') : r.solved ? t('Ukończony') : t('Dostępny');
                     const content = (
                       <>
                         <RoomStatusIcon status={status} />
@@ -515,7 +516,7 @@ const UserDashboardPage = () => {
           <div className="ud-pair">
             <section className="ud-panel ud-level" aria-labelledby="ud-level-title" data-tour="dashboard-level">
               <h2 id="ud-level-title">
-                Poziom {stats.level}, {stats.rankTitle}
+                {t('Poziom {level}, {rankTitle}', { level: stats.level, rankTitle: stats.rankTitle })}
               </h2>
               <p className="ud-level-xp">
                 <strong>{formatNumberPL(stats.points)}</strong> {XP_UNIT}
@@ -523,7 +524,7 @@ const UserDashboardPage = () => {
               <div
                 className="ud-meter"
                 role="progressbar"
-                aria-label="Postęp poziomu"
+                aria-label={t('Postęp poziomu')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(stats.levelProgress * 100)}
@@ -531,29 +532,29 @@ const UserDashboardPage = () => {
                 <span style={{ '--ud-fill': stats.levelProgress } as React.CSSProperties} />
               </div>
               <p className="ud-muted">
-                {formatXp(xpToNext)} do poziomu {stats.level + 1}
+                {t('{xpToNext} do poziomu {value}', { xpToNext: formatXp(xpToNext), value: stats.level + 1 })}
               </p>
               <dl className="ud-facts">
                 <div>
-                  <dt>Nauka w tym tygodniu</dt>
+                  <dt>{t('Nauka w tym tygodniu')}</dt>
                   <dd>{formatDuration(activeSecondsThisWeek)}</dd>
                 </div>
                 <div>
-                  <dt>Ukończone ścieżki</dt>
+                  <dt>{t('Ukończone ścieżki')}</dt>
                   <dd>
-                    {stats.completedPaths} z {stats.totalPaths}
+                    {t('{part} z {total}', { part: stats.completedPaths, total: stats.totalPaths })}
                   </dd>
                 </div>
               </dl>
             </section>
 
             <section className="ud-panel ud-flags" aria-labelledby="ud-flags-title" data-tour="dashboard-flags">
-              <h2 id="ud-flags-title">Ostatnio zdobyte flagi</h2>
+              <h2 id="ud-flags-title">{t('Ostatnio zdobyte flagi')}</h2>
               {recentList.length === 0 ? (
                 <div className="ud-flags-empty">
                   <PixelSprite sprite={SPRITES.flag} scale={2} duration={900} className="ud-flags-sprite" />
                   <p className="ud-empty">
-                    Tu pojawią się rozwiązane pokoje. Pierwszą flagę zdobędziesz w dowolnej ścieżce.
+                    {t('Tu pojawią się rozwiązane pokoje. Pierwszą flagę zdobędziesz w dowolnej ścieżce.')}
                   </p>
                 </div>
               ) : (
@@ -578,21 +579,20 @@ const UserDashboardPage = () => {
 
           <section className="ud-panel ud-friends" aria-labelledby="ud-friends-title" data-tour="dashboard-friends">
             <div className="ud-section-head">
-              <h2 id="ud-friends-title">Twoi znajomi</h2>
+              <h2 id="ud-friends-title">{t('Twoi znajomi')}</h2>
               {(friends?.length ?? friendsCount) > 0 && (
                 <Link className="ud-link" to="/friends">
-                  Wszyscy znajomi ({friends?.length ?? friendsCount})
+                  {t('Wszyscy znajomi ({value})', { value: friends?.length ?? friendsCount })}
                 </Link>
               )}
             </div>
             {friendsFailed ? (
-              <p className="ud-empty">Nie udało się wczytać znajomych. Odśwież stronę, żeby spróbować ponownie.</p>
+              <p className="ud-empty">{t('Nie udało się wczytać znajomych. Odśwież stronę, żeby spróbować ponownie.')}</p>
             ) : friends === null ? (
               <FriendRowsSkeleton />
             ) : friends.length === 0 ? (
               <p className="ud-empty">
-                Nie masz jeszcze znajomych. Najedź na kogoś w rankingu obok i dodaj go jednym kliknięciem, a potem
-                wyzwij go na pojedynek.
+                {t('Nie masz jeszcze znajomych. Najedź na kogoś w rankingu obok i dodaj go jednym kliknięciem, a potem wyzwij go na pojedynek.')}
               </p>
             ) : (
               <ul className="ud-friend-list">
@@ -606,21 +606,21 @@ const UserDashboardPage = () => {
                       <span className="ud-friend-who">
                         <ProfilePeek className="ud-friend-name" username={f.username} sessionKey={sessionKey} />
                         <span className="ud-friend-xp">
-                          {formatXp(f.points)}, poziom {levelFromPoints(f.points)}
+                          {t('{points}, poziom {level}', { points: formatXp(f.points), level: levelFromPoints(f.points) })}
                         </span>
                       </span>
                       <span className="ud-friend-h2h">
                         {h2h && played > 0 ? (
                           <>
-                            Bilans <strong>{h2h.winsAgainst}:{h2h.lossesAgainst}</strong>
+                            {t('Bilans')} <strong>{h2h.winsAgainst}:{h2h.lossesAgainst}</strong>
                           </>
                         ) : (
-                          'Jeszcze bez pojedynku'
+                          t('Jeszcze bez pojedynku')
                         )}
                       </span>
                       <span className="ud-friend-act">
                         {state === 'sent' ? (
-                          <span className="ud-friend-sent">Wyzwanie wysłane</span>
+                          <span className="ud-friend-sent">{t('Wyzwanie wysłane')}</span>
                         ) : (
                           <button
                             type="button"
@@ -628,7 +628,7 @@ const UserDashboardPage = () => {
                             onClick={() => challenge(f.username)}
                             disabled={state === 'sending'}
                           >
-                            {state === 'sending' ? 'Wysyłam…' : 'Wyzwij'}
+                            {state === 'sending' ? t('Wysyłam…') : t('Wyzwij')}
                           </button>
                         )}
                       </span>
@@ -647,27 +647,27 @@ const UserDashboardPage = () => {
             <span className="ud-profile-who">
               <span className="ud-profile-name">{stats.username}</span>
               <span className="ud-profile-sub">
-                Poziom {stats.level}, {badgesLabelPL(badgesEarnedCount)}
+                {t('Poziom {level}, {badges}', { level: stats.level, badges: badgesLabelPL(badgesEarnedCount) })}
               </span>
             </span>
-            <span className="ud-profile-cta">Profil</span>
+            <span className="ud-profile-cta">{t('Profil')}</span>
           </Link>
 
           <section className="ud-board-rank">
             <div className="ud-board-head">
               <h2 id="ud-board-title" className="ud-sr-only">
-                Twoje miejsce w rankingu
+                {t('Twoje miejsce w rankingu')}
               </h2>
               <p className="ud-rank">{board.position ? `#${board.position}` : '–'}</p>
-              <p className="ud-elo">{board.position ? 'w rankingu XP' : 'Poza rankingiem XP'}</p>
+              <p className="ud-elo">{board.position ? t('w rankingu XP') : t('Poza rankingiem XP')}</p>
               {todayStats}
 
               <p className="ud-gap">
                 {board.above
-                  ? `Do miejsca #${board.aboveRank} brakuje Ci ${formatXp(board.gapUp)}.`
+                  ? t('Do miejsca #{aboveRank} brakuje Ci {gapUp}.', { aboveRank: board.aboveRank, gapUp: formatXp(board.gapUp) })
                   : board.below
-                    ? `Prowadzisz. Przewaga nad miejscem #${board.belowRank}: ${formatXp(board.leadDown)}.`
-                    : 'Rozwiąż pokój, żeby pojawić się w rankingu.'}
+                    ? t('Prowadzisz. Przewaga nad miejscem #{belowRank}: {leadDown}.', { belowRank: board.belowRank, leadDown: formatXp(board.leadDown) })
+                    : t('Rozwiąż pokój, żeby pojawić się w rankingu.')}
               </p>
               {board.above && board.position && (
                 <div className="ud-scale">
@@ -676,7 +676,7 @@ const UserDashboardPage = () => {
                   </div>
                   <div className="ud-scale-ends">
                     <span className="ud-scale-end">
-                      <span className="ud-place">{board.below ? `#${board.belowRank}` : 'Start'}</span>
+                      <span className="ud-place">{board.below ? `#${board.belowRank}` : t('Start')}</span>
                       <span>{formatXp(board.scaleLow)}</span>
                     </span>
                     <span className="ud-scale-end">
@@ -690,7 +690,7 @@ const UserDashboardPage = () => {
 
             <div className="ud-board-list">
               {board.window.length > 0 && (
-                <ol className="ud-standings" aria-label="Ranking wokół Twojej pozycji">
+                <ol className="ud-standings" aria-label={t('Ranking wokół Twojej pozycji')}>
                   {board.window.map((p) => {
                     const isMe = p?.username && p.username === userData?.username;
                     return (
@@ -708,7 +708,7 @@ const UserDashboardPage = () => {
                 </ol>
               )}
               <Link className="ud-link" to="/ranking">
-                Pełny ranking
+                {t('Pełny ranking')}
               </Link>
             </div>
           </section>
@@ -721,9 +721,9 @@ const UserDashboardPage = () => {
               {recommendedPath.description && <span className="ud-reco-desc">{recommendedPath.description}</span>}
               <span className="ud-reco-foot">
                 <span className="ud-reco-meta">
-                  Polecana{recommendedPath.roomsCount > 0 ? `, ${roomsLabelPL(recommendedPath.roomsCount)}` : ''}
+                  {t('Polecana')}{recommendedPath.roomsCount > 0 ? `, ${roomsLabelPL(recommendedPath.roomsCount)}` : ''}
                 </span>
-                <span className="ud-reco-cta">Zobacz ścieżkę</span>
+                <span className="ud-reco-cta">{t('Zobacz ścieżkę')}</span>
               </span>
             </Link>
           )}

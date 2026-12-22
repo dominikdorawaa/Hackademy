@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
@@ -14,28 +15,28 @@ import { lessons } from '../../ukos/content';
 import { toast } from '../../components/common/toast';
 
 const ALL = 'ALL';
-const filters: [BugReportStatus | typeof ALL, string][] = [['OPEN', 'Otwarte'], ['RESOLVED', 'Rozwiązane'], [ALL, 'Wszystkie']];
+const filters: [BugReportStatus | typeof ALL, string][] = [['OPEN', t('Otwarte')], ['RESOLVED', t('Rozwiązane')], [ALL, t('Wszystkie')]];
 const LOCAL_PAGE = /^\/(rooms\/\d+|arena(\/battle\/[A-Za-z0-9-]+)?|learn\/ukos)$/;
 
 const emptyText: Record<BugReportStatus | typeof ALL, string> = {
-  OPEN: 'Nic nie czeka na sprawdzenie.',
-  RESOLVED: 'Nie ma jeszcze rozwiązanych zgłoszeń.',
-  ALL: 'Gracze nie zgłosili jeszcze żadnego problemu.',
+  OPEN: t('Nic nie czeka na sprawdzenie.'),
+  RESOLVED: t('Nie ma jeszcze rozwiązanych zgłoszeń.'),
+  ALL: t('Gracze nie zgłosili jeszcze żadnego problemu.'),
 };
 
 function Place({ report }: { report: BugReportAdmin }) {
   const lessonIndex = lessons.findIndex(lesson => lesson.id === report.lessonId);
   const where = report.source === 'ROOM'
     ? <>
-        <span className="font-medium">Pokój: {report.roomTitle ?? 'usunięty'}</span>
-        {report.taskTitle && <span className="text-muted-foreground">Zadanie: {report.taskTitle}</span>}
+        <span className="font-medium">{t('Pokój: {value}', { value: report.roomTitle ?? t('usunięty') })}</span>
+        {report.taskTitle && <span className="text-muted-foreground">{t('Zadanie: {taskTitle}', { taskTitle: report.taskTitle })}</span>}
       </>
     : report.source === 'LAB' ? <>
-        <span className="font-medium">Laboratorium: Dyżur Zero</span>
-        <span className="text-muted-foreground">Krok: {lessonIndex >= 0 ? `${lessonIndex + 1}. ${lessons[lessonIndex].title}` : report.lessonId}</span>
+        <span className="font-medium">{t('Laboratorium: Dyżur Zero')}</span>
+        <span className="text-muted-foreground">{t('Krok:')} {lessonIndex >= 0 ? `${lessonIndex + 1}. ${lessons[lessonIndex].title}` : report.lessonId}</span>
       </> : <>
         <span className="font-medium">Arena</span>
-        {report.gameId && <span className="text-muted-foreground" title={report.gameId}>Mecz {report.gameId.slice(0, 8)}</span>}
+        {report.gameId && <span className="text-muted-foreground" title={report.gameId}>{t('Mecz {id}', { id: report.gameId.slice(0, 8) })}</span>}
       </>;
   return (
     <div className="flex flex-col gap-0.5">
@@ -69,7 +70,7 @@ export default function BugReportsPage() {
       setError(null);
     } catch (err) {
       if (generation !== requestId.current) return;
-      setError(errorText(err, 'Nie udało się pobrać zgłoszeń.'));
+      setError(errorText(err, t('Nie udało się pobrać zgłoszeń.')));
     } finally {
       if (generation === requestId.current) setLoading(false);
     }
@@ -89,9 +90,9 @@ export default function BugReportsPage() {
       setReports((current) => filter === ALL
         ? current.map((item) => item.id === report.id ? updated ?? { ...item, status: next } : item)
         : current.filter((item) => item.id !== report.id));
-      toast.success(next === 'RESOLVED' ? 'Zgłoszenie oznaczone jako rozwiązane.' : 'Zgłoszenie jest znowu otwarte.');
+      toast.success(next === 'RESOLVED' ? t('Zgłoszenie oznaczone jako rozwiązane.') : t('Zgłoszenie jest znowu otwarte.'));
     } catch (err) {
-      toast.error(errorText(err, 'Nie udało się zmienić statusu zgłoszenia.'));
+      toast.error(errorText(err, t('Nie udało się zmienić statusu zgłoszenia.')));
     } finally {
       setPending(null);
     }
@@ -100,15 +101,15 @@ export default function BugReportsPage() {
   const remove = async (report: BugReportAdmin) => {
     await adminApi.deleteBugReport(report.id, sessionKey);
     setReports((current) => current.filter((item) => item.id !== report.id));
-    toast.success('Zgłoszenie usunięte.');
+    toast.success(t('Zgłoszenie usunięte.'));
   };
 
   return (
     <>
-      <PageHeader title="Zgłoszenia błędów" description="Problemy, które gracze zgłosili z pokojów, areny i laboratorium." />
+      <PageHeader title={t('Zgłoszenia błędów')} description={t('Problemy, które gracze zgłosili z pokojów, areny i laboratorium.')} />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Select value={filter} onValueChange={(value) => { setFilter(value as BugReportStatus | typeof ALL); setPage(0); }}>
-          <SelectTrigger aria-label="Filtruj według statusu" className="w-full sm:w-48">
+          <SelectTrigger aria-label={t('Filtruj według statusu')} className="w-full sm:w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -120,18 +121,18 @@ export default function BugReportsPage() {
         {error && <StatusMessage kind="error">{error}</StatusMessage>}
       </div>
       {loading ? (
-        <LoadingRows label="Ładowanie zgłoszeń" />
+        <LoadingRows label={t('Ładowanie zgłoszeń')} />
       ) : reports.length === 0 ? (
-        <EmptyState title="Brak zgłoszeń" description={emptyText[filter]} />
+        <EmptyState title={t('Brak zgłoszeń')} description={emptyText[filter]} />
       ) : (
         <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Opis</TableHead>
-                <TableHead className="hidden md:table-cell">Miejsce</TableHead>
+                <TableHead>{t('Opis')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('Miejsce')}</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Akcje</TableHead>
+                <TableHead className="text-right">{t('Akcje')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -140,25 +141,25 @@ export default function BugReportsPage() {
                   <TableCell className="max-w-xl align-top whitespace-normal">
                     <p className="break-words whitespace-pre-wrap">{report.description}</p>
                     <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                      {report.reporterUsername ?? 'Usunięte konto'}, {dateTimeFormat.format(new Date(report.createdAt))}
+                      {report.reporterUsername ?? t('Usunięte konto')}, {dateTimeFormat.format(new Date(report.createdAt))}
                     </p>
                     <div className="mt-2 md:hidden"><Place report={report} /></div>
                   </TableCell>
                   <TableCell className="hidden align-top whitespace-normal md:table-cell"><Place report={report} /></TableCell>
                   <TableCell className="align-top">
-                    <Badge variant={report.status === 'OPEN' ? 'default' : 'secondary'}>{report.status === 'OPEN' ? 'Otwarte' : 'Rozwiązane'}</Badge>
+                    <Badge variant={report.status === 'OPEN' ? 'default' : 'secondary'}>{report.status === 'OPEN' ? t('Otwarte') : t('Rozwiązane')}</Badge>
                   </TableCell>
                   <TableCell className="align-top">
                     <div className="flex flex-wrap justify-end gap-2">
                       <Button variant="outline" size="sm" disabled={pending === report.id} onClick={() => void changeStatus(report)}>
-                        {report.status === 'OPEN' ? 'Oznacz jako rozwiązane' : 'Otwórz ponownie'}
+                        {report.status === 'OPEN' ? t('Oznacz jako rozwiązane') : t('Otwórz ponownie')}
                       </Button>
                       <ConfirmAction
-                        title="Usunąć zgłoszenie?"
-                        description="Zgłoszenie zniknie z listy na stałe. Jeśli problem jest naprawiony, wystarczy oznaczyć je jako rozwiązane."
-                        confirmLabel="Usuń zgłoszenie"
+                        title={t('Usunąć zgłoszenie?')}
+                        description={t('Zgłoszenie zniknie z listy na stałe. Jeśli problem jest naprawiony, wystarczy oznaczyć je jako rozwiązane.')}
+                        confirmLabel={t('Usuń zgłoszenie')}
                         onConfirm={() => remove(report)}
-                        trigger={<Button variant="destructive" size="sm" disabled={pending === report.id}>Usuń</Button>}
+                        trigger={<Button variant="destructive" size="sm" disabled={pending === report.id}>{t('Usuń')}</Button>}
                       />
                     </div>
                   </TableCell>

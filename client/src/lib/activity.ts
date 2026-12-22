@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n';
 import type { ActivityDto } from '../types/api';
 
 export function localDateKey(date: Date) {
@@ -29,7 +30,7 @@ export function activitySummary(data: ActivityDto[], dates: Date[]) {
 }
 
 export function activityDescription(date: Date, count: number) {
-  const label = date.toLocaleDateString('pl-PL', {
+  const label = date.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -62,10 +63,10 @@ export function profileActivityFacts(data: ActivityDto[], today: Date) {
 }
 
 export function solvedRoomsLabel(count: number) {
-  if (count === 1) return 'rozwiązany pokój';
+  if (count === 1) return t('rozwiązany pokój');
   return count % 10 >= 2 &&
     count % 10 <= 4 &&
     (count % 100 < 12 || count % 100 > 14)
-    ? 'rozwiązane pokoje'
-    : 'rozwiązanych pokoi';
+    ? t('rozwiązane pokoje')
+    : t('rozwiązanych pokoi');
 }

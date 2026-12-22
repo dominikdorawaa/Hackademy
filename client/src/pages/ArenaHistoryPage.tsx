@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -42,7 +43,7 @@ export default function ArenaHistoryPage() {
         <Link className="bh-back" to="/arena"><i className="fas fa-chevron-left" aria-hidden="true"></i> Arena</Link>
         <section className="ud-panel" aria-labelledby="bh-history-title">
           <div className="ud-section-head">
-            <h1 id="bh-history-title" className="bh-history-title">Historia bitew</h1>
+            <h1 id="bh-history-title" className="bh-history-title">{t('Historia bitew')}</h1>
           </div>
           {items === null ? (
             failed ? <p className="ud-empty">{HISTORY_FAILED}</p> : <FriendRowsSkeleton rows={5} />
@@ -53,10 +54,10 @@ export default function ArenaHistoryPage() {
               <ul className="bh-list">
                 {items.map(battle => <BattleRow key={battle.id} battle={battle} />)}
               </ul>
-              {failed && <p role="alert" className="bh-error">Nie udało się wczytać kolejnych bitew. Spróbuj ponownie.</p>}
+              {failed && <p role="alert" className="bh-error">{t('Nie udało się wczytać kolejnych bitew. Spróbuj ponownie.')}</p>}
               {hasMore && (
                 <button type="button" className="ud-btn ud-btn-quiet bh-more" onClick={() => void load(page + 1)} disabled={loading}>
-                  {loading ? 'Wczytuję…' : 'Pokaż więcej'}
+                  {loading ? t('Wczytuję…') : t('Pokaż więcej')}
                 </button>
               )}
             </>

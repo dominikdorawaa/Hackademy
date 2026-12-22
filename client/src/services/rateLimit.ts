@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export const TOO_MANY_REQUESTS = 429;
 export const DEFAULT_RETRY_AFTER_SECONDS = 30;
 
@@ -36,7 +37,7 @@ export function retryAfterSeconds(headers: Headers | null | undefined, body?: un
 }
 
 export function rateLimitMessage(retryAfter: number) {
-  return `Zbyt wiele żądań. Spróbuj ponownie za ${retryAfter} s.`;
+  return t('Zbyt wiele żądań. Spróbuj ponownie za {retryAfter} s.', { retryAfter });
 }
 
 export async function readRetryAfter(response: LimitedResponse) {

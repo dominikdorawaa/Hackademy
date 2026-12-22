@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
 import { Info } from 'lucide-react';
@@ -18,7 +19,7 @@ export function EloHelp() {
 
   return <Popover.Root open={open} onOpenChange={setOpen}>
     <Popover.Trigger asChild>
-      <button ref={trigger} type="button" className="ud-term-btn" aria-label="Co oznacza Elo?"
+      <button ref={trigger} type="button" className="ud-term-btn" aria-label={t('Co oznacza Elo?')}
         onPointerDown={event => { tapped.current = event.pointerType === 'touch'; pressing.current = true; }}
         onPointerCancel={() => { pressing.current = false; }} onBlur={() => { pressing.current = false; }}
         onPointerEnter={event => { if (event.pointerType !== 'touch') show(); }} onPointerLeave={leave}
@@ -32,10 +33,10 @@ export function EloHelp() {
     </Popover.Trigger>
     <Popover.Portal>
       <Popover.Content className="user-dashboard elo-help-tip" side="top" sideOffset={12} collisionPadding={16}
-        aria-label="Jak działa Elo" onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()}
+        aria-label={t('Jak działa Elo')} onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()}
         onPointerEnter={() => clearTimeout(closeTimer.current)} onPointerLeave={leave}>
-        <strong>Elo to Twoja siła w pojedynkach.</strong>
-        <p>Grasz w Trybie rankingowym: wygrywasz, to rośnie, przegrywasz, to spada. Pokonanie mocniejszego gracza daje więcej Elo. Każdy zaczyna z 500.</p>
+        <strong>{t('Elo to Twoja siła w pojedynkach.')}</strong>
+        <p>{t('Grasz w Trybie rankingowym: wygrywasz, to rośnie, przegrywasz, to spada. Pokonanie mocniejszego gracza daje więcej Elo. Każdy zaczyna z 500.')}</p>
       </Popover.Content>
     </Popover.Portal>
   </Popover.Root>;

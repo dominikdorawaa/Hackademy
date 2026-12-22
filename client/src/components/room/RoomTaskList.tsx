@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Lock, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -31,15 +32,15 @@ export function RoomTaskList({ steps, current, onSelect, collapsed, onToggle }: 
   }, [current, collapsed]);
 
   return (
-    <aside className={cn('room-tasklist', collapsed && 'is-rail')} aria-label="Spis zadań">
+    <aside className={cn('room-tasklist', collapsed && 'is-rail')} aria-label={t('Spis zadań')}>
       <div className="room-tasklist-head">
-        {!collapsed && <p className="room-kicker">Zadania</p>}
+        {!collapsed && <p className="room-kicker">{t('Zadania')}</p>}
         <span className="room-tasklist-count">
           <span aria-hidden="true">{done}/{steps.length}</span>
-          <span className="sr-only">Ukończone zadania: {done} z {steps.length}</span>
+          <span className="sr-only">{t('Ukończone zadania: {done} z {count}', { done, count: steps.length })}</span>
         </span>
         <button type="button" className="room-tasklist-hide"
-          aria-label={collapsed ? 'Rozwiń spis zadań' : 'Zwiń spis zadań'} title={collapsed ? 'Rozwiń spis zadań' : 'Zwiń spis zadań'} onClick={onToggle}>
+          aria-label={collapsed ? t('Rozwiń spis zadań') : t('Zwiń spis zadań')} title={collapsed ? t('Rozwiń spis zadań') : t('Zwiń spis zadań')} onClick={onToggle}>
           {collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
         </button>
       </div>
@@ -52,7 +53,7 @@ export function RoomTaskList({ steps, current, onSelect, collapsed, onToggle }: 
                 {step.done ? <Check /> : step.locked ? <Lock /> : index + 1}
               </span>
               <span className={collapsed ? 'sr-only' : 'room-tasklist-title'}>{step.title}</span>
-              {step.done && <span className="sr-only">, ukończone</span>}
+              {step.done && <span className="sr-only">{t(', ukończone')}</span>}
             </button>
           </li>
         ))}

@@ -1,11 +1,12 @@
+import { locale, t } from '../i18n';
 import type { ShopCategory, ShopState } from '../types/api';
 
-const plural = new Intl.PluralRules('pl-PL');
-export const bytesNumber = new Intl.NumberFormat('pl-PL');
+const plural = new Intl.PluralRules(locale);
+export const bytesNumber = new Intl.NumberFormat(locale);
 
 export function bytesWord(amount: number) {
   const rule = plural.select(Math.abs(amount));
-  return rule === 'one' ? 'Bajt' : rule === 'few' ? 'Bajty' : 'Bajtów';
+  return rule === 'one' ? t('Bajt') : rule === 'few' ? t('Bajty') : t('Bajtów');
 }
 
 export function formatBytes(amount: number) {
@@ -13,7 +14,7 @@ export function formatBytes(amount: number) {
 }
 
 export function formatMoney(minor: number, currency: string) {
-  return new Intl.NumberFormat('pl-PL', { style: 'currency', currency }).format(minor / 100);
+  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(minor / 100);
 }
 
 export function isLocked(shop: ShopState | null, category: ShopCategory, reference: string) {

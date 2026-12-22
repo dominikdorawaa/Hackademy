@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,12 +19,12 @@ import './UserDashboardPage.css';
 import './OnboardingPage.css';
 
 const TIPS: Record<StudioTab, string> = {
-  outfit: 'Zacznij od stroju. Każdy wygląda inaczej w walce i na ikonie profilu.',
-  head: 'Fryzura czy czapka? Czapka chowa włosy, ale fryzura poczeka, aż ją zdejmiesz.',
-  colors: 'Dobierz kolory skóry, włosów i ubrania. Podgląd zmienia się od razu.',
-  finisher: 'Wybierz cios, którym zakończysz wygraną walkę w Arenie.',
-  dance: 'Wybierz taniec, który zatańczysz po wygranej walce.',
-  icon: 'Wybierz pozę ikony. To ją zobaczą inni gracze obok Twojej nazwy.',
+  outfit: t('Zacznij od stroju. Każdy wygląda inaczej w walce i na ikonie profilu.'),
+  head: t('Fryzura czy czapka? Czapka chowa włosy, ale fryzura poczeka, aż ją zdejmiesz.'),
+  colors: t('Dobierz kolory skóry, włosów i ubrania. Podgląd zmienia się od razu.'),
+  finisher: t('Wybierz cios, którym zakończysz wygraną walkę w Arenie.'),
+  dance: t('Wybierz taniec, który zatańczysz po wygranej walce.'),
+  icon: t('Wybierz pozę ikony. To ją zobaczą inni gracze obok Twojej nazwy.'),
 };
 const CHECK_DELAY_MS = 400;
 type NameCheck = { name: string; state: 'checking' | 'available' | 'taken' | 'invalid' | 'error'; message: string | null };
@@ -132,44 +133,44 @@ export default function OnboardingPage() {
   if (step === 'welcome') {
     return <div className="user-dashboard onboarding-page">
       <div className="onboarding-welcome">
-        <p className="onboarding-step">Krok 1 z 3</p>
-        <h1 ref={heading} tabIndex={-1} className="onboarding-title">Witaj w Hackademy{account ? `, ${account.username}` : ''}!</h1>
+        <p className="onboarding-step">{t('Krok 1 z 3')}</p>
+        <h1 ref={heading} tabIndex={-1} className="onboarding-title">{t('Witaj w Hackademy')}{account ? `, ${account.username}` : ''}!</h1>
         <div className="onboarding-welcome-scene">
           <Mascot mood="calm" scale={4} still={reducedMotion} className="onboarding-welcome-mascot" />
         </div>
-        <MascotBubble id="onboarding-welcome" title="Cześć! Jestem Bit." mood="talk" still={reducedMotion} mascot={false}
-          actions={<button type="button" className="ud-btn ud-btn-solid" onClick={() => setStep('name')}>Wybierz swoją nazwę</button>}>
-          <p>Będę Twoim przewodnikiem po Hackademy. Uczysz się tu cyberbezpieczeństwa w ścieżkach, rozwiązujesz zadania i walczysz w Arenie.</p>
-          <p>Najpierw wybierz nazwę profilu i stwórz swojego awatara. Będą Cię reprezentować w profilu, rankingu, u znajomych i w walkach.</p>
+        <MascotBubble id="onboarding-welcome" title={t('Cześć! Jestem Bit.')} mood="talk" still={reducedMotion} mascot={false}
+          actions={<button type="button" className="ud-btn ud-btn-solid" onClick={() => setStep('name')}>{t('Wybierz swoją nazwę')}</button>}>
+          <p>{t('Będę Twoim przewodnikiem po Hackademy. Uczysz się tu cyberbezpieczeństwa w ścieżkach, rozwiązujesz zadania i walczysz w Arenie.')}</p>
+          <p>{t('Najpierw wybierz nazwę profilu i stwórz swojego awatara. Będą Cię reprezentować w profilu, rankingu, u znajomych i w walkach.')}</p>
         </MascotBubble>
       </div>
     </div>;
   }
 
   if (step === 'name') {
-    const note = naming === 'error' ? 'Nie udało się zapisać nazwy. Spróbuj ponownie.'
-      : verdict?.state === 'checking' ? 'Sprawdzam, czy nazwa jest wolna…'
-      : verdict?.state === 'available' ? 'Ta nazwa jest wolna.'
-      : verdict?.state === 'error' ? 'Nie udało się sprawdzić nazwy. Możesz spróbować ją zapisać.'
+    const note = naming === 'error' ? t('Nie udało się zapisać nazwy. Spróbuj ponownie.')
+      : verdict?.state === 'checking' ? t('Sprawdzam, czy nazwa jest wolna…')
+      : verdict?.state === 'available' ? t('Ta nazwa jest wolna.')
+      : verdict?.state === 'error' ? t('Nie udało się sprawdzić nazwy. Możesz spróbować ją zapisać.')
       : verdict?.message ?? '';
     const blocked = !account || naming === 'saving' || verdict?.state === 'invalid' || verdict?.state === 'taken' || verdict?.state === 'checking';
     return <div className="user-dashboard onboarding-page">
       <div className="onboarding-welcome">
-        <p className="onboarding-step">Krok 2 z 3</p>
-        <h1 ref={heading} tabIndex={-1} className="onboarding-title">Jak mamy Cię nazywać?</h1>
+        <p className="onboarding-step">{t('Krok 2 z 3')}</p>
+        <h1 ref={heading} tabIndex={-1} className="onboarding-title">{t('Jak mamy Cię nazywać?')}</h1>
         <form className="onboarding-name" onSubmit={event => void saveName(event)} noValidate>
-          <label htmlFor="onboarding-username">Nazwa profilu</label>
+          <label htmlFor="onboarding-username">{t('Nazwa profilu')}</label>
           <input id="onboarding-username" autoComplete="username" value={name ?? account?.username ?? ''} maxLength={USERNAME_MAX}
             onChange={event => { setName(event.target.value); if (naming === 'error') setNaming('idle'); }} disabled={!account || naming === 'saving'}
             aria-invalid={verdict?.state === 'invalid' || verdict?.state === 'taken'} aria-describedby="onboarding-username-help onboarding-username-status" />
-          <p id="onboarding-username-help" className="onboarding-name-help">Od 3 do 20 znaków: litery, cyfry, _ i -. Tę nazwę zobaczą inni gracze.</p>
+          <p id="onboarding-username-help" className="onboarding-name-help">{t('Od 3 do 20 znaków: litery, cyfry, _ i -. Tę nazwę zobaczą inni gracze.')}</p>
           <p id="onboarding-username-status" className="onboarding-name-status" role="status" aria-live="polite"
             data-state={naming === 'error' ? 'error' : verdict?.state}>{note}</p>
-          <button type="submit" className="ud-btn ud-btn-solid" disabled={blocked}>{naming === 'saving' ? 'Zapisuję…' : 'Dalej'}</button>
+          <button type="submit" className="ud-btn ud-btn-solid" disabled={blocked}>{naming === 'saving' ? t('Zapisuję…') : t('Dalej')}</button>
         </form>
         {loadError && !account && <div className="onboarding-load-error" role="alert">
-          <p>Nie udało się wczytać Twojego konta.</p>
-          <button type="button" className="ud-btn ud-btn-solid" onClick={() => setAttempt(value => value + 1)}>Spróbuj ponownie</button>
+          <p>{t('Nie udało się wczytać Twojego konta.')}</p>
+          <button type="button" className="ud-btn ud-btn-solid" onClick={() => setAttempt(value => value + 1)}>{t('Spróbuj ponownie')}</button>
         </div>}
       </div>
     </div>;
@@ -178,26 +179,26 @@ export default function OnboardingPage() {
   return <div className="user-dashboard onboarding-page">
     <header className="onboarding-header">
       <div>
-        <p className="onboarding-step">Krok 3 z 3</p>
-        <h1 ref={heading} tabIndex={-1} className="onboarding-title">Stwórz swojego awatara</h1>
+        <p className="onboarding-step">{t('Krok 3 z 3')}</p>
+        <h1 ref={heading} tabIndex={-1} className="onboarding-title">{t('Stwórz swojego awatara')}</h1>
       </div>
     </header>
     {loadError && !current ? <div className="onboarding-load-error" role="alert">
-      <p>Nie udało się wczytać Twojego konta.</p>
-      <button type="button" className="ud-btn ud-btn-solid" onClick={() => setAttempt(value => value + 1)}>Spróbuj ponownie</button>
+      <p>{t('Nie udało się wczytać Twojego konta.')}</p>
+      <button type="button" className="ud-btn ud-btn-solid" onClick={() => setAttempt(value => value + 1)}>{t('Spróbuj ponownie')}</button>
     </div> : current ? <>
       <AvatarStudio avatar={current} onChange={setAvatar} reducedMotion={reducedMotion} tab={tab} onTab={setTab} disabled={status === 'saving'}
         aside={<div className="onboarding-confirm">
           <MascotBubble id="onboarding-tip" className="onboarding-confirm-bubble" mood={status === 'error' ? 'idle' : 'talk'} still={reducedMotion}
-            title={status === 'error' ? 'Ups, nie udało się zapisać' : 'Podpowiedź'}
+            title={status === 'error' ? t('Ups, nie udało się zapisać') : t('Podpowiedź')}
             actions={<button type="button" className="ud-btn ud-btn-solid onboarding-confirm-button" onClick={() => void confirm()} disabled={status === 'saving'}>
-              {status === 'saving' ? 'Zapisuję…' : status === 'error' ? 'Spróbuj ponownie' : 'Zatwierdzam mój awatar'}
+              {status === 'saving' ? t('Zapisuję…') : status === 'error' ? t('Spróbuj ponownie') : t('Zatwierdzam mój awatar')}
             </button>}>
             {status === 'error'
-              ? <p role="alert">Twój awatar nie został zapisany na koncie. Twoje wybory zostały, spróbuj ponownie.</p>
+              ? <p role="alert">{t('Twój awatar nie został zapisany na koncie. Twoje wybory zostały, spróbuj ponownie.')}</p>
               : <p>{TIPS[tab]}</p>}
           </MascotBubble>
         </div>} />
-    </> : <p className="onboarding-loading" role="status">Wczytuję Twoje konto…</p>}
+    </> : <p className="onboarding-loading" role="status">{t('Wczytuję Twoje konto…')}</p>}
   </div>;
 }

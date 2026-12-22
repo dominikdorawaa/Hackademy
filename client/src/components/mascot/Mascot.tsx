@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useState } from 'react';
 import { PixelSprite } from '../PixelSprite';
 import type { SpriteSheet } from '../PixelSprite';
@@ -29,5 +30,5 @@ export function Mascot({ mood = 'idle', scale = 2, still = false, interactive = 
     <PixelSprite key={shown} sprite={MASCOT_SPRITES[shown]} scale={scale} duration={DURATION[shown]} still={still} />
   </span>;
   if (still || !interactive) return sprite;
-  return <button type="button" className="mascot-dance-button" aria-label="Pingwin Bit, zatańcz" onClick={() => setDancing(true)}>{sprite}</button>;
+  return <button type="button" className="mascot-dance-button" aria-label={t('Pingwin Bit, zatańcz')} onClick={() => setDancing(true)}>{sprite}</button>;
 }

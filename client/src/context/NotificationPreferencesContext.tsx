@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import type { PropsWithChildren } from 'react';
 import { useAuth } from './AuthContext';
@@ -13,7 +14,7 @@ interface PreferencesContextValue {
   update: (key: keyof NotificationPreferences, value: boolean) => Promise<'saved' | 'failed' | 'skipped'>;
 }
 
-export const SAVE_ERROR = 'Nie udało się zapisać zmiany. Poprzednie ustawienie zostało zachowane.';
+export const SAVE_ERROR = t('Nie udało się zapisać zmiany. Poprzednie ustawienie zostało zachowane.');
 
 const PreferencesContext = createContext<PreferencesContextValue>({
   preferences: defaultNotificationPreferences, loaded: false, saving: false, error: null,
@@ -47,7 +48,7 @@ export function NotificationPreferencesProvider({ children }: PropsWithChildren)
           if (!current.signal.aborted) setSession({ sessionKey, preferences, loaded: true, error: null });
         } catch {
           if (!current.signal.aborted) setSession({ sessionKey, preferences: defaultNotificationPreferences, loaded: false,
-            error: 'Nie udało się pobrać preferencji. Spróbuj ponownie.' });
+            error: t('Nie udało się pobrać preferencji. Spróbuj ponownie.') });
         }
       })();
     }

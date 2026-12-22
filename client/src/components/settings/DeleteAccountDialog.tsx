@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { isReverificationCancelledError } from '@clerk/react/errors';
@@ -36,30 +37,30 @@ export function DeleteAccountDialog({ username, passwordEnabled, onDelete }: {
     } catch (failure) {
       setDeleting(false);
       if (isReverificationCancelledError(failure)) return;
-      setError(errorText(failure, 'Nie udało się usunąć konta. Spróbuj ponownie.'));
+      setError(errorText(failure, t('Nie udało się usunąć konta. Spróbuj ponownie.')));
       setOpen(true);
     }
   };
 
   return <Dialog open={open} onOpenChange={change}>
-    <DialogTrigger asChild><button type="button" className="settings-button settings-button-danger" disabled={passwordEnabled === undefined || deleting}>Usuń konto</button></DialogTrigger>
+    <DialogTrigger asChild><button type="button" className="settings-button settings-button-danger" disabled={passwordEnabled === undefined || deleting}>{t('Usuń konto')}</button></DialogTrigger>
     <DialogContent className="px-dialog px-panel" showCloseButton={!deleting}>
       <form className="grid gap-4" onSubmit={event => void submit(event)}>
         <DialogHeader>
-          <DialogTitle>Usunąć konto na zawsze?</DialogTitle>
-          <DialogDescription>Konto {username} zniknie od razu, razem z postępem, odznakami i znajomymi. Tego nie da się cofnąć.</DialogDescription>
+          <DialogTitle>{t('Usunąć konto na zawsze?')}</DialogTitle>
+          <DialogDescription>{t('Konto {username} zniknie od razu, razem z postępem, odznakami i znajomymi. Tego nie da się cofnąć.', { username })}</DialogDescription>
         </DialogHeader>
         {passwordEnabled ? <div className="grid gap-2">
-          <Label htmlFor={fieldId}>Obecne hasło</Label>
+          <Label htmlFor={fieldId}>{t('Obecne hasło')}</Label>
           <Input id={fieldId} type="password" autoComplete="current-password"
             value={value} disabled={deleting} aria-invalid={!!error || undefined} maxLength={256}
             onChange={event => { setValue(event.target.value); setError(''); }} />
-        </div> : <p>Jeśli ostatnie logowanie było ponad 10 minut temu, wyślemy na Twój adres e-mail kod, którym potwierdzisz usunięcie.</p>}
+        </div> : <p>{t('Jeśli ostatnie logowanie było ponad 10 minut temu, wyślemy na Twój adres e-mail kod, którym potwierdzisz usunięcie.')}</p>}
         {error && <StatusMessage kind="error">{error}</StatusMessage>}
         <DialogFooter>
-          <button type="button" className="px-button" disabled={deleting} onClick={() => change(false)}>Anuluj</button>
+          <button type="button" className="px-button" disabled={deleting} onClick={() => change(false)}>{t('Anuluj')}</button>
           <button type="submit" className="px-button px-button--danger" disabled={deleting || (passwordEnabled && !value)}>
-            {deleting ? 'Usuwanie…' : 'Usuń konto na zawsze'}
+            {deleting ? t('Usuwanie…') : t('Usuń konto na zawsze')}
           </button>
         </DialogFooter>
       </form>

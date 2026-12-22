@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useId, useState } from 'react';
 import { Bug } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
@@ -14,12 +15,12 @@ import './BugReportButton.css';
 
 export const MIN_LENGTH = 10;
 export const MAX_LENGTH = 2000;
-const SENT = 'Dziękujemy! Zgłoszenie trafiło do zespołu.';
+const SENT = t('Dziękujemy! Zgłoszenie trafiło do zespołu.');
 
 export const reportLength = (text: string) => [...text.trim()].length;
 
 export function waitText(seconds: number) {
-  return seconds < 60 ? `${seconds} s` : `${Math.ceil(seconds / 60)} min`;
+  return seconds < 60 ? `${seconds} s` : t('{minutes} min', { minutes: Math.ceil(seconds / 60) });
 }
 
 type Context = Omit<BugReportRequest, 'description' | 'pagePath'>;
@@ -67,10 +68,10 @@ export function BugReportButton({ context, className, labelled = false }: { cont
         setBlockedUntil(current + seconds * 1000);
       } else {
         const body = await response.json().catch(() => null);
-        setError(body?.message ?? 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.');
+        setError(body?.message ?? t('Nie udało się wysłać zgłoszenia. Spróbuj ponownie.'));
       }
     } catch {
-      setError('Błąd sieci. Spróbuj jeszcze raz.');
+      setError(t('Błąd sieci. Spróbuj jeszcze raz.'));
     } finally {
       setSending(false);
     }
@@ -83,10 +84,10 @@ export function BugReportButton({ context, className, labelled = false }: { cont
           {labelled ? (
             <button type="button" className={`bug-report-trigger${className ? ` ${className}` : ''}`}>
               <Bug aria-hidden="true" />
-              <span>Zgłoś błąd</span>
+              <span>{t('Zgłoś błąd')}</span>
             </button>
           ) : (
-            <button type="button" className={`bug-report-trigger is-icon${className ? ` ${className}` : ''}`} aria-label="Zgłoś błąd" title="Zgłoś błąd">
+            <button type="button" className={`bug-report-trigger is-icon${className ? ` ${className}` : ''}`} aria-label={t('Zgłoś błąd')} title={t('Zgłoś błąd')}>
               <Bug aria-hidden="true" />
             </button>
           )}
@@ -94,25 +95,25 @@ export function BugReportButton({ context, className, labelled = false }: { cont
         <DialogContent className="px-dialog px-panel">
           <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void send(); }}>
             <DialogHeader>
-              <DialogTitle>Zgłoś błąd</DialogTitle>
-              <DialogDescription>Opisz, co się stało i co robiłeś tuż przed tym. Zgłoszenie trafi do zespołu Hackademy.</DialogDescription>
+              <DialogTitle>{t('Zgłoś błąd')}</DialogTitle>
+              <DialogDescription>{t('Opisz, co się stało i co robiłeś tuż przed tym. Zgłoszenie trafi do zespołu Hackademy.')}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-2">
-              <Label htmlFor={fieldId}>Opis problemu</Label>
+              <Label htmlFor={fieldId}>{t('Opis problemu')}</Label>
               <Textarea id={fieldId} rows={6} value={text} disabled={sending} aria-invalid={tooLong || undefined}
                 aria-describedby={`${fieldId}-count`} className="max-h-72"
-                placeholder="Na przykład: po wpisaniu poprawnej flagi strona pokazała błąd."
+                placeholder={t('Na przykład: po wpisaniu poprawnej flagi strona pokazała błąd.')}
                 onChange={(event) => setText(event.target.value)} />
               <p id={`${fieldId}-count`} className={`bug-report-count${tooLong ? ' is-over' : ''}`}>
-                {length < MIN_LENGTH ? `Jeszcze co najmniej ${MIN_LENGTH - length} zn. · ` : ''}{length} / {MAX_LENGTH}
+                {length < MIN_LENGTH ? t('Jeszcze co najmniej {value} zn. · ', { value: MIN_LENGTH - length }) : ''}{length} / {MAX_LENGTH}
               </p>
             </div>
-            {blockedUntil !== null && <StatusMessage kind="warning">Kolejne zgłoszenie możesz wysłać za {waitText(wait)}.</StatusMessage>}
+            {blockedUntil !== null && <StatusMessage kind="warning">{t('Kolejne zgłoszenie możesz wysłać za {waitText}.', { waitText: waitText(wait) })}</StatusMessage>}
             {error && <StatusMessage kind="error">{error}</StatusMessage>}
             <DialogFooter>
-              <button type="button" className="px-button" disabled={sending} onClick={() => setOpen(false)}>Anuluj</button>
+              <button type="button" className="px-button" disabled={sending} onClick={() => setOpen(false)}>{t('Anuluj')}</button>
               <button type="submit" className="px-button px-button--primary" disabled={sending || tooShort || tooLong || blockedUntil !== null}>
-                {sending ? 'Wysyłanie…' : 'Wyślij zgłoszenie'}
+                {sending ? t('Wysyłanie…') : t('Wyślij zgłoszenie')}
               </button>
             </DialogFooter>
           </form>

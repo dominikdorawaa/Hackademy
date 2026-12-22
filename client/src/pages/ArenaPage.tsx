@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import UserAvatar from '../components/UserAvatar';
 import ProfilePeek from '../components/ProfilePeek';
 import * as userApi from '../services/userApi';
@@ -98,10 +99,10 @@ const ArenaPage = () => {
             } else {
                 const data = await response.json();
                 if (data.code === SUBSCRIPTION_REQUIRED) { refreshSubscription(); refreshFriendsOutOfGames(); }
-                setFriendChallenges(previous => ({ ...previous, [username]: { error: data.message ?? 'Nie udało się wysłać wyzwania.' } }));
+                setFriendChallenges(previous => ({ ...previous, [username]: { error: data.message ?? t('Nie udało się wysłać wyzwania.') } }));
             }
         } catch {
-            setFriendChallenges(previous => ({ ...previous, [username]: { error: 'Błąd sieci. Spróbuj ponownie.' } }));
+            setFriendChallenges(previous => ({ ...previous, [username]: { error: t('Błąd sieci. Spróbuj ponownie.') } }));
         }
     };
 
@@ -117,10 +118,10 @@ const ArenaPage = () => {
             } else {
                 const data = await response.json();
                 if (data.code === SUBSCRIPTION_REQUIRED) refreshSubscription();
-                setError(data.message ?? 'Nie udało się dołączyć do kolejki.');
+                setError(data.message ?? t('Nie udało się dołączyć do kolejki.'));
             }
         } catch {
-            setError('Błąd sieci. Spróbuj ponownie.');
+            setError(t('Błąd sieci. Spróbuj ponownie.'));
         } finally {
             setJoiningQueue(false);
         }
@@ -141,11 +142,11 @@ const ArenaPage = () => {
             const response = await arenaApi.cancelChallenge(challengeId, { sessionKey });
             if (!response.ok) {
                 const data = await response.json().catch(() => null);
-                setError(data?.message ?? 'Nie udało się cofnąć wyzwania.');
+                setError(data?.message ?? t('Nie udało się cofnąć wyzwania.'));
             }
             await synchronize();
         } catch {
-            setError('Nie udało się cofnąć wyzwania.');
+            setError(t('Nie udało się cofnąć wyzwania.'));
         }
     };
 
@@ -155,7 +156,7 @@ const ArenaPage = () => {
             if (!response.ok) throw new Error('Cannot dismiss challenge notice');
             await synchronize();
         } catch {
-            setError('Nie udało się zamknąć komunikatu.');
+            setError(t('Nie udało się zamknąć komunikatu.'));
         }
     };
 
@@ -171,10 +172,10 @@ const ArenaPage = () => {
             } else {
                 const data = await response.json();
                 if (data.code === SUBSCRIPTION_REQUIRED) refreshSubscription();
-                setChallengeError(data.message ?? 'Nie udało się przyjąć wyzwania.');
+                setChallengeError(data.message ?? t('Nie udało się przyjąć wyzwania.'));
             }
         } catch {
-            setChallengeError('Błąd sieci. Spróbuj ponownie.');
+            setChallengeError(t('Błąd sieci. Spróbuj ponownie.'));
         } finally {
             setProcessingChallengeId(null);
         }
@@ -195,9 +196,9 @@ const ArenaPage = () => {
     };
 
     if (!userData) return <div className="user-dashboard"><div className="ud-shell arena-pending">{userFailed ? <div className="arena-pending-error">
-        <p role="alert" className="arena-error">Nie udało się wczytać Twojego konta.</p>
-        <button type="button" className="ud-btn ud-btn-solid" onClick={() => setUserAttempt(attempt => attempt + 1)}>Spróbuj ponownie</button>
-    </div> : <ArenaLoader label="Ładowanie Areny" />}</div></div>;
+        <p role="alert" className="arena-error">{t('Nie udało się wczytać Twojego konta.')}</p>
+        <button type="button" className="ud-btn ud-btn-solid" onClick={() => setUserAttempt(attempt => attempt + 1)}>{t('Spróbuj ponownie')}</button>
+    </div> : <ArenaLoader label={t('Ładowanie Areny')} />}</div></div>;
 
     const offline = !connected || !realtime;
     const myRank = rank.entry;
@@ -206,8 +207,8 @@ const ArenaPage = () => {
     const opponent = gameSession ? (gameSession.player1Id === userData.id ? gameSession.player2Username : gameSession.player1Username) : '';
     const searching = status === 'QUEUE' || joiningQueue;
     const { league, next } = leagueFor(elo);
-    const rankLabel = !known ? (rank.status === 'loading' ? 'Wczytuję Elo…' : 'Nie udało się wczytać Elo') : myRank.rankElo ? `#${myRank.rankElo} w rankingu Elo` : 'Poza rankingiem Elo';
-    const headline = status === 'GAME' ? 'Walka trwa' : searching ? 'Szukamy rywala' : 'Wejdź na arenę';
+    const rankLabel = !known ? (rank.status === 'loading' ? t('Wczytuję Elo…') : t('Nie udało się wczytać Elo')) : myRank.rankElo ? t('#{rankElo} w rankingu Elo', { rankElo: myRank.rankElo }) : t('Poza rankingiem Elo');
+    const headline = status === 'GAME' ? t('Walka trwa') : searching ? t('Szukamy rywala') : t('Wejdź na arenę');
 
     return (
         <div className="user-dashboard arena-page" id="arena">
@@ -216,10 +217,10 @@ const ArenaPage = () => {
                     <section className="arena-hero" aria-labelledby="arena-title" style={{ '--league': known ? league.color : 'var(--ud-track)' } as React.CSSProperties}>
                         <div className="arena-card" data-tour="arena-card">
                             <div className="arena-card-top">
-                                {known && <span className="arena-league"><LeagueIcon league={league} glint />Liga {league.name}</span>}
+                                {known && <span className="arena-league"><LeagueIcon league={league} glint />{t('Liga {name}', { name: league.name })}</span>}
                                 <span className="arena-card-rank" role={known ? undefined : "status"}>{rankLabel}</span>
                             </div>
-                            <Link className="arena-card-portrait-edit" to="/arena/avatar" aria-label="Zmień swój awatar">
+                            <Link className="arena-card-portrait-edit" to="/arena/avatar" aria-label={t('Zmień swój awatar')}>
                                 <UserAvatar className="arena-card-portrait" username={userData.username} avatar={userData.avatar} premium={userData.premium} alt="" />
                             </Link>
                             <p className="arena-card-name">{userData.username}</p>
@@ -228,52 +229,52 @@ const ArenaPage = () => {
                                 <EloHelp />
                             </p>
                             {!known ? (
-                                <p className="arena-card-next">{rank.status === 'loading' ? 'Za chwilę zobaczysz swoją ligę.' : 'Odśwież stronę, żeby spróbować ponownie.'}</p>
+                                <p className="arena-card-next">{rank.status === 'loading' ? t('Za chwilę zobaczysz swoją ligę.') : t('Odśwież stronę, żeby spróbować ponownie.')}</p>
                             ) : next ? (
                                 <div className="arena-card-next">
-                                    <div className="ud-meter" role="progressbar" aria-label={`Postęp do ligi ${next.name}`} aria-valuemin={league.min} aria-valuemax={next.min} aria-valuenow={elo}>
+                                    <div className="ud-meter" role="progressbar" aria-label={t('Postęp do ligi {name}', { name: next.name })} aria-valuemin={league.min} aria-valuemax={next.min} aria-valuenow={elo}>
                                         <span style={{ '--ud-fill': leagueProgress(elo) } as React.CSSProperties} />
                                     </div>
-                                    <p>Do ligi {next.name} brakuje Ci {formatElo(next.min - elo)}.</p>
+                                    <p>{t('Do ligi {name} brakuje Ci {elo}.', { name: next.name, elo: formatElo(next.min - elo) })}</p>
                                 </div>
                             ) : (
-                                <p className="arena-card-next">Najwyższa liga. Broń swojego miejsca.</p>
+                                <p className="arena-card-next">{t('Najwyższa liga. Broń swojego miejsca.')}</p>
                             )}
                         </div>
                         <div className="arena-hero-main">
                         <div className="arena-console-copy" data-tour="arena-play">
-                            <p className="arena-kicker">Tryb rankingowy</p>
+                            <p className="arena-kicker">{t('Tryb rankingowy')}</p>
                             <h1 id="arena-title" className="arena-title">{headline}</h1>
                             {status === 'GAME' && gameSession ? (
-                                <p role="status">Masz trwający mecz z {opponent}.</p>
+                                <p role="status">{t('Masz trwający mecz z {opponent}.', { opponent })}</p>
                             ) : searching ? (
                                 <div className="arena-search">
                                     <ArenaRunner avatar={userData.avatar} className="arena-search-runner" />
                                     <p role="status" aria-live="polite" className="arena-waiting">
-                                        {joiningQueue && status !== 'QUEUE' ? 'Dołączanie do kolejki...' : 'Szukanie przeciwnika...'}
+                                        {joiningQueue && status !== 'QUEUE' ? t('Dołączanie do kolejki...') : t('Szukanie przeciwnika...')}
                                     </p>
                                 </div>
                             ) : (
-                                <p>Twój awatar staje do walki na pytania z cyberbezpieczeństwa. Każda dobra odpowiedź to cios w rywala, a wygrana zabiera mu Elo.</p>
+                                <p>{t('Twój awatar staje do walki na pytania z cyberbezpieczeństwa. Każda dobra odpowiedź to cios w rywala, a wygrana zabiera mu Elo.')}</p>
                             )}
                             {status !== 'GAME' && rejected.length > 0 && (
-                                <ul className="arena-rejected" aria-label="Odrzucone wyzwania">
+                                <ul className="arena-rejected" aria-label={t('Odrzucone wyzwania')}>
                                     {rejected.map(challenge => {
                                         const retry = friendChallenges[challenge.targetUsername];
                                         return (
                                             <li key={challenge.id} className="arena-rejected-card">
                                                 <UserAvatar className="arena-rejected-avatar" username={challenge.targetUsername} avatar={challenge.targetAvatar} alt="" />
                                                 <div className="arena-rejected-copy">
-                                                    <p className="arena-rejected-title">Wyzwanie odrzucone</p>
-                                                    <p><strong>{challenge.targetUsername}</strong> odrzuca Twoje wyzwanie na pojedynek.</p>
+                                                    <p className="arena-rejected-title">{t('Wyzwanie odrzucone')}</p>
+                                                    <p><strong>{challenge.targetUsername}</strong> {t('odrzuca Twoje wyzwanie na pojedynek.')}</p>
                                                     {retry && typeof retry === 'object' && <p role="alert" className="arena-rejected-error">{retry.error}</p>}
                                                 </div>
                                                 <div className="arena-rejected-actions">
                                                     <button type="button" className="ud-btn ud-btn-small" onClick={() => handleChallengeFriend(challenge.targetUsername)}
                                                         disabled={offline || outOfGames || retry === 'sending'}>
-                                                        {retry === 'sending' ? 'Wysyłam…' : 'Wyzwij ponownie'}
+                                                        {retry === 'sending' ? t('Wysyłam…') : t('Wyzwij ponownie')}
                                                     </button>
-                                                    <button type="button" className="arena-rejected-close" aria-label={`Zamknij powiadomienie o odrzuceniu przez ${challenge.targetUsername}`}
+                                                    <button type="button" className="arena-rejected-close" aria-label={t('Zamknij powiadomienie o odrzuceniu przez {targetUsername}', { targetUsername: challenge.targetUsername })}
                                                         onClick={() => handleDismissNotice(challenge.id)}>
                                                         <i className="fas fa-times" aria-hidden="true"></i>
                                                     </button>
@@ -284,17 +285,17 @@ const ArenaPage = () => {
                                 </ul>
                             )}
                             {status !== 'GAME' && missed.length > 0 && (
-                                <ul className="arena-rejected" aria-label="Wyzwania, których nie można było przyjąć">
+                                <ul className="arena-rejected" aria-label={t('Wyzwania, których nie można było przyjąć')}>
                                     {missed.map(challenge => (
                                         <li key={challenge.id} className="arena-rejected-card arena-missed-card">
                                             <UserAvatar className="arena-rejected-avatar" username={challenge.challengerUsername} avatar={challenge.challengerAvatar} alt="" />
                                             <div className="arena-rejected-copy">
-                                                <p className="arena-rejected-title">Nieodebrane wyzwanie</p>
-                                                <p><strong>{challenge.challengerUsername}</strong> chce Cię wyzwać, ale dziś nie masz już wolnych walk.</p>
-                                                <Link className="arena-games-premium" to="/premium">Graj bez limitu z Premium</Link>
+                                                <p className="arena-rejected-title">{t('Nieodebrane wyzwanie')}</p>
+                                                <p><strong>{challenge.challengerUsername}</strong> {t('chce Cię wyzwać, ale dziś nie masz już wolnych walk.')}</p>
+                                                <Link className="arena-games-premium" to="/premium">{t('Graj bez limitu z Premium')}</Link>
                                             </div>
                                             <div className="arena-rejected-actions">
-                                                <button type="button" className="arena-rejected-close" aria-label={`Zamknij powiadomienie o wyzwaniu od ${challenge.challengerUsername}`}
+                                                <button type="button" className="arena-rejected-close" aria-label={t('Zamknij powiadomienie o wyzwaniu od {challengerUsername}', { challengerUsername: challenge.challengerUsername })}
                                                     onClick={() => handleDismissNotice(challenge.id)}>
                                                     <i className="fas fa-times" aria-hidden="true"></i>
                                                 </button>
@@ -304,46 +305,46 @@ const ArenaPage = () => {
                                 </ul>
                             )}
                             {status !== 'GAME' && outgoing.length + expired.length > 0 && (
-                                <ul className="arena-sent" aria-label="Wysłane wyzwania">
+                                <ul className="arena-sent" aria-label={t('Wysłane wyzwania')}>
                                     {outgoing.map(challenge => (
                                         <li key={challenge.id}>
                                             <span className="arena-pulse" aria-hidden="true" />
-                                            <span>Czekasz na odpowiedź od <strong>{challenge.targetUsername}</strong></span>
-                                            <span className="arena-sent-left">wygasa za {timeLeft(challenge.expiresAt)} s</span>
-                                            <button type="button" className="ud-link" onClick={() => handleCancelChallenge(challenge.id)}>Cofnij</button>
+                                            <span>{t('Czekasz na odpowiedź od')} <strong>{challenge.targetUsername}</strong></span>
+                                            <span className="arena-sent-left">{t('wygasa za {timeLeft} s', { timeLeft: timeLeft(challenge.expiresAt) })}</span>
+                                            <button type="button" className="ud-link" onClick={() => handleCancelChallenge(challenge.id)}>{t('Cofnij')}</button>
                                         </li>
                                     ))}
                                     {expired.map(challenge => (
                                         <li key={challenge.id} className="arena-sent-closed">
                                             <span className="arena-sent-mark" aria-hidden="true" />
-                                            <span>Wyzwanie dla <strong>{challenge.targetUsername}</strong> wygasło bez odpowiedzi.</span>
-                                            <button type="button" className="ud-link" onClick={() => handleDismissNotice(challenge.id)}>Zamknij</button>
+                                            <span>{t('Wyzwanie dla')} <strong>{challenge.targetUsername}</strong> {t('wygasło bez odpowiedzi.')}</span>
+                                            <button type="button" className="ud-link" onClick={() => handleDismissNotice(challenge.id)}>{t('Zamknij')}</button>
                                         </li>
                                     ))}
                                 </ul>
                             )}
-                            {offline && <p role="status" className="arena-note">Łączenie z Areną. Poczekaj na połączenie z serwerem.</p>}
+                            {offline && <p role="status" className="arena-note">{t('Łączenie z Areną. Poczekaj na połączenie z serwerem.')}</p>}
                             {error && <p role="alert" className="arena-error">{error}</p>}
                         </div>
-                        <ol className="arena-ladder" aria-label="Ligi Areny" data-tour="arena-ladder">
+                        <ol className="arena-ladder" aria-label={t('Ligi Areny')} data-tour="arena-ladder">
                             {LEAGUES.map(item => (
                                 <li key={item.name} className={!known ? undefined : item === league ? "is-current" : elo >= item.min ? "is-reached" : undefined} style={{ '--tier': item.color } as React.CSSProperties} aria-current={known && item === league ? "true" : undefined}>
                                     <LeagueIcon league={item} className="arena-ladder-icon" glint={known && item === league} />
                                     <span className="arena-ladder-bar" aria-hidden="true" />
                                     <span className="arena-ladder-name">{item.name}</span>
-                                    <span className="arena-ladder-min">{item.min === 0 ? "start" : `od ${formatElo(item.min)}`}</span>
+                                    <span className="arena-ladder-min">{item.min === 0 ? "start" : t('od {min}', { min: formatElo(item.min) })}</span>
                                 </li>
                             ))}
                         </ol>
                         <div className="arena-console-actions">
                             {status === 'GAME' && gameSession ? (
-                                <Link className="ud-btn arena-go" to={`/arena/battle/${gameSession.id}`}>Wróć do walki</Link>
+                                <Link className="ud-btn arena-go" to={`/arena/battle/${gameSession.id}`}>{t('Wróć do walki')}</Link>
                             ) : status === 'QUEUE' || joiningQueue ? (
-                                <button type="button" className="ud-btn ud-btn-quiet" onClick={handleLeaveQueue} disabled={joiningQueue && status !== 'QUEUE'}>Anuluj</button>
+                                <button type="button" className="ud-btn ud-btn-quiet" onClick={handleLeaveQueue} disabled={joiningQueue && status !== 'QUEUE'}>{t('Anuluj')}</button>
                             ) : outOfGames && subscription ? (
                                 <ArenaLimitReached limit={subscription.arena.dailyLimit} />
                             ) : (
-                                <button type="button" className="ud-btn arena-go" onClick={handleJoinQueue} disabled={offline}>Znajdź przeciwnika</button>
+                                <button type="button" className="ud-btn arena-go" onClick={handleJoinQueue} disabled={offline}>{t('Znajdź przeciwnika')}</button>
                             )}
                             {typeof gamesLeft === 'number' && !outOfGames && subscription && status !== 'GAME' && (
                                 <ArenaGamesLeft left={gamesLeft} limit={subscription.arena.dailyLimit} />
@@ -355,7 +356,7 @@ const ArenaPage = () => {
                     {challenges.length > 0 && (
                         <section className="ud-panel" aria-labelledby="arena-challenges-title">
                             <div className="ud-section-head">
-                                <h2 id="arena-challenges-title">Otrzymane wyzwania ({challenges.length})</h2>
+                                <h2 id="arena-challenges-title">{t('Otrzymane wyzwania ({count})', { count: challenges.length })}</h2>
                             </div>
                             <ul className="ud-friend-list">
                                 {challenges.map(challenge => {
@@ -366,14 +367,14 @@ const ArenaPage = () => {
                                             <UserAvatar className="ud-friend-avatar" username={challenge.challengerUsername} avatar={challenge.challengerAvatar} alt="" />
                                             <span className="ud-friend-who">
                                                 <ProfilePeek className="ud-friend-name" username={challenge.challengerUsername} sessionKey={sessionKey} />
-                                                <span className="ud-friend-xp">{challenge.challengerElo != null && <><b>{formatElo(challenge.challengerElo)}</b> · </>}Wyzywa Cię na pojedynek, wygasa za {timeLeft(challenge.expiresAt)} s</span>
+                                                <span className="ud-friend-xp">{challenge.challengerElo != null && <><b>{formatElo(challenge.challengerElo)}</b> · </>}{t('Wyzywa Cię na pojedynek, wygasa za {timeLeft} s', { timeLeft: timeLeft(challenge.expiresAt) })}</span>
                                             </span>
                                             <span className="ud-friend-act arena-challenge-act">
                                                 {!accepted && (
-                                                    <button type="button" className="ud-btn ud-btn-small arena-reject" onClick={() => handleRejectChallenge(challenge.id)} disabled={busy}>Odrzuć</button>
+                                                    <button type="button" className="ud-btn ud-btn-small arena-reject" onClick={() => handleRejectChallenge(challenge.id)} disabled={busy}>{t('Odrzuć')}</button>
                                                 )}
                                                 <button type="button" className="ud-btn ud-btn-small ud-btn-solid" onClick={() => handleAcceptChallenge(challenge.id)} disabled={busy || accepted || outOfGames}>
-                                                    {accepted ? 'Zaakceptowano' : 'Akceptuj'}
+                                                    {accepted ? t('Zaakceptowano') : t('Akceptuj')}
                                                 </button>
                                             </span>
                                         </li>
@@ -388,19 +389,19 @@ const ArenaPage = () => {
                     <RecentBattles sessionKey={sessionKey} refreshKey={status} />
                 </div>
 
-                <aside className="ud-board arena-board" aria-label="Znajomi i zasady">
+                <aside className="ud-board arena-board" aria-label={t('Znajomi i zasady')}>
                     <section className="arena-board-friends" aria-labelledby="arena-friends-title" data-tour="arena-friends">
                         <div className="ud-section-head">
-                            <h2 id="arena-friends-title">Wyzwij znajomego</h2>
-                            {friends && friends.length > 0 && <Link className="ud-link" to="/friends">Wszyscy znajomi ({friends.length})</Link>}
+                            <h2 id="arena-friends-title">{t('Wyzwij znajomego')}</h2>
+                            {friends && friends.length > 0 && <Link className="ud-link" to="/friends">{t('Wszyscy znajomi ({count})', { count: friends.length })}</Link>}
                         </div>
                         {outOfGames && <ArenaLimitNote />}
                         {friendsFailed ? (
-                            <p className="ud-empty">Nie udało się wczytać znajomych. Odśwież stronę, żeby spróbować ponownie.</p>
+                            <p className="ud-empty">{t('Nie udało się wczytać znajomych. Odśwież stronę, żeby spróbować ponownie.')}</p>
                         ) : friends === null ? (
                             <FriendRowsSkeleton />
                         ) : friends.length === 0 ? (
-                            <p className="ud-empty">Nie masz jeszcze znajomych. Dodaj kogoś z rankingu, a potem wyzwij go tutaj na pojedynek.</p>
+                            <p className="ud-empty">{t('Nie masz jeszcze znajomych. Dodaj kogoś z rankingu, a potem wyzwij go tutaj na pojedynek.')}</p>
                         ) : (
                             <ul className="ud-friend-list">
                                 {friends.slice(0, FRIENDS_SHOWN).map(friend => {
@@ -414,20 +415,20 @@ const ArenaPage = () => {
                                             <UserAvatar className="ud-friend-avatar" username={friend.username} avatar={friend.avatar} alt="" />
                                             <span className="ud-friend-who">
                                                 <ProfilePeek className="ud-friend-name" username={friend.username} sessionKey={sessionKey} />
-                                                <span className="ud-friend-xp">{formatXp(friend.points)}, poziom {levelFromPoints(friend.points)}</span>
+                                                <span className="ud-friend-xp">{t('{points}, poziom {level}', { points: formatXp(friend.points), level: levelFromPoints(friend.points) })}</span>
                                             </span>
                                             <span className="ud-friend-h2h">
-                                                {record ? (played > 0 ? <>Bilans <strong>{record.winsAgainst}:{record.lossesAgainst}</strong></> : 'Jeszcze bez pojedynku') : h2h === undefined && statsLoading ? 'Wczytuję bilans…' : 'Bilans niedostępny'}
+                                                {record ? (played > 0 ? <>{t('Bilans')} <strong>{record.winsAgainst}:{record.lossesAgainst}</strong></> : t('Jeszcze bez pojedynku')) : h2h === undefined && statsLoading ? t('Wczytuję bilans…') : t('Bilans niedostępny')}
                                             </span>
                                             <span className="ud-friend-act">
                                                 {sent ? (
-                                                    <span className="ud-friend-sent">Wyzwanie wysłane</span>
+                                                    <span className="ud-friend-sent">{t('Wyzwanie wysłane')}</span>
                                                 ) : friendsOutOfGames.has(friend.id) ? (
-                                                    <span className="ud-friend-sent arena-friend-tired">Bez walk na dziś</span>
+                                                    <span className="ud-friend-sent arena-friend-tired">{t('Bez walk na dziś')}</span>
                                                 ) : (
                                                     <button type="button" className="ud-btn ud-btn-small" onClick={() => handleChallengeFriend(friend.username)}
                                                         disabled={offline || outOfGames || status === 'GAME' || state === 'sending'}>
-                                                        {state === 'sending' ? 'Wysyłam…' : 'Wyzwij'}
+                                                        {state === 'sending' ? t('Wysyłam…') : t('Wyzwij')}
                                                     </button>
                                                 )}
                                             </span>
@@ -439,17 +440,17 @@ const ArenaPage = () => {
                         )}
                     </section>
                     <section aria-labelledby="arena-rules-title" data-tour="arena-rules">
-                        <h2 id="arena-rules-title" className="arena-board-title">Zasady pojedynków rankingowych</h2>
+                        <h2 id="arena-rules-title" className="arena-board-title">{t('Zasady pojedynków rankingowych')}</h2>
                         <ol className="arena-rules">
-                            <li>Twój awatar staje do walki z rywalem z kolejki albo z wyzwanym znajomym. Każdy zaczyna ze 100 HP.</li>
-                            <li>W każdej z 10 rund oboje dostajecie to samo pytanie z cyberbezpieczeństwa i wybieracie jedną z czterech odpowiedzi w 15 sekund.</li>
-                            <li>Poprawna odpowiedź zadaje 20 HP przed pierwszą sekundą i o 1 HP mniej za każdą pełną sekundę. Zła odpowiedź nie zadaje obrażeń.</li>
-                            <li>Wygrywa nokaut albo więcej HP po 10 rundach. Remis nie zmienia Elo, a poddanie lub 30 sekund nieobecności w walce to porażka.</li>
-                            <li>Gdy ktoś opuści walkę lub straci połączenie, pojedynek staje na maksymalnie 10 sekund. Każdy gracz ma jedną pauzę na mecz, a jej czas wlicza się do tych 30 sekund. Gdy oboje są nieobecni przez 30 sekund, mecz jest anulowany bez zmiany Elo.</li>
+                            <li>{t('Twój awatar staje do walki z rywalem z kolejki albo z wyzwanym znajomym. Każdy zaczyna ze 100 HP.')}</li>
+                            <li>{t('W każdej z 10 rund oboje dostajecie to samo pytanie z cyberbezpieczeństwa i wybieracie jedną z czterech odpowiedzi w 15 sekund.')}</li>
+                            <li>{t('Poprawna odpowiedź zadaje 20 HP przed pierwszą sekundą i o 1 HP mniej za każdą pełną sekundę. Zła odpowiedź nie zadaje obrażeń.')}</li>
+                            <li>{t('Wygrywa nokaut albo więcej HP po 10 rundach. Remis nie zmienia Elo, a poddanie lub 30 sekund nieobecności w walce to porażka.')}</li>
+                            <li>{t('Gdy ktoś opuści walkę lub straci połączenie, pojedynek staje na maksymalnie 10 sekund. Każdy gracz ma jedną pauzę na mecz, a jej czas wlicza się do tych 30 sekund. Gdy oboje są nieobecni przez 30 sekund, mecz jest anulowany bez zmiany Elo.')}</li>
                         </ol>
-                        <Link className="ud-link" to="/ranking">Pełny ranking</Link>
+                        <Link className="ud-link" to="/ranking">{t('Pełny ranking')}</Link>
                         <div className="arena-report">
-                            <p>Coś nie działa na arenie?</p>
+                            <p>{t('Coś nie działa na arenie?')}</p>
                             <BugReportButton labelled className="ud-btn ud-btn-small" context={{ source: 'ARENA', gameId: gameSession?.id }} />
                         </div>
                     </section>

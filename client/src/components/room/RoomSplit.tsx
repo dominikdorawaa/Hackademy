@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
 
@@ -36,7 +37,7 @@ export default function RoomSplit({ start, end, variant = 'panels', initial = 0.
     <div ref={box} className={cn('room-split', `room-split--${variant}`, dragging && 'is-dragging')}
       style={{ '--room-split-start': `${ratio}fr`, '--room-split-end': `${1 - ratio}fr` } as CSSProperties}>
       <div className="room-split-pane">{start}</div>
-      <div className="room-split-handle" role="separator" aria-orientation="vertical" aria-label="Szerokość paneli"
+      <div className="room-split-handle" role="separator" aria-orientation="vertical" aria-label={t('Szerokość paneli')}
         aria-valuemin={Math.round(MIN * 100)} aria-valuemax={Math.round(MAX * 100)} aria-valuenow={Math.round(ratio * 100)}
         tabIndex={0} onKeyDown={keys}
         onPointerDown={event => { event.currentTarget.setPointerCapture?.(event.pointerId); setDragging(true); }}

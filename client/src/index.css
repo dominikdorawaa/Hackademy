@@ -588,3 +588,16 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+.nav-language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--text-gray);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.nav-language:hover {
+  color: var(--text-light);
+}

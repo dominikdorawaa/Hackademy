@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import { friendStatus } from '../lib/friendStatus';
 import { useMinuteClock } from '../hooks/useMinuteClock';
@@ -144,10 +145,10 @@ const ProfilePeek = ({ username, sessionKey, isMe = false, className }: ProfileP
         setStatus('REQUEST_SENT');
       } else {
         const body = await res.json();
-        setSendError(body?.message || 'Nie udało się wysłać zaproszenia.');
+        setSendError(body?.message || t('Nie udało się wysłać zaproszenia.'));
       }
     } catch {
-      setSendError('Brak połączenia. Spróbuj ponownie.');
+      setSendError(t('Brak połączenia. Spróbuj ponownie.'));
     } finally {
       setSending(false);
     }
@@ -164,23 +165,23 @@ const ProfilePeek = ({ username, sessionKey, isMe = false, className }: ProfileP
       case 'NONE':
         return (
           <button type="button" className="ud-peek-action" onClick={addFriend} disabled={sending}>
-            {sending ? 'Wysyłam…' : 'Dodaj do znajomych'}
+            {sending ? t('Wysyłam…') : t('Dodaj do znajomych')}
           </button>
         );
       case 'REQUEST_SENT':
         return (
           <span className="ud-peek-state" role="status">
-            <i className="fas fa-check" aria-hidden="true" /> Zaproszenie wysłane
+            <i className="fas fa-check" aria-hidden="true" /> {t('Zaproszenie wysłane')}
           </span>
         );
       case 'REQUEST_RECEIVED':
         return (
           <Link className="ud-peek-action" to="/friends">
-            Odpowiedz na zaproszenie
+            {t('Odpowiedz na zaproszenie')}
           </Link>
         );
       case 'FRIENDS':
-        return <span className="ud-peek-state">Jesteście znajomymi</span>;
+        return <span className="ud-peek-state">{t('Jesteście znajomymi')}</span>;
       default:
         return null;
     }
@@ -212,12 +213,12 @@ const ProfilePeek = ({ username, sessionKey, isMe = false, className }: ProfileP
         {username}
       </Link>
       {open && (
-        <span className="ud-peek-card" id={cardId} role="group" aria-label={`Podgląd profilu ${username}`}>
-          {!profile && !failed && <LoadingSkeleton as="span" label="Wczytuję profil" className="ud-peek-head">
+        <span className="ud-peek-card" id={cardId} role="group" aria-label={t('Podgląd profilu {username}', { username })}>
+          {!profile && !failed && <LoadingSkeleton as="span" label={t('Wczytuję profil')} className="ud-peek-head">
             <Skeleton className="ud-peek-avatar" radius="50%" />
             <span className="ud-peek-who hk-skeleton-pair"><Skeleton width={120} height={16} /><Skeleton width={160} height={12} /></span>
           </LoadingSkeleton>}
-          {failed && <span className="ud-peek-loading">Nie udało się wczytać profilu.</span>}
+          {failed && <span className="ud-peek-loading">{t('Nie udało się wczytać profilu.')}</span>}
           {profile && (
             <>
               <span className="ud-peek-head">
@@ -228,12 +229,12 @@ const ProfilePeek = ({ username, sessionKey, isMe = false, className }: ProfileP
                 <span className="ud-peek-who">
                   <span className="ud-peek-name-row">
                     <Link className="ud-peek-name" to={profilePath}>{profile.username}</Link>
-                    <Link className="ud-peek-open" to={profilePath} aria-label={`Zobacz profil ${profile.username}`} title="Zobacz profil">
+                    <Link className="ud-peek-open" to={profilePath} aria-label={t('Zobacz profil {username}', { username: profile.username })} title={t('Zobacz profil')}>
                       <i className="fas fa-arrow-up-right-from-square" aria-hidden="true" />
                     </Link>
                   </span>
                   <span className="ud-peek-level">
-                    Poziom {levelFromPoints(profile.points)}, {rankTitleFromPoints(profile.points)}
+                    {t('Poziom {level}, {rank}', { level: levelFromPoints(profile.points), rank: rankTitleFromPoints(profile.points) })}
                     {friend && <> · {friendStatus(friend, now)}</>}
                   </span>
                 </span>
@@ -245,11 +246,11 @@ const ProfilePeek = ({ username, sessionKey, isMe = false, className }: ProfileP
                 </span>
                 <span className="ud-peek-streak">
                   <i className="fas fa-fire" aria-hidden="true" />
-                  Seria <strong>{profile.streak ?? 0}</strong> {(profile.streak ?? 0) === 1 ? 'dzień' : 'dni'}
+                  {t('Seria')} <strong>{profile.streak ?? 0}</strong> {(profile.streak ?? 0) === 1 ? t('dzień') : t('dni')}
                 </span>
                 {stats?.friendshipStatus === 'FRIENDS' && (
                   <span>
-                    Bilans <strong>{stats.winsAgainst}:{stats.lossesAgainst}</strong>
+                    {t('Bilans')} <strong>{stats.winsAgainst}:{stats.lossesAgainst}</strong>
                   </span>
                 )}
               </span>
@@ -261,7 +262,7 @@ const ProfilePeek = ({ username, sessionKey, isMe = false, className }: ProfileP
                     </span>
                   ))}
                   <span className="ud-peek-badge-count">
-                    <strong>{earnedCount}</strong>/{profile.badges.length} odznak
+                    <strong>{earnedCount}</strong>{t('/{count} odznak', { count: profile.badges.length })}
                   </span>
                 </span>
               )}

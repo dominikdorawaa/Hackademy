@@ -1,3 +1,4 @@
+import { language, t } from '../i18n';
 import { PixelSprite, SPRITES } from './PixelSprite';
 import UserAvatar from '../components/UserAvatar';
 import * as friendApi from '../services/friendApi';
@@ -17,6 +18,8 @@ import './Navbar.css';
 import '../styles/presence.css';
 import { Button } from './ui/button';
 import ThemeSwitcher from './ThemeSwitcher';
+import LanguageLink from './LanguageLink';
+import { localizedPath } from '../i18n/urls';
 import NavIconButton from './NavIconButton';
 import NavbarFriends from './NavbarFriends';
 import { Bell } from 'lucide-react';
@@ -217,12 +220,12 @@ const Navbar = () => {
   const landingActiveSection = useLandingScrollSpy(landingScrollEnabled);
 
   const landingHashHref = useCallback(
-    (id: string) => (location.pathname === '/' ? `#${id}` : `/#${id}`),
+    (id: string) => (location.pathname === '/' ? `#${id}` : localizedPath(`/#${id}`, language)),
     [location.pathname]
   );
 
   return (
-    <nav className={roomMode ? 'navbar navbar--room' : 'navbar'} aria-label="Nawigacja główna">
+    <nav className={roomMode ? 'navbar navbar--room' : 'navbar'} aria-label={t('Nawigacja główna')}>
       <div className="hackademy-container">
         <div className="nav-content">
           <Link
@@ -246,7 +249,7 @@ const Navbar = () => {
           {!isAuthPage && !roomMode && !isAuthenticated && (
             <Button type="button" variant="outline" size="sm" className="mobile-nav-toggle md:hidden" ref={mobileToggleRef}
               aria-expanded={mobileMenuOpen} aria-controls="main-nav-links"
-              onClick={() => setMobileMenuPath(mobileMenuOpen ? null : location.pathname)}>Menu</Button>
+              onClick={() => setMobileMenuPath(mobileMenuOpen ? null : location.pathname)}>{t('Menu')}</Button>
           )}
           {!isAuthPage && !roomMode && (
             <div id="main-nav-links" ref={mobileLinksRef} className={`nav-links ${mobileMenuOpen ? 'mobile-nav-open' : ''}`}
@@ -254,10 +257,10 @@ const Navbar = () => {
               {isAuthenticated ? (
                 <>
                   <Link to="/dashboard" className={isActivePrefix('/dashboard') ? 'active' : ''}>Dashboard</Link>
-                  <Link to="/learn" className={isActivePrefix('/learn') ? 'active' : ''}>Ucz się</Link>
-                  <Link to="/arena" className={isActivePrefix('/arena') ? 'active' : ''}>Tryb Rankingowy</Link>
-                  <Link to="/ranking" className={isActivePrefix('/ranking') ? 'active' : ''}>Ranking</Link>
-                  <Link to="/shop" className={isActivePrefix('/shop') ? 'active' : ''}>Sklep</Link>
+                  <Link to="/learn" className={isActivePrefix('/learn') ? 'active' : ''}>{t('Ucz się')}</Link>
+                  <Link to="/arena" className={isActivePrefix('/arena') ? 'active' : ''}>{t('Tryb Rankingowy')}</Link>
+                  <Link to="/ranking" className={isActivePrefix('/ranking') ? 'active' : ''}>{t('Ranking')}</Link>
+                  <Link to="/shop" className={isActivePrefix('/shop') ? 'active' : ''}>{t('Sklep')}</Link>
                 </>
               ) : (
                 <>
@@ -272,7 +275,7 @@ const Navbar = () => {
                       }
                     }}
                   >
-                    Start
+                    {t('Start')}
                   </a>
                   <a
                     href={landingHashHref('arena')}
@@ -284,19 +287,20 @@ const Navbar = () => {
                     href={landingHashHref('rooms')}
                     className={landingActiveSection === 'rooms' ? 'active' : ''}
                   >
-                    Pokoje
+                    {t('Pokoje')}
                   </a>
                   <a
                     href={landingHashHref('leaderboard')}
                     className={landingActiveSection === 'leaderboard' ? 'active' : ''}
                   >
-                    Ranking
+                    {t('Ranking')}
                   </a>
                 </>
               )}
             </div>
           )}
           <div className="nav-auth">
+            {!roomMode && !isAuthenticated && <LanguageLink short className="nav-language" />}
             <ThemeSwitcher />
             {isAuthenticated && userData ? (
               <div className="nav-user-controls">
@@ -306,7 +310,7 @@ const Navbar = () => {
                 <div ref={notifRef} style={{ position: 'relative' }}>
                     <NavIconButton
                         data-slot="nav-notifications"
-                        aria-label="Powiadomienia"
+                        aria-label={t('Powiadomienia')}
                         aria-expanded={isNotificationsOpen}
                         onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
                     >
@@ -317,21 +321,21 @@ const Navbar = () => {
                     {isNotificationsOpen && (
                         <div className="notifications-dropdown">
                             <div className="notifications-header">
-                                <h3>Powiadomienia</h3>
+                                <h3>{t('Powiadomienia')}</h3>
                                 {unreadCount > 0 && (
-                                    <span className="notifications-count-badge"><b>{unreadCount}</b> nowe</span>
+                                    <span className="notifications-count-badge"><b>{unreadCount}</b> {t('nowe')}</span>
                                 )}
                             </div>
 
                             {notifications.length === 0 && rejectedChallenges.length === 0 && missedChallenges.length === 0 && onlineFeed.entries.length === 0 ? (
                                 <div className="notifications-empty">
-                                    <span>Brak nowych powiadomień</span>
-                                    <small>Zaproszenia i wyzwania od znajomych pojawią się tutaj.</small>
+                                    <span>{t('Brak nowych powiadomień')}</span>
+                                    <small>{t('Zaproszenia i wyzwania od znajomych pojawią się tutaj.')}</small>
                                 </div>
                             ) : (
                                 <div className="notifications-scroll">
                                     {notifications.length > 0 && <>
-                                        <p className="notifications-group">Czekają na odpowiedź</p>
+                                        <p className="notifications-group">{t('Czekają na odpowiedź')}</p>
                                         <ul className="notifications-list">
                                             {notifications.map(notif => {
                                                 const isProcessed = processedNotifications.includes(`${notif.type}-${notif.id}`);
@@ -347,19 +351,19 @@ const Navbar = () => {
                                                             </p>
                                                             <p className="notification-type">
                                                                 {challenge
-                                                                    ? <>wyzywa Cię na pojedynek · <span className="notification-expiry">wygasa za {challengeSecondsLeft(challenge.expiresAt)} s</span></>
-                                                                    : <>chce dodać Cię do znajomych · {formatRelativeTimePL(Date.parse(notif.timestamp), now)}</>}
+                                                                    ? <>{t('wyzywa Cię na pojedynek ·')} <span className="notification-expiry">{t('wygasa za {challengeSecondsLeft} s', { challengeSecondsLeft: challengeSecondsLeft(challenge.expiresAt) })}</span></>
+                                                                    : <>{t('chce dodać Cię do znajomych · {time}', { time: formatRelativeTimePL(Date.parse(notif.timestamp), now) })}</>}
                                                             </p>
                                                             <div className="notification-actions">
                                                                 <button type="button" disabled={isProcessed}
                                                                     onClick={() => challenge ? handleAcceptChallenge(challenge.id) : handleAcceptFriend(notif.id as number)}
                                                                     className="btn-notif btn-notif-accept">
-                                                                    {isProcessed ? 'Zapisywanie…' : challenge ? 'Przyjmij pojedynek' : 'Akceptuj'}
+                                                                    {isProcessed ? t('Zapisywanie…') : challenge ? t('Przyjmij pojedynek') : t('Akceptuj')}
                                                                 </button>
                                                                 <button type="button" disabled={isProcessed}
                                                                     onClick={() => challenge ? handleRejectChallenge(challenge.id) : handleRejectFriend(notif.id as number)}
                                                                     className="btn-notif btn-notif-reject">
-                                                                    Odrzuć
+                                                                    {t('Odrzuć')}
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -369,7 +373,7 @@ const Navbar = () => {
                                         </ul>
                                     </>}
                                     {(rejectedChallenges.length > 0 || missedChallenges.length > 0 || onlineFeed.entries.length > 0) && <>
-                                        <p className="notifications-group">Wcześniej</p>
+                                        <p className="notifications-group">{t('Wcześniej')}</p>
                                         <ul className="notifications-list">
                                             {missedChallenges.map(challenge => (
                                                 <li key={`MISSED-${challenge.id}`} className="notification-item notification-missed"
@@ -379,12 +383,12 @@ const Navbar = () => {
                                                     </span>
                                                     <div className="notification-body">
                                                         <p className="notification-message">
-                                                            <strong>{challenge.challengerUsername}</strong> chce Cię wyzwać, ale dziś nie masz już wolnych walk.
+                                                            <strong>{challenge.challengerUsername}</strong> {t('chce Cię wyzwać, ale dziś nie masz już wolnych walk.')}
                                                         </p>
-                                                        <Link className="notification-premium" to="/premium" onClick={() => setIsNotificationsOpen(false)}>Graj bez limitu z Premium</Link>
+                                                        <Link className="notification-premium" to="/premium" onClick={() => setIsNotificationsOpen(false)}>{t('Graj bez limitu z Premium')}</Link>
                                                     </div>
                                                     <button type="button" className="notification-online-close"
-                                                        aria-label={`Zamknij powiadomienie o wyzwaniu od ${challenge.challengerUsername}`}
+                                                        aria-label={t('Zamknij powiadomienie o wyzwaniu od {challengerUsername}', { challengerUsername: challenge.challengerUsername })}
                                                         disabled={processedNotifications.includes(`REJECTED-${challenge.id}`)}
                                                         onClick={() => handleDismissRejection(challenge.id)}>
                                                         <i className="fas fa-times" aria-hidden="true"></i>
@@ -400,12 +404,12 @@ const Navbar = () => {
                                                     </span>
                                                     <div className="notification-body">
                                                         <p className="notification-message">
-                                                            <strong>{challenge.targetUsername}</strong> odrzuca Twoje wyzwanie na pojedynek.
+                                                            <strong>{challenge.targetUsername}</strong> {t('odrzuca Twoje wyzwanie na pojedynek.')}
                                                         </p>
-                                                        <p className="notification-type">Tryb Rankingowy</p>
+                                                        <p className="notification-type">{t('Tryb Rankingowy')}</p>
                                                     </div>
                                                     <button type="button" className="notification-online-close"
-                                                        aria-label={`Zamknij powiadomienie: ${challenge.targetUsername} odrzuca Twoje wyzwanie`}
+                                                        aria-label={t('Zamknij powiadomienie: {targetUsername} odrzuca Twoje wyzwanie', { targetUsername: challenge.targetUsername })}
                                                         disabled={processedNotifications.includes(`REJECTED-${challenge.id}`)}
                                                         onClick={() => handleDismissRejection(challenge.id)}>
                                                         <i className="fas fa-times" aria-hidden="true"></i>
@@ -416,11 +420,11 @@ const Navbar = () => {
                                                 <li key={entry.id} className="notification-online" data-unread={!entry.read}>
                                                     <span className="presence-dot" aria-hidden="true" />
                                                     <span className="notification-online-text">
-                                                        <strong>{entry.username}</strong> jest online
+                                                        <strong>{entry.username}</strong> {t('jest online')}
                                                     </span>
                                                     <time className="notification-online-time" dateTime={new Date(entry.at).toISOString()}>{formatRelativeTimePL(entry.at, now)}</time>
                                                     <button type="button" className="notification-online-close"
-                                                        aria-label={`Zamknij powiadomienie: ${entry.username} jest online`}
+                                                        aria-label={t('Zamknij powiadomienie: {username} jest online', { username: entry.username })}
                                                         onClick={() => onlineFeed.dismiss(entry.id)}>
                                                         <i className="fas fa-times" aria-hidden="true"></i>
                                                     </button>
@@ -434,7 +438,7 @@ const Navbar = () => {
                     )}
                 </div>
 
-                {shop && <Link to="/shop" className="nav-bytes" title="Twoje Bajty" aria-label={`Twoje Bajty: ${shop.balance}. Otwórz Sklep`}>
+                {shop && <Link to="/shop" className="nav-bytes" title={t('Twoje Bajty')} aria-label={t('Twoje Bajty: {balance}. Otwórz Sklep', { balance: shop.balance })}>
                     <BytesAmount amount={shop.balance} />
                 </Link>}
 
@@ -448,16 +452,16 @@ const Navbar = () => {
                     padding: '5px 10px',
                     borderRadius: '20px',
                     border: '1px solid rgba(255, 152, 0, 0.3)'
-                }} title="Dni z rzędu">
+                }} title={t('Dni z rzędu')}>
                     <PixelSprite sprite={SPRITES.flame} still={!userData.streak} className={userData.streak ? 'nav-streak-flame' : 'nav-streak-flame is-out'} />
                     <span>{userData.streak || 0}</span>
                 </div>
 
                 <div ref={menuRef} className="nav-account">
                   <button type="button" className="nav-account-toggle" data-slot="nav-account"
-                    aria-label="Menu konta" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                    aria-label={t('Menu konta')} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)}>
                   <UserAvatar username={userData.username} avatar={userData.avatar} premium={userData.premium}
-                    alt="User Avatar"
+                    alt={t('User Avatar')}
                     className="avatar" 
                     style={{
                       width: '40px',
@@ -478,20 +482,20 @@ const Navbar = () => {
                         <li className="dropdown-item">
                           <Link to="/profile" onClick={() => setIsMenuOpen(false)}>
                             <i className="fas fa-user-circle" style={{ marginRight: '10px', width: '15px' }}></i>
-                            <span>Profil</span>
+                            <span>{t('Profil')}</span>
                           </Link>
                         </li>
                         <li className="dropdown-item">
                           <Link to="/friends" onClick={() => setIsMenuOpen(false)}>
                             <i className="fas fa-users" style={{ marginRight: '10px', width: '15px' }}></i>
-                            <span>Znajomi</span>
+                            <span>{t('Znajomi')}</span>
                           </Link>
                         </li>
                         {userData.role === 'ADMIN' && (
                           <li className="dropdown-item">
                             <Link to="/admin" onClick={() => setIsMenuOpen(false)}>
                               <i className="fas fa-user-shield" style={{ marginRight: '10px', width: '15px' }}></i>
-                              <span>Panel Admina</span>
+                              <span>{t('Panel Admina')}</span>
                             </Link>
                           </li>
                         )}
@@ -499,20 +503,20 @@ const Navbar = () => {
                           <li className="dropdown-item">
                             <Link to="/admin/paths" onClick={() => setIsMenuOpen(false)}>
                               <i className="fas fa-user-graduate" style={{ marginRight: '10px', width: '15px' }}></i>
-                              <span>Panel Eksperta</span>
+                              <span>{t('Panel Eksperta')}</span>
                             </Link>
                           </li>
                         )}
                         <li className="dropdown-item">
                           <Link to="/settings" onClick={() => setIsMenuOpen(false)}>
                             <i className="fas fa-cog" style={{ marginRight: '10px', width: '15px' }}></i>
-                            <span>Ustawienia</span>
+                            <span>{t('Ustawienia')}</span>
                           </Link>
                         </li>
                         <li className="dropdown-item">
                           <button onClick={handleLogout}>
                             <i className="fas fa-sign-out-alt" style={{ marginRight: '10px', width: '15px' }}></i>
-                            <span>Wyloguj</span>
+                            <span>{t('Wyloguj')}</span>
                           </button>
                         </li>
                       </ul>
@@ -524,12 +528,12 @@ const Navbar = () => {
               <div className="avatar-placeholder" style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#333'}}></div>
             ) : (
               <>
-                <Link to="/login" className="btn btn-text">Zaloguj</Link>
+                <Link to="/login" className="btn btn-text">{t('Zaloguj')}</Link>
                 <Link
                   to="/register"
                   className="btn btn-primary nav-join"
                 >
-                  Dołącz
+                  {t('Dołącz')}
                 </Link>
               </>
             )}

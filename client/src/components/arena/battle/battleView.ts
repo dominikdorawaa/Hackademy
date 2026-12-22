@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { DEFAULT_AVATAR, fromAvatarConfig } from '../avatar/avatarModel';
 import type { Avatar, FinisherMove } from '../avatar/avatarModel';
 import { FINISHER_OPTIONS } from '../avatar/avatarOptions';
@@ -48,8 +49,8 @@ export function outcome(session: GameSession, meId: number): Outcome {
 }
 
 export function outcomeTitle(result: Outcome) {
-  if (result === 'cancelled') return 'Mecz anulowany';
-  return result === 'win' ? 'Zwycięstwo' : result === 'loss' ? 'Porażka' : 'Remis';
+  if (result === 'cancelled') return t('Mecz anulowany');
+  return result === 'win' ? t('Zwycięstwo') : result === 'loss' ? t('Porażka') : t('Remis');
 }
 
 export function finishText(session: GameSession, meId: number) {
@@ -57,14 +58,14 @@ export function finishText(session: GameSession, meId: number) {
   switch (session.finishReason) {
     case 'KNOCKOUT': {
       const finish = finisher(session);
-      if (finish) return won ? `Rywal padł po Twoim ciosie kończącym: ${FINISHERS[finish.move].name}.` : `Twój awatar padł po ciosie kończącym: ${FINISHERS[finish.move].name}.`;
-      return won ? 'Rywal padł po Twoim ciosie.' : 'Twój awatar został znokautowany.';
+      if (finish) return won ? t('Rywal padł po Twoim ciosie kończącym: {name}.', { name: FINISHERS[finish.move].name }) : t('Twój awatar padł po ciosie kończącym: {name}.', { name: FINISHERS[finish.move].name });
+      return won ? t('Rywal padł po Twoim ciosie.') : t('Twój awatar został znokautowany.');
     }
-    case 'SURRENDER': return won ? 'Rywal się poddał.' : 'Poddałeś walkę.';
-    case 'CANCELLED': return 'Serwer został zrestartowany w trakcie walki, więc mecz anulowano. Elo się nie zmienia.';
-    case 'DISCONNECT': return won ? 'Rywal był nieobecny przez 30 sekund.' : 'Byłeś nieobecny przez 30 sekund.';
-    case 'ABANDONED': return 'Oboje byliście nieobecni przez 30 sekund, więc mecz anulowano. Elo się nie zmienia.';
-    default: return session.winnerId == null ? 'Po 10 rundach macie tyle samo HP. Elo się nie zmienia.' : won ? 'Po 10 rundach masz więcej HP.' : 'Po 10 rundach rywal ma więcej HP.';
+    case 'SURRENDER': return won ? t('Rywal się poddał.') : t('Poddałeś walkę.');
+    case 'CANCELLED': return t('Serwer został zrestartowany w trakcie walki, więc mecz anulowano. Elo się nie zmienia.');
+    case 'DISCONNECT': return won ? t('Rywal był nieobecny przez 30 sekund.') : t('Byłeś nieobecny przez 30 sekund.');
+    case 'ABANDONED': return t('Oboje byliście nieobecni przez 30 sekund, więc mecz anulowano. Elo się nie zmienia.');
+    default: return session.winnerId == null ? t('Po 10 rundach macie tyle samo HP. Elo się nie zmienia.') : won ? t('Po 10 rundach masz więcej HP.') : t('Po 10 rundach rywal ma więcej HP.');
   }
 }
 
@@ -75,10 +76,10 @@ export function eloChange(session: GameSession, meId: number) {
 export function roundSummary(result: RoundResult, meId: number, rivalId: number) {
   const iHit = (result.damage[rivalId] ?? 0) > 0;
   const rivalHit = (result.damage[meId] ?? 0) > 0;
-  if (iHit && rivalHit) return `Oboje trafiliście. Tracisz ${result.damage[meId]} HP, rywal traci ${result.damage[rivalId]} HP.`;
-  if (iHit) return `Trafiasz! Rywal traci ${result.damage[rivalId]} HP.`;
-  if (rivalHit) return `Rywal trafia. Tracisz ${result.damage[meId]} HP.`;
-  return 'Nikt nie trafił w tej rundzie.';
+  if (iHit && rivalHit) return t('Oboje trafiliście. Tracisz {value} HP, rywal traci {value2} HP.', { value: result.damage[meId], value2: result.damage[rivalId] });
+  if (iHit) return t('Trafiasz! Rywal traci {value} HP.', { value: result.damage[rivalId] });
+  if (rivalHit) return t('Rywal trafia. Tracisz {value} HP.', { value: result.damage[meId] });
+  return t('Nikt nie trafił w tej rundzie.');
 }
 
 export const ABSENCE_MS = 30_000;
@@ -90,7 +91,7 @@ export const INTRO_EXIT_MS = 900;
 export function roundBanner(session: GameSession, serverNow: number) {
   if (session.status !== 'ACTIVE' || session.phase !== 'QUESTION' || session.pause) return null;
   if (session.roundEndsAt - serverNow <= (session.roundMillis ?? ROUND_MS) - BANNER_MS) return null;
-  return session.round === session.totalRounds ? 'Ostatnia runda' : null;
+  return session.round === session.totalRounds ? t('Ostatnia runda') : null;
 }
 
 export const PAUSE_SECONDS = 10;
@@ -99,14 +100,14 @@ export interface PauseSide { paused: boolean; used: boolean; status: string | nu
 export interface PauseNotice { reason: string; secondsLeft: number; cause: 'me' | 'rival' | 'both'; me: PauseSide; rival: PauseSide }
 
 function absenceText(absence: ArenaAbsence | undefined, mine: boolean) {
-  if (!absence) return mine ? 'Wróciłeś do walki.' : 'Rywal wrócił do walki.';
-  if (absence.reason === 'LEFT') return mine ? 'Opuściłeś widok walki.' : 'Rywal opuścił widok walki.';
-  return mine ? 'Straciłeś połączenie.' : 'Rywal stracił połączenie.';
+  if (!absence) return mine ? t('Wróciłeś do walki.') : t('Rywal wrócił do walki.');
+  if (absence.reason === 'LEFT') return mine ? t('Opuściłeś widok walki.') : t('Rywal opuścił widok walki.');
+  return mine ? t('Straciłeś połączenie.') : t('Rywal stracił połączenie.');
 }
 
 function absenceStatus(absence: ArenaAbsence | undefined) {
   if (!absence) return null;
-  return absence.reason === 'LEFT' ? 'Poza widokiem walki' : 'Brak połączenia';
+  return absence.reason === 'LEFT' ? t('Poza widokiem walki') : t('Brak połączenia');
 }
 
 export function pauseNotice(session: GameSession, meId: number, serverNow: number): PauseNotice | null {
@@ -134,7 +135,7 @@ export function absenceNotice(session: GameSession, meId: number, serverNow: num
   const absence = session.absences?.[rivalId];
   if (!absence) return null;
   const left = Math.max(0, Math.ceil((absence.since + ABSENCE_MS - serverNow) / 1000));
-  return `${absenceText(absence, false)} Pauza rywala jest już wykorzystana. Jeśli nie wróci w ciągu ${left} s, przegra walkę.`;
+  return t('{absenceText} Pauza rywala jest już wykorzystana. Jeśli nie wróci w ciągu {left} s, przegra walkę.', { absenceText: absenceText(absence, false), left });
 }
 
 export function frozenSecondsLeft(session: GameSession, deadline: number) {

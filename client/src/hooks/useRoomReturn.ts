@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import * as pathApi from '../services/pathApi';
 import type { PathDetailDto, RoomSummaryDto } from '../types/api';
@@ -31,8 +32,8 @@ function pathChapters(path: PathDetailDto): { number: number | null; title: stri
   return [...chapters, { number: null, title: null, rooms: loose }].filter(chapter => chapter.rooms.length > 0);
 }
 
-const LEARN_RETURN: RoomReturn = { to: '/learn', label: 'Wróć do nauki', title: 'Nauka', pending: false };
-const DASHBOARD_RETURN: RoomReturn = { to: '/dashboard', label: 'Wróć do dashboardu', title: 'Dashboard', pending: false };
+const LEARN_RETURN: RoomReturn = { to: '/learn', label: t('Wróć do nauki'), title: t('Nauka'), pending: false };
+const DASHBOARD_RETURN: RoomReturn = { to: '/dashboard', label: t('Wróć do dashboardu'), title: 'Dashboard', pending: false };
 
 function pathReturn(path: PathDetailDto, roomId: string): RoomReturn | null {
   const chapters = pathChapters(path);
@@ -42,7 +43,7 @@ function pathReturn(path: PathDetailDto, roomId: string): RoomReturn | null {
   const next = rooms[index + 1];
   return {
     to: `/learn/paths/${path.id}`,
-    label: `Wróć do ścieżki: ${path.title}`,
+    label: t('Wróć do ścieżki: {title}', { title: path.title }),
     title: path.title,
     pending: false,
     next: next && !next.locked ? { to: `/rooms/${next.id}?pathId=${path.id}`, title: next.title } : null,
@@ -79,6 +80,6 @@ export function useRoomReturn(roomId: string | undefined, search: string, sessio
   }, [pathId, roomId, sessionKey, key, solved]);
 
   if (!pathId) return fallback;
-  if (resolved?.key !== key) return { ...fallback, label: 'Powrót', title: 'Powrót', pending: true };
+  if (resolved?.key !== key) return { ...fallback, label: t('Powrót'), title: t('Powrót'), pending: true };
   return resolved.value ?? fallback;
 }

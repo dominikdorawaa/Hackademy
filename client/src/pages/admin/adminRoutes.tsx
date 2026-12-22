@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { lazy, Suspense } from 'react';
 import { LoadingRows } from '../../components/admin/AdminUi';
 import { Navigate, Route } from 'react-router-dom';
@@ -20,7 +21,7 @@ const adminRoutes = (
     path="/admin"
     element={
       <AdminAccessRoute>
-        <Suspense fallback={<LoadingRows label="Wczytuję panel" />}><AdminLayout /></Suspense>
+        <Suspense fallback={<LoadingRows label={t('Wczytuję panel')} />}><AdminLayout /></Suspense>
       </AdminAccessRoute>
     }
   >

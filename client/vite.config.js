@@ -16,6 +16,7 @@ export default defineConfig({
     connectionHintsPlugin(),
     {
       name: "ukos-course-runtime",
+      apply: (config, { command }) => command === "serve" || !config.build?.ssr,
       async closeBundle() {
         const source = new URL("./prototypes/runtime/", import.meta.url);
         const manifest = await readFile(new URL("manifest.json", source));
@@ -49,6 +50,7 @@ export default defineConfig({
   ],
   build: {
     assetsDir: "static",
+    manifest: true,
   },
   resolve: {
     alias: {

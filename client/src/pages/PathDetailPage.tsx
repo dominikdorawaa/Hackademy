@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import * as pathApi from '../services/pathApi';
 import { request } from '../services/http';
 import API_URL from '../apiConfig';
@@ -19,16 +20,16 @@ import type { PathDetailDto, PathUnlockMode, RoomSummaryDto } from '../types/api
 import { formatXp } from '../lib/units';
 
 const unlockModeHints: Record<PathUnlockMode, string> = {
-  OPEN: 'Przechodź rozdziały krok po kroku.',
-  CHAPTER: 'Kolejny rozdział otwiera się po ukończeniu wszystkich pokoi poprzedniego.',
-  ROOM: 'Pokoje otwierają się po kolei. Ukończ bieżący, aby przejść dalej.',
+  OPEN: t('Przechodź rozdziały krok po kroku.'),
+  CHAPTER: t('Kolejny rozdział otwiera się po ukończeniu wszystkich pokoi poprzedniego.'),
+  ROOM: t('Pokoje otwierają się po kolei. Ukończ bieżący, aby przejść dalej.'),
 };
 
 function roomStatus(room: RoomSummaryDto) {
   if (room.premium) return { key: 'locked', label: 'Premium' };
-  if (room.locked) return { key: 'locked', label: 'Zablokowane' };
-  if (room.solved) return { key: 'done', label: 'Ukończone' };
-  return { key: 'todo', label: 'Do zrobienia' };
+  if (room.locked) return { key: 'locked', label: t('Zablokowane') };
+  if (room.solved) return { key: 'done', label: t('Ukończone') };
+  return { key: 'todo', label: t('Do zrobienia') };
 }
 
 function useBanner(path: PathDetailDto | null, sessionKey: string | null) {
@@ -73,7 +74,7 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
       setPath(await res.json());
     } catch (e) {
       console.error(e);
-      setError('Nie udało się pobrać ścieżki.');
+      setError(t('Nie udało się pobrać ścieżki.'));
     } finally {
       setLoading(false);
     }
@@ -97,12 +98,12 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
 
   const back = (
     <button type="button" onClick={() => navigate(preview ? `/admin/paths/${id}` : '/learn')} className="learn-back">
-      <ChevronLeft aria-hidden="true" />{preview ? 'Wróć do edycji' : 'Wszystkie ścieżki'}
+      <ChevronLeft aria-hidden="true" />{preview ? t('Wróć do edycji') : t('Wszystkie ścieżki')}
     </button>
   );
 
   if (loading) return <div className="room-tokens learn-page pd-page">
-    <LoadingSkeleton label="Ładowanie ścieżki" className="hk-skeleton-stack is-loose">
+    <LoadingSkeleton label={t('Ładowanie ścieżki')} className="hk-skeleton-stack is-loose">
       <Skeleton width={140} height={20} />
       <div className="pd-hero">
         <div className="hk-skeleton-stack">
@@ -117,8 +118,8 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
       </div>)}
     </LoadingSkeleton>
   </div>;
-  if (error) return <div className="room-tokens learn-page pd-page">{back}<p className="pd-problem" role="alert">Błąd: {error}</p></div>;
-  if (!path) return <div className="room-tokens learn-page pd-page">{back}<p className="pd-problem">Nie znaleziono ścieżki</p></div>;
+  if (error) return <div className="room-tokens learn-page pd-page">{back}<p className="pd-problem" role="alert">{t('Błąd: {error}', { error })}</p></div>;
+  if (!path) return <div className="room-tokens learn-page pd-page">{back}<p className="pd-problem">{t('Nie znaleziono ścieżki')}</p></div>;
 
   const chapters = path.chapters ?? [];
   const rooms = chapters.flatMap(chapter => chapter.rooms);
@@ -131,7 +132,7 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
   const openRoom = (room: RoomSummaryDto) => navigate(preview ? `/admin/preview/rooms/${room.id}?kind=PATH&pathId=${id}` : roomHref(room.id, id ? { kind: 'path', pathId: id } : undefined));
   return (
     <div className="room-tokens learn-page pd-page">
-      {preview && <div role="status" className="room-preview pd-preview">Podgląd administracyjny: materiał nie jest publikowany, postęp i XP nie są zapisywane.</div>}
+      {preview && <div role="status" className="room-preview pd-preview">{t('Podgląd administracyjny: materiał nie jest publikowany, postęp i XP nie są zapisywane.')}</div>}
       {back}
 
       <header className="pd-hero">
@@ -145,10 +146,10 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
           {path.enrolled && rooms.length > 0 && (
             <div className="pd-progress">
               <div className="pd-progress-label">
-                <span>Twój postęp</span>
+                <span>{t('Twój postęp')}</span>
                 <strong>{solvedRooms}/{rooms.length}</strong>
               </div>
-              <PathRail steps={rail} label="Postęp ścieżki" />
+              <PathRail steps={rail} label={t('Postęp ścieżki')} />
             </div>
           )}
         </div>
@@ -156,25 +157,25 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
       </header>
 
       {!preview && !path.enrolled && (
-        <section className="pd-call" aria-label="Dołącz do ścieżki">
+        <section className="pd-call" aria-label={t('Dołącz do ścieżki')}>
           <div>
-            <p className="pd-call-kicker">Zanim wejdziesz do pierwszego pokoju</p>
-            <p className="pd-call-text">Dołącz do ścieżki, a pokoje otworzą się po kolei, a postęp zapisze się na Twoim koncie.</p>
+            <p className="pd-call-kicker">{t('Zanim wejdziesz do pierwszego pokoju')}</p>
+            <p className="pd-call-text">{t('Dołącz do ścieżki, a pokoje otworzą się po kolei, a postęp zapisze się na Twoim koncie.')}</p>
           </div>
           <button type="button" className="room-btn room-btn--primary" onClick={handleEnroll} disabled={enrolling}>
-            {enrolling ? 'Dołączanie…' : 'Zacznij tę ścieżkę'}<ChevronRight aria-hidden="true" />
+            {enrolling ? t('Dołączanie…') : t('Zacznij tę ścieżkę')}<ChevronRight aria-hidden="true" />
           </button>
         </section>
       )}
 
       {nextRoom && (
-        <section className="pd-call" aria-label="Następny pokój">
+        <section className="pd-call" aria-label={t('Następny pokój')}>
           <div>
-            <p className="pd-call-kicker">{solvedRooms === 0 ? 'Zacznij tutaj' : 'Następny pokój'}{nextChapter && <span>{nextChapter.title}</span>}</p>
+            <p className="pd-call-kicker">{solvedRooms === 0 ? t('Zacznij tutaj') : t('Następny pokój')}{nextChapter && <span>{nextChapter.title}</span>}</p>
             <h2 className="pd-call-title">{nextRoom.title}</h2>
           </div>
           <button type="button" className="room-btn room-btn--primary" onClick={() => openRoom(nextRoom)}>
-            {solvedRooms === 0 ? 'Start' : 'Kontynuuj'}<ChevronRight aria-hidden="true" />
+            {solvedRooms === 0 ? t('Start') : t('Kontynuuj')}<ChevronRight aria-hidden="true" />
           </button>
         </section>
       )}
@@ -182,27 +183,27 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
       {!preview && path.enrolled && chapters.some(chapter => chapter.premium) && (
         <section className="pd-call" aria-label="Premium">
           <div>
-            <p className="pd-call-kicker">Dalsze rozdziały w Premium</p>
-            <p className="pd-call-text">Pierwszy rozdział jest otwarty dla wszystkich. Z Premium przejdziesz całą ścieżkę i zagrasz na Arenie bez limitu.</p>
+            <p className="pd-call-kicker">{t('Dalsze rozdziały w Premium')}</p>
+            <p className="pd-call-text">{t('Pierwszy rozdział jest otwarty dla wszystkich. Z Premium przejdziesz całą ścieżkę i zagrasz na Arenie bez limitu.')}</p>
           </div>
-          <Link className="room-btn" to="/premium"><Crown aria-hidden="true" />Zobacz Premium</Link>
+          <Link className="room-btn" to="/premium"><Crown aria-hidden="true" />{t('Zobacz Premium')}</Link>
         </section>
       )}
 
       {finished && (
-        <section className="pd-call pd-call--done" aria-label="Ścieżka ukończona">
+        <section className="pd-call pd-call--done" aria-label={t('Ścieżka ukończona')}>
           <div>
-            <p className="pd-call-kicker">Ścieżka ukończona</p>
-            <p className="pd-call-text">Wszystkie pokoje są zaliczone. Możesz wrócić do dowolnego z nich w trybie treningu.</p>
+            <p className="pd-call-kicker">{t('Ścieżka ukończona')}</p>
+            <p className="pd-call-text">{t('Wszystkie pokoje są zaliczone. Możesz wrócić do dowolnego z nich w trybie treningu.')}</p>
           </div>
-          <button type="button" className="room-btn" onClick={() => navigate('/learn')}>Wybierz kolejną ścieżkę</button>
+          <button type="button" className="room-btn" onClick={() => navigate('/learn')}>{t('Wybierz kolejną ścieżkę')}</button>
         </section>
       )}
 
       <section id="pd-rooms" className={cn('pd-map', !path.enrolled && !preview && 'is-preview')} aria-labelledby="pd-map-title">
         <div className="pd-map-head">
-          <h2 id="pd-map-title">{path.enrolled ? 'Mapa ścieżki' : 'Program ścieżki'}</h2>
-          <p>{path.enrolled ? unlockModeHints[path.unlockMode ?? 'OPEN'] : 'Dołącz do ścieżki, aby otworzyć pokoje.'}</p>
+          <h2 id="pd-map-title">{path.enrolled ? t('Mapa ścieżki') : t('Program ścieżki')}</h2>
+          <p>{path.enrolled ? unlockModeHints[path.unlockMode ?? 'OPEN'] : t('Dołącz do ścieżki, aby otworzyć pokoje.')}</p>
         </div>
 
         {chapters.map((chapter, chapterIndex) => {
@@ -214,15 +215,15 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
                 <span className="pd-chapter-num" aria-hidden="true">{String(chapterIndex + 1).padStart(2, '0')}</span>
                 <div className="pd-chapter-name">
                   <span className="pd-chapter-index">
-                    Rozdział {chapterIndex + 1}
+                    {t('Rozdział {value}', { value: chapterIndex + 1 })}
                     {chapter.premium ? <Link className="premium-badge" to="/premium"><Crown aria-hidden="true" />Premium</Link>
-                      : chapter.locked && <span className="pd-chapter-lock"><Lock aria-hidden="true" />Zablokowany</span>}
+                      : chapter.locked && <span className="pd-chapter-lock"><Lock aria-hidden="true" />{t('Zablokowany')}</span>}
                   </span>
                   <h3 id={`pd-chapter-${chapter.id}`} className="pd-chapter-title">{chapter.title}</h3>
                 </div>
                 <div className="pd-chapter-progress">
-                  <span>{chapter.solvedRooms}/{chapter.totalRooms} ukończone</span>
-                  <div className="room-meter" role="progressbar" aria-label={`Postęp rozdziału ${chapter.title}`}
+                  <span>{t('{solvedRooms}/{totalRooms} ukończone', { solvedRooms: chapter.solvedRooms, totalRooms: chapter.totalRooms })}</span>
+                  <div className="room-meter" role="progressbar" aria-label={t('Postęp rozdziału {title}', { title: chapter.title })}
                     aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
                     <span style={{ transform: `scaleX(${percent / 100})` }} />
                   </div>
@@ -230,7 +231,7 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
               </header>
 
               {chapter.rooms.length === 0 ? (
-                <p className="pd-chapter-empty">Ten rozdział nie ma jeszcze pokoi.</p>
+                <p className="pd-chapter-empty">{t('Ten rozdział nie ma jeszcze pokoi.')}</p>
               ) : (
                 <ol className="pd-track">
                   {chapter.rooms.map((r, roomIndex) => {
@@ -257,7 +258,7 @@ const PathDetailPage = ({ preview = false }: { preview?: boolean }) => {
                             disabled={r.locked}
                             onClick={() => openRoom(r)}
                           >
-                            {r.solved ? 'Powtórz' : 'Start'}<ChevronRight aria-hidden="true" />
+                            {r.solved ? t('Powtórz') : t('Start')}<ChevronRight aria-hidden="true" />
                           </button>
                         </div>
                       </li>

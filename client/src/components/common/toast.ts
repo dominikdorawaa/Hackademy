@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 export type ToastKind = 'success' | 'warning' | 'error' | 'info';
 
 export interface ToastOptions {
@@ -17,7 +18,7 @@ export const TOAST_DURATION_MS = 5000;
 export const LONG_TOAST_DURATION_MS = 8000;
 export const MAX_TOASTS = 4;
 
-const titles: Record<ToastKind, string> = { success: 'Sukces', warning: 'Uwaga', error: 'Błąd', info: 'Informacja' };
+const titles: Record<ToastKind, string> = { success: t('Sukces'), warning: t('Uwaga'), error: t('Błąd'), info: t('Informacja') };
 
 let toasts: ToastItem[] = [];
 let nextId = 1;

@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import UserAvatar from './UserAvatar';
@@ -27,13 +28,13 @@ function useRanking() {
 
 function places(ranking: RankingEntry[]) {
   const sorted = ranking.filter(entry => entry.points > 0)
-    .sort((a, b) => b.points - a.points || a.username.localeCompare(b.username, 'pl'));
+    .sort((a, b) => b.points - a.points || a.username.localeCompare(b.username, locale));
   return Array.from({ length: PLACES }, (_, index) => ({ position: index + 1, entry: sorted[index] ?? null }));
 }
 
 const Portrait = ({ entry }: { entry: RankingEntry | null }) => entry
   ? <UserAvatar username={entry.username} avatar={entry.avatar} alt="" /> : <span className="lr-free" />;
-const Level = ({ points }: { points: number }) => <small>Poziom {levelFromPoints(points)}<span className="lr-title"> · {rankTitleFromPoints(points)}</span></small>;
+const Level = ({ points }: { points: number }) => <small>{t('Poziom {level}', { level: levelFromPoints(points) })}<span className="lr-title"> · {rankTitleFromPoints(points)}</span></small>;
 const Score = ({ points }: { points: number }) => <span className="lr-score"><b>{formatNumberPL(points)}</b> XP</span>;
 
 function Board({ ranking }: { ranking: RankingEntry[] }) {
@@ -46,7 +47,7 @@ function Board({ ranking }: { ranking: RankingEntry[] }) {
           <Portrait entry={entry} />
           <span className="lr-place">#{position}</span>
         </div>
-        <strong>{entry?.username ?? 'Wolne miejsce'}</strong>
+        <strong>{entry?.username ?? t('Wolne miejsce')}</strong>
         {entry && <><Score points={entry.points} /><Level points={entry.points} /></>}
         <span className="lr-step" aria-hidden="true">{position}</span>
       </li>)}
@@ -56,11 +57,11 @@ function Board({ ranking }: { ranking: RankingEntry[] }) {
         {all.slice(PODIUM).map(({ position, entry }) => <li key={position}>
           <span className="lr-row-place">#{position}</span>
           <Portrait entry={entry} />
-          <span className="lr-who"><strong>{entry?.username ?? 'Wolne miejsce'}</strong>{entry && <Level points={entry.points} />}</span>
+          <span className="lr-who"><strong>{entry?.username ?? t('Wolne miejsce')}</strong>{entry && <Level points={entry.points} />}</span>
           {entry && <Score points={entry.points} />}
         </li>)}
       </ol>
-      <Link to="/register" className="lr-you"><span className="lr-row-place">#?</span><strong>Tu możesz być Ty</strong><span>Dołącz do rankingu</span></Link>
+      <Link to="/register" className="lr-you"><span className="lr-row-place">#?</span><strong>{t('Tu możesz być Ty')}</strong><span>{t('Dołącz do rankingu')}</span></Link>
     </div>
   </div>;
 }
@@ -70,9 +71,9 @@ export default function LandingRanking() {
   return (
     <section id="leaderboard" className="landing-ranking">
       <div className="hackademy-container">
-        <h2>Top hakerzy</h2>
-        {ranking === 'error' ? <p className="lr-error">Ranking chwilowo się nie wczytuje. Zajrzyj tu za chwilę.</p>
-          : ranking ? <Board ranking={ranking} /> : <div className="lr-board lr-loading" role="status" aria-label="Ładowanie rankingu" />}
+        <h2>{t('Top hakerzy')}</h2>
+        {ranking === 'error' ? <p className="lr-error">{t('Ranking chwilowo się nie wczytuje. Zajrzyj tu za chwilę.')}</p>
+          : ranking ? <Board ranking={ranking} /> : <div className="lr-board lr-loading" role="status" aria-label={t('Ładowanie rankingu')} />}
       </div>
     </section>
   );

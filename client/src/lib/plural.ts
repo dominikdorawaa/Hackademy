@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export function plural(count: number, [one, few, many]: readonly [string, string, string]) {
   const tens = count % 100;
   const units = count % 10;
@@ -5,5 +6,5 @@ export function plural(count: number, [one, few, many]: readonly [string, string
   return `${count} ${word}`;
 }
 
-export const ROOMS = ['pokój', 'pokoje', 'pokoi'] as const;
-export const CHAPTERS = ['rozdział', 'rozdziały', 'rozdziałów'] as const;
+export const ROOMS = [t('pokój'), t('pokoje'), t('pokoi')] as const;
+export const CHAPTERS = [t('rozdział'), t('rozdziały'), t('rozdziałów')] as const;

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Pencil, Plus, Search, Trash2 } from 'lucide-react';
@@ -49,7 +50,7 @@ export default function RoomsPage() {
       setError(null);
     } catch (err) {
       if (generation !== requestId.current) return;
-      setError(errorText(err, 'Nie udało się pobrać pokoi.'));
+      setError(errorText(err, t('Nie udało się pobrać pokoi.')));
     } finally {
       if (generation === requestId.current) setLoading(false);
     }
@@ -62,7 +63,7 @@ export default function RoomsPage() {
   }, [sessionKey, load, cancelLoad]);
 
   const filters: { value: RoomType | 'ALL'; label: string; count: number }[] = [
-    { value: 'ALL', label: 'Wszystkie', count: roomTypes.reduce((total, entry) => total + counts[entry.type], 0) },
+    { value: 'ALL', label: t('Wszystkie'), count: roomTypes.reduce((total, entry) => total + counts[entry.type], 0) },
     ...roomTypes.map((entry) => ({ value: entry.type, label: entry.label, count: counts[entry.type] })),
   ];
   const chooseType = (value: RoomType | 'ALL') => { setType(value); setPage(0); };
@@ -71,20 +72,20 @@ export default function RoomsPage() {
     try {
       await adminApi.deleteRoom(room.id, sessionKey);
       if (rooms.length === 1 && page > 0) setPage(page - 1); else await load();
-      toast.success(`Pokój „${room.title}” został usunięty.`);
+      toast.success(t('Pokój „{title}” został usunięty.', { title: room.title }));
     } catch (err) {
-      toast.error(errorText(err, 'Nie udało się usunąć pokoju.'));
+      toast.error(errorText(err, t('Nie udało się usunąć pokoju.')));
     }
   };
 
   return (
     <>
       <PageHeader
-        title="Pokoje"
-        description="Pokoje teorii i CTF używane w ścieżkach nauki. Jeden pokój może być w wielu ścieżkach, w każdej w jednym rozdziale. Postęp gracza jest wspólny."
+        title={t('Pokoje')}
+        description={t('Pokoje teorii i CTF używane w ścieżkach nauki. Jeden pokój może być w wielu ścieżkach, w każdej w jednym rozdziale. Postęp gracza jest wspólny.')}
         actions={
           <Button asChild>
-            <Link to={`${base}/new`}><Plus />Nowy pokój</Link>
+            <Link to={`${base}/new`}><Plus />{t('Nowy pokój')}</Link>
           </Button>
         }
       />
@@ -92,14 +93,14 @@ export default function RoomsPage() {
         <div className="relative w-full sm:max-w-xs">
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            aria-label="Szukaj pokoju"
-            placeholder="Szukaj po tytule lub ścieżce…"
+            aria-label={t('Szukaj pokoju')}
+            placeholder={t('Szukaj po tytule lub ścieżce…')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="pl-9"
           />
         </div>
-        <div role="group" aria-label="Filtruj po typie" className="inline-flex w-fit rounded-md bg-muted/50 p-0.5">
+        <div role="group" aria-label={t('Filtruj po typie')} className="inline-flex w-fit rounded-md bg-muted/50 p-0.5">
           {filters.map((filter) => (
             <button key={filter.value} type="button" aria-pressed={type === filter.value} onClick={() => chooseType(filter.value)}
               className={cn('inline-flex h-8 items-center gap-1.5 rounded-[5px] px-3 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
@@ -115,23 +116,23 @@ export default function RoomsPage() {
         {error && <StatusMessage kind="error">{error}</StatusMessage>}
       </div>
       {loading ? (
-        <LoadingRows label="Ładowanie pokoi" />
+        <LoadingRows label={t('Ładowanie pokoi')} />
       ) : rooms.length === 0 ? (
         <EmptyState
-          title={search || type !== 'ALL' ? 'Brak pasujących pokoi' : page > 0 ? 'Na tej stronie nie ma pokoi.' : 'Nie ma jeszcze pokoi.'}
-          action={!search && type === 'ALL' && page === 0 && <Button asChild variant="outline"><Link to={`${base}/new`}>Utwórz pierwszy pokój</Link></Button>}
+          title={search || type !== 'ALL' ? t('Brak pasujących pokoi') : page > 0 ? t('Na tej stronie nie ma pokoi.') : t('Nie ma jeszcze pokoi.')}
+          action={!search && type === 'ALL' && page === 0 && <Button asChild variant="outline"><Link to={`${base}/new`}>{t('Utwórz pierwszy pokój')}</Link></Button>}
         />
       ) : (
         <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tytuł</TableHead>
-                <TableHead>Typ</TableHead>
-                <TableHead className="hidden sm:table-cell">Ścieżki</TableHead>
+                <TableHead>{t('Tytuł')}</TableHead>
+                <TableHead>{t('Typ')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('Ścieżki')}</TableHead>
                 <TableHead className="hidden text-right md:table-cell">XP</TableHead>
-                <TableHead className="hidden md:table-cell">VPN</TableHead>
-                <TableHead className="text-right"><span className="sr-only">Akcje</span></TableHead>
+                <TableHead className="hidden md:table-cell">{t('VPN')}</TableHead>
+                <TableHead className="text-right"><span className="sr-only">{t('Akcje')}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -141,7 +142,7 @@ export default function RoomsPage() {
                     <Link to={`${base}/${room.id}`} className="hover:text-primary hover:underline underline-offset-4">
                       {room.title}
                     </Link>
-                    <span className="block text-xs font-normal text-muted-foreground sm:hidden">{room.paths.length ? room.paths.map((path) => path.title).join(', ') : 'Bez ścieżki'}</span>
+                    <span className="block text-xs font-normal text-muted-foreground sm:hidden">{room.paths.length ? room.paths.map((path) => path.title).join(', ') : t('Bez ścieżki')}</span>
                   </TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1.5 text-sm"><RoomTypeIcon type={room.roomType} className="size-3.5 text-muted-foreground" />{roomTypeLabel(room.roomType)}</span>
@@ -152,24 +153,24 @@ export default function RoomsPage() {
                   <TableCell className="hidden text-right tabular-nums md:table-cell">{numberFormat.format(room.points)}</TableCell>
                   <TableCell className="hidden md:table-cell">
                     {room.requiresVpn ? (
-                      <span className="inline-flex items-center gap-1 text-sm"><Lock aria-hidden="true" className="size-3.5" />Wymaga</span>
+                      <span className="inline-flex items-center gap-1 text-sm"><Lock aria-hidden="true" className="size-3.5" />{t('Wymaga')}</span>
                     ) : (
-                      <span className="text-sm text-muted-foreground">Nie</span>
+                      <span className="text-sm text-muted-foreground">{t('Nie')}</span>
                     )}
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                      <Button asChild variant="ghost" size="icon-sm" aria-label={`Edytuj ${room.title}`}>
+                      <Button asChild variant="ghost" size="icon-sm" aria-label={t('Edytuj {title}', { title: room.title })}>
                         <Link to={`${base}/${room.id}`}><Pencil /></Link>
                       </Button>
                       {isAdmin && (
                         <ConfirmAction
-                          title={`Usunąć pokój „${room.title}”?`}
+                          title={t('Usunąć pokój „{title}”?', { title: room.title })}
                           description={<DeleteRoomDescription paths={room.paths} />}
-                          confirmLabel="Usuń pokój"
+                          confirmLabel={t('Usuń pokój')}
                           onConfirm={() => remove(room)}
                           trigger={
-                            <Button variant="ghost" size="icon-sm" aria-label={`Usuń ${room.title}`} className="text-muted-foreground hover:text-destructive">
+                            <Button variant="ghost" size="icon-sm" aria-label={t('Usuń {title}', { title: room.title })} className="text-muted-foreground hover:text-destructive">
                               <Trash2 />
                             </Button>
                           }

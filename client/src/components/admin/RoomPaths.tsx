@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -8,28 +9,28 @@ const titles = (paths: RoomPathDto[]) => paths.map((path) => path.title).join(',
 
 /** "w 1 opublikowanej ścieżce", "w 3 opublikowanych ścieżkach". */
 function inPaths(count: number, adjective: [string, string]) {
-  return count === 1 ? `1 ${adjective[0]} ścieżce` : `${count} ${adjective[1]} ścieżkach`;
+  return count === 1 ? t('1 {value} ścieżce', { value: adjective[0] }) : t('{count} {value} ścieżkach', { count, value: adjective[1] });
 }
 
 export function publishedPathsWarning(paths: RoomPathDto[]) {
   const published = paths.filter((path) => path.published);
   if (!published.length) return null;
-  return `Ten pokój jest w ${inPaths(published.length, ['opublikowanej', 'opublikowanych'])}: ${titles(published)}. Zmiany po zapisie są od razu widoczne.`;
+  return t('Ten pokój jest w {inPaths}: {titles}. Zmiany po zapisie są od razu widoczne.', { inPaths: inPaths(published.length, [t('opublikowanej'), t('opublikowanych')]), titles: titles(published) });
 }
 
 export function poolStatus(paths: RoomPathDto[], pathId: number | null) {
   const others = paths.filter((path) => path.id !== pathId);
-  if (!others.length) return { label: 'Nieprzypisany', title: undefined };
-  return { label: `W ${inPaths(others.length, ['innej', 'innych'])}`, title: titles(others) };
+  if (!others.length) return { label: t('Nieprzypisany'), title: undefined };
+  return { label: t('W {inPaths}', { inPaths: inPaths(others.length, [t('innej'), t('innych')]) }), title: titles(others) };
 }
 
 export function DeleteRoomDescription({ paths }: { paths: RoomPathDto[] }) {
   return (
     <>
-      Pokój, jego zadania, podpowiedzi, plik i postępy graczy zostaną trwale usunięte.
+      {t('Pokój, jego zadania, podpowiedzi, plik i postępy graczy zostaną trwale usunięte.')}
       {paths.length > 0 && (
         <span className="mt-3 block text-foreground">
-          {paths.length === 1 ? 'Zniknie ze ścieżki' : `Zniknie z ${paths.length} ${plural(paths.length, ['ścieżki', 'ścieżek', 'ścieżek'])}`}:
+          {paths.length === 1 ? t('Zniknie ze ścieżki') : t('Zniknie z {count} {noun}', { count: paths.length, noun: plural(paths.length, [t('ścieżki'), t('ścieżek'), t('ścieżek')]) })}:
           <span className="mt-1 block font-medium">{titles(paths)}</span>
         </span>
       )}
@@ -38,7 +39,7 @@ export function DeleteRoomDescription({ paths }: { paths: RoomPathDto[] }) {
 }
 
 export function RoomPathsCell({ paths }: { paths: RoomPathDto[] }) {
-  if (!paths.length) return <Badge variant="outline" className="text-muted-foreground">Bez ścieżki</Badge>;
+  if (!paths.length) return <Badge variant="outline" className="text-muted-foreground">{t('Bez ścieżki')}</Badge>;
   if (paths.length === 1) {
     return (
       <Link to={`/admin/paths/${paths[0].id}`} className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
@@ -46,7 +47,7 @@ export function RoomPathsCell({ paths }: { paths: RoomPathDto[] }) {
       </Link>
     );
   }
-  const count = `${paths.length} ${plural(paths.length, ['ścieżka', 'ścieżki', 'ścieżek'])}`;
+  const count = `${paths.length} ${plural(paths.length, [t('ścieżka'), t('ścieżki'), t('ścieżek')])}`;
   return (
     <TooltipProvider delayDuration={300}>
       <Tooltip>
@@ -57,7 +58,7 @@ export function RoomPathsCell({ paths }: { paths: RoomPathDto[] }) {
           </button>
         </TooltipTrigger>
         <TooltipContent>
-          <ul className="space-y-0.5">{paths.map((path) => <li key={path.id}>{path.title}{path.published ? '' : ' (szkic)'}</li>)}</ul>
+          <ul className="space-y-0.5">{paths.map((path) => <li key={path.id}>{path.title}{path.published ? '' : t(' (szkic)')}</li>)}</ul>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

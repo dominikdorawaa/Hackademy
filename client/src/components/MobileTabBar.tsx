@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, House, Storefront, Sword, Trophy } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
@@ -6,11 +7,11 @@ import { useRealtime } from '../context/RealtimeContext';
 import './MobileTabBar.css';
 
 const tabs: { to: string; label: string; icon: Icon }[] = [
-  { to: '/dashboard', label: 'Start', icon: House },
-  { to: '/learn', label: 'Ucz się', icon: BookOpen },
+  { to: '/dashboard', label: t('Start'), icon: House },
+  { to: '/learn', label: t('Ucz się'), icon: BookOpen },
   { to: '/arena', label: 'Arena', icon: Sword },
-  { to: '/ranking', label: 'Ranking', icon: Trophy },
-  { to: '/shop', label: 'Sklep', icon: Storefront },
+  { to: '/ranking', label: t('Ranking'), icon: Trophy },
+  { to: '/shop', label: t('Sklep'), icon: Storefront },
 ];
 
 const fullScreen = [/^\/welcome/, /^\/arena\/battle\//, /^\/learn\/ukos/, /^\/login/, /^\/register/];
@@ -28,7 +29,7 @@ export default function MobileTabBar() {
   const { state } = useRealtime();
   const current = tabs.findIndex(tab => within(pathname, tab.to));
   const waitingDuels = state?.challenges.length ?? 0;
-  return <nav className="mobile-tabbar" aria-label="Nawigacja na telefonie">
+  return <nav className="mobile-tabbar" aria-label={t('Nawigacja na telefonie')}>
     <div className="mobile-tabbar-dock" style={{ '--tab-index': current } as CSSProperties} data-current={current >= 0 || undefined}>
       <span className="mobile-tabbar-marker" aria-hidden="true" />
       {tabs.map((tab, index) => {
@@ -40,7 +41,7 @@ export default function MobileTabBar() {
             {tab.to === '/arena' && waitingDuels > 0 && <span className="mobile-tabbar-dot" aria-hidden="true" />}
           </span>
           <span className="mobile-tabbar-label">{tab.label}</span>
-          {tab.to === '/arena' && waitingDuels > 0 && <span className="sr-only">, czekające wyzwania: {waitingDuels}</span>}
+          {tab.to === '/arena' && waitingDuels > 0 && <span className="sr-only">{t(', czekające wyzwania: {waitingDuels}', { waitingDuels })}</span>}
         </Link>;
       })}
     </div>

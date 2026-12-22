@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { request } from './http';
 import { rateLimitText } from './rateLimit';
 import type { ChapterRequest, DifficultyLevel, PathAdminDetailDto, PathUnlockMode, RoomAdminDto, RoomPathDto, RoomTasksAdminDto, RoomTaskRequest, RoomWriteRequest } from '../types/api';
@@ -23,7 +24,7 @@ export async function contentRequest<T>(path: string, sessionKey: string | null,
     const limited = await rateLimitText(response);
     if (limited) throw new ContentError(limited);
     const body = await response.json();
-    throw new ContentError(body.message || body.detail || 'Nie udało się zapisać materiału.', body.fields ?? {});
+    throw new ContentError(body.message || body.detail || t('Nie udało się zapisać materiału.'), body.fields ?? {});
   }
   return response.json();
 }

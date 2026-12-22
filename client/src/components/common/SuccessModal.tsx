@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import React, { useEffect } from 'react';
 import './SuccessModal.css';
 import { PixelSprite, SPRITES } from '../PixelSprite';
@@ -22,16 +23,16 @@ const SuccessModal = ({ isOpen, onClose, points, message }: { isOpen: boolean; o
           <PixelSprite sprite={SPRITES.flag} scale={3} duration={900} />
         </div>
 
-        <h2 className="success-title">Gratulacje!</h2>
-        <p className="success-message">{message || "Ukończyłeś wyzwanie!"}</p>
+        <h2 className="success-title">{t('Gratulacje!')}</h2>
+        <p className="success-message">{message || t('Ukończyłeś wyzwanie!')}</p>
 
         <div className="points-display">
-          <span className="points-label">Zdobyte XP</span>
+          <span className="points-label">{t('Zdobyte XP')}</span>
           <div className="points-value">+{formatXp(points)}</div>
         </div>
 
         <button type="button" className="success-btn px-button px-button--primary" onClick={onClose}>
-          Kontynuuj
+          {t('Kontynuuj')}
         </button>
       </div>
     </div>

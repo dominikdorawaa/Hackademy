@@ -35,4 +35,10 @@ describe('Clerk authentication pages', () => {
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     expect(localStorage.getItem('token')).toBeNull();
   });
+  it.each([['/login', 'Wróć do gry.', 'clerk-sign-in'], ['/register', 'Zdobywaj flagi.', 'clerk-sign-up']])('shows the page content at %s before Clerk loads', (path, heading, form) => {
+    setClerkSession(null, false);
+    mount(path);
+    expect(screen.getByText(heading, { exact: false })).toBeInTheDocument();
+    expect(screen.queryByTestId(form)).toBeNull();
+  });
 });

@@ -1,11 +1,12 @@
+import { t } from '../../i18n';
 import '../../pages/Auth.css';
 import { Fragment } from 'react';
 import type { PropsWithChildren } from 'react';
 
 const points = [
-  { title: 'Ścieżki nauki', text: 'Pokoje CTF ułożone krok po kroku, od podstaw.' },
-  { title: 'Arena', text: 'Pojedynki na żywo i ranking Elo.' },
-  { title: 'Postępy', text: 'XP, poziomy i ranking ze znajomymi.' },
+  { title: t('Ścieżki nauki'), text: t('Pokoje CTF ułożone krok po kroku, od podstaw.') },
+  { title: 'Arena', text: t('Pojedynki na żywo i ranking Elo.') },
+  { title: t('Postępy'), text: t('XP, poziomy i ranking ze znajomymi.') },
 ];
 
 type AuthLayoutProps = PropsWithChildren<{ heading: string[]; lead: string }>;

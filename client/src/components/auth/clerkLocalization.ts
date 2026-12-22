@@ -110,3 +110,27 @@ export const clerkLocalization: ClerkLocalization = {
     protect_check_unsupported_environment: 'Ta przeglądarka nie obsługuje weryfikacji. Otwórz stronę w zwykłej przeglądarce.',
   },
 };
+
+/** Clerk is English by default, so only the texts that mention Hackademy are changed. */
+export const clerkEnglish: ClerkLocalization = {
+  locale: 'en-US',
+  signIn: {
+    start: {
+      title: 'Sign in',
+      titleCombined: 'Sign in',
+      subtitle: 'Welcome back to Hackademy.',
+      subtitleCombined: 'Welcome back to Hackademy.',
+    },
+    password: { title: 'Enter your password', subtitle: 'One more step and you\'re back in Hackademy.' },
+    emailCode: { title: 'Check your inbox', subtitle: 'Enter the code we sent to your email address.' },
+  },
+  signUp: {
+    start: {
+      title: 'Create an account',
+      titleCombined: 'Create an account',
+      subtitle: 'Start with your first room and earn XP.',
+      subtitleCombined: 'Start with your first room and earn XP.',
+    },
+    emailCode: { title: 'Confirm your email address', subtitle: 'Enter the code we sent to your inbox.' },
+  },
+};

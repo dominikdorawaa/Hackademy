@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, KeyboardEvent } from 'react';
@@ -40,7 +41,7 @@ export default function GuidedTour() {
   const [walk, setWalk] = useState<{ mood: 'walkFront' | 'walkSide' | 'walkBack'; flip: boolean; ms: number }>({ mood: 'walkFront', flip: false, ms: MIN_WALK_MS });
   const [shown, setShown] = useState<{ step: number; top: number; left: number } | null>(null);
   const [bubbleSize, setBubbleSize] = useState({ width: 380, height: 220 });
-  const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
+  const [viewport, setViewport] = useState(() => (typeof window === 'undefined' ? { width: 0, height: 0 } : { width: window.innerWidth, height: window.innerHeight }));
   const [saving, setSaving] = useState<'COMPLETED' | 'SKIPPED' | null>(null);
   const [error, setError] = useState(false);
   const bubble = useRef<HTMLDivElement>(null);
@@ -190,14 +191,14 @@ export default function GuidedTour() {
     <div className={`tour-bubble is-${place.mode}`} data-moving={walking} data-facing={walk.flip ? 'left' : 'right'} style={place.mode === 'float' && shown ? { top: shown.top, left: shown.left, '--walk': `${walk.ms}ms` } as CSSProperties : undefined} onKeyDown={keys}>
       <MascotBubble ref={bubble} id="tour" role="dialog" title={current.title} mood={walking && !reducedMotion ? walk.mood : 'talk'} still={reducedMotion}
         actions={<>
-          <span className="tour-progress">{current.page} · {pageIndex + 1} z {pageSteps.length}</span>
-          <button type="button" className="ud-btn ud-btn-small" onClick={() => go(-1)} disabled={step === 0 || !!saving}>Wstecz</button>
-          <button type="button" className="ud-btn ud-btn-solid ud-btn-small" onClick={next} disabled={!!saving} data-tour-primary>{saving === 'COMPLETED' ? 'Zapisuję…' : last ? 'Zakończ' : 'Dalej'}</button>
-          <button type="button" className="ud-btn ud-btn-small tour-skip" onClick={() => void finish('SKIPPED')} disabled={!!saving} data-tour-skip>{saving === 'SKIPPED' ? 'Zapisuję…' : 'Pomiń przewodnik'}</button>
+          <span className="tour-progress">{current.page} · {t('{part} z {total}', { part: pageIndex + 1, total: pageSteps.length })}</span>
+          <button type="button" className="ud-btn ud-btn-small" onClick={() => go(-1)} disabled={step === 0 || !!saving}>{t('Wstecz')}</button>
+          <button type="button" className="ud-btn ud-btn-solid ud-btn-small" onClick={next} disabled={!!saving} data-tour-primary>{saving === 'COMPLETED' ? t('Zapisuję…') : last ? t('Zakończ') : t('Dalej')}</button>
+          <button type="button" className="ud-btn ud-btn-small tour-skip" onClick={() => void finish('SKIPPED')} disabled={!!saving} data-tour-skip>{saving === 'SKIPPED' ? t('Zapisuję…') : t('Pomiń przewodnik')}</button>
         </>}>
         <p>{current.text}</p>
         <p className="tour-overall" aria-hidden="true"><span style={{ width: `${((step + 1) / TOUR_STEPS.length) * 100}%` }} /></p>
-        {error && <p className="tour-error" role="alert">Nie udało się zapisać przewodnika. Spróbuj ponownie.</p>}
+        {error && <p className="tour-error" role="alert">{t('Nie udało się zapisać przewodnika. Spróbuj ponownie.')}</p>}
       </MascotBubble>
     </div>
   </div>, document.body);

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useMemo } from 'react';
 import type { ImgHTMLAttributes } from 'react';
 import { useAvatarPortrait } from './arena/avatar/useAvatarAtlas';
@@ -13,7 +14,7 @@ export default function UserAvatar({ username, avatar, alt, style, premium = fal
   const custom = fromAvatarConfig(avatar) !== null;
   const config = useMemo(() => custom ? avatar! : toAvatarConfig(avatarFromUsername(username)), [custom, avatar, username]);
   const portrait = useAvatarPortrait(config);
-  const image = <img {...props} style={{ ...style, imageRendering: 'pixelated' }} src={portrait ?? placeholder(username)} alt={alt ?? `Avatar ${username}`}
+  const image = <img {...props} style={{ ...style, imageRendering: 'pixelated' }} src={portrait ?? placeholder(username)} alt={alt ?? t('Avatar {username}', { username })}
     data-avatar={portrait ? (custom ? 'custom' : 'generated') : 'loading'} />;
   if (!premium) return image;
   return <span className="avatar-crowned" data-premium="true">{image}<PremiumCrown /></span>;

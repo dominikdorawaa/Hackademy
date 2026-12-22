@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import ProfileIcon from './ProfileIcon';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -125,7 +126,7 @@ export default function ProfileEditor({ username, initial, badges, avatar, onSav
         const saved = await saveAvatar(posed, { sessionKey }, controller.signal);
         if (controller.signal.aborted) return;
         if (saved.status === 401) { onUnauthorized(); return; }
-        if (!saved.ok) { setError('Nie udało się zapisać pozy awatara. Pozostałe zmiany czekają w formularzu.'); return; }
+        if (!saved.ok) { setError(t('Nie udało się zapisać pozy awatara. Pozostałe zmiany czekają w formularzu.')); return; }
         setSavedAvatar(posed);
         saveLocalAvatar(fromAvatarConfig(posed)!);
         onAvatarSaved?.(posed);
@@ -136,7 +137,7 @@ export default function ProfileEditor({ username, initial, badges, avatar, onSav
       if (controller.signal.aborted) return;
       if (response.status === 401) { onUnauthorized(); return; }
       if (!response.ok) {
-        setError(response.status === 400 ? 'Sprawdź dane profilu: opis do 500 znaków oraz wyłącznie zdobyte odznaki.' : 'Nie udało się zapisać profilu. Spróbuj ponownie.');
+        setError(response.status === 400 ? t('Sprawdź dane profilu: opis do 500 znaków oraz wyłącznie zdobyte odznaki.') : t('Nie udało się zapisać profilu. Spróbuj ponownie.'));
         return;
       }
       const profile = await response.json();
@@ -145,7 +146,7 @@ export default function ProfileEditor({ username, initial, badges, avatar, onSav
       window.dispatchEvent(new CustomEvent(PROFILE_UPDATED, { detail: { username: current, ...profile } }));
       onClose();
     } catch {
-      if (!controller.signal.aborted) setError('Nie udało się połączyć z serwerem. Twoje zmiany pozostają w formularzu.');
+      if (!controller.signal.aborted) setError(t('Nie udało się połączyć z serwerem. Twoje zmiany pozostają w formularzu.'));
     } finally {
       if (pending.current === controller) pending.current = null;
       if (!controller.signal.aborted) setSaving(false);
@@ -155,41 +156,41 @@ export default function ProfileEditor({ username, initial, badges, avatar, onSav
   return <dialog ref={dialog} className="profile-editor" aria-labelledby={`${id}-title`}
     onCancel={event => { event.preventDefault(); requestClose(); }}>
     <header className="profile-editor-header">
-      <h2 id={`${id}-title`}>Edytuj profil</h2>
-      <Button variant="ghost" size="sm" disabled={saving} aria-label="Zamknij edycję profilu" onClick={() => requestClose()}><ProfileIcon kind="close" weight="bold" /></Button>
+      <h2 id={`${id}-title`}>{t('Edytuj profil')}</h2>
+      <Button variant="ghost" size="sm" disabled={saving} aria-label={t('Zamknij edycję profilu')} onClick={() => requestClose()}><ProfileIcon kind="close" weight="bold" /></Button>
     </header>
     <form onSubmit={event => void save(event)}>
       <fieldset disabled={saving} className="profile-editor-fields">
         <section aria-labelledby={`${id}-avatar`} className="profile-editor-avatar">
-          <div className="profile-editor-label-row"><h3 id={`${id}-avatar`}>Awatar</h3></div>
+          <div className="profile-editor-label-row"><h3 id={`${id}-avatar`}>{t('Awatar')}</h3></div>
           <div className="profile-pose-options" role="radiogroup" aria-labelledby={`${id}-avatar`}>{AVATAR_POSES.map(option =>
             <label key={option}><input type="radio" name={`${id}-pose`} value={option} checked={pose === option} onChange={() => setPose(option)} />
               <UserAvatar className="profile-pose-portrait" username={username} avatar={{ ...savedAvatar, pose: option }} alt="" />
               <span>{POSE_NAMES[option]}</span></label>)}</div>
-          <p className="profile-muted">Szybko zmień pozę portretu. Strój, fryzurę i kolory zmienisz w kreatorze awatara.</p>
+          <p className="profile-muted">{t('Szybko zmień pozę portretu. Strój, fryzurę i kolory zmienisz w kreatorze awatara.')}</p>
           {onOpenAvatarStudio && <Button type="button" variant="link" size="sm" className="profile-editor-studio" onClick={() => requestClose(true)}>
-            Zmień wygląd szczegółowo</Button>}
+            {t('Zmień wygląd szczegółowo')}</Button>}
         </section>
-        <div className="profile-editor-field"><label htmlFor={`${id}-username`}>Nazwa użytkownika</label>
+        <div className="profile-editor-field"><label htmlFor={`${id}-username`}>{t('Nazwa użytkownika')}</label>
           <input id={`${id}-username`} autoComplete="username" value={name} maxLength={USERNAME_MAX}
             aria-invalid={!!nameProblem} aria-describedby={`${id}-username-help`}
             onChange={event => { setName(event.target.value); setNameError(''); }} />
           <span id={`${id}-username-help`} className={nameProblem ? 'profile-error' : 'profile-muted'} role={nameProblem ? 'alert' : undefined}>
-            {nameProblem || 'Tak zobaczą Cię inni użytkownicy.'}</span></div>
-        <div className="profile-editor-field"><label htmlFor={`${id}-bio`}>O mnie</label>
-          <textarea id={`${id}-bio`} value={draft.bio} maxLength={500} rows={4} placeholder="Co Cię interesuje? Czego chcesz się nauczyć?"
+            {nameProblem || t('Tak zobaczą Cię inni użytkownicy.')}</span></div>
+        <div className="profile-editor-field"><label htmlFor={`${id}-bio`}>{t('O mnie')}</label>
+          <textarea id={`${id}-bio`} value={draft.bio} maxLength={500} rows={4} placeholder={t('Co Cię interesuje? Czego chcesz się nauczyć?')}
             aria-describedby={`${id}-bio-count`} onChange={event => setDraft({ ...draft, bio: event.target.value })} />
           <span id={`${id}-bio-count`} className="profile-field-count">{draft.bio.length}/500</span></div>
         <section aria-labelledby={`${id}-interests`}><div className="profile-editor-label-row">
-          <h3 id={`${id}-interests`}>Zainteresowania</h3><span className="profile-muted">{draft.interests.length}/5</span></div>
+          <h3 id={`${id}-interests`}>{t('Zainteresowania')}</h3><span className="profile-muted">{draft.interests.length}/5</span></div>
           <div className="profile-interest-options">{Object.entries(PROFILE_INTERESTS).map(([value, label]) =>
             <label key={value}><input type="checkbox" checked={draft.interests.includes(value)}
               disabled={!draft.interests.includes(value) && draft.interests.length >= 5}
               onChange={() => toggle('interests', value)} /><span>{label}</span></label>)}</div>
         </section>
         <section aria-labelledby={`${id}-badges`}><div className="profile-editor-label-row">
-          <h3 id={`${id}-badges`}>Odznaki w gablocie</h3><span className="profile-muted">{draft.featuredBadgeIds.length}/3</span></div>
-          <p className="profile-muted">Wybierz od zera do trzech odznak w kolejności wyświetlania. Brak wybranych odznak ukrywa gablotę.</p>
+          <h3 id={`${id}-badges`}>{t('Odznaki w gablocie')}</h3><span className="profile-muted">{draft.featuredBadgeIds.length}/3</span></div>
+          <p className="profile-muted">{t('Wybierz od zera do trzech odznak w kolejności wyświetlania. Brak wybranych odznak ukrywa gablotę.')}</p>
           {earned.length ? <>
             <div className="profile-badge-options">{earned.slice(badgePage * 6, badgePage * 6 + 6).map(badge =>
               <label key={badge.id}><input type="checkbox" checked={draft.featuredBadgeIds.includes(badge.id)}
@@ -199,17 +200,17 @@ export default function ProfileEditor({ username, initial, badges, avatar, onSav
                 {draft.featuredBadgeIds.includes(badge.id) && <small>{draft.featuredBadgeIds.indexOf(badge.id) + 1}</small>}
               </label>)}</div>
             {pages > 1 && <div className="profile-editor-pagination">
-              <Button type="button" size="sm" variant="outline" disabled={badgePage === 0} onClick={() => setBadgePage(badgePage - 1)}>Poprzednie odznaki</Button>
+              <Button type="button" size="sm" variant="outline" disabled={badgePage === 0} onClick={() => setBadgePage(badgePage - 1)}>{t('Poprzednie odznaki')}</Button>
               <span>{badgePage + 1}/{pages}</span>
-              <Button type="button" size="sm" variant="outline" disabled={badgePage + 1 >= pages} onClick={() => setBadgePage(badgePage + 1)}>Następne odznaki</Button>
+              <Button type="button" size="sm" variant="outline" disabled={badgePage + 1 >= pages} onClick={() => setBadgePage(badgePage + 1)}>{t('Następne odznaki')}</Button>
             </div>}
-          </> : <p className="profile-muted">Zdobyte odznaki pojawią się tutaj po pierwszych osiągnięciach.</p>}
+          </> : <p className="profile-muted">{t('Zdobyte odznaki pojawią się tutaj po pierwszych osiągnięciach.')}</p>}
         </section>
       </fieldset>
       <footer className="profile-editor-footer">
         {error && <p role="alert" className="profile-error">{error}</p>}
-        <Button type="button" variant="ghost" disabled={saving} onClick={() => requestClose()}>Anuluj</Button>
-        <Button type="submit" disabled={saving || invalid}>{saving ? 'Zapisywanie…' : 'Zapisz profil'}</Button>
+        <Button type="button" variant="ghost" disabled={saving} onClick={() => requestClose()}>{t('Anuluj')}</Button>
+        <Button type="submit" disabled={saving || invalid}>{saving ? t('Zapisywanie…') : t('Zapisz profil')}</Button>
       </footer>
     </form>
     {confirmDiscard && <dialog ref={discardDialog} className="profile-discard-confirmation" role="alertdialog"
@@ -223,11 +224,11 @@ export default function ProfileEditor({ username, initial, badges, avatar, onSav
         }
       }}
       onCancel={event => { event.preventDefault(); event.stopPropagation(); setConfirmDiscard(false); }}>
-      <h2 id={`${id}-discard-title`}>Niezapisane zmiany</h2>
-      <p id={`${id}-discard-description`}>{leaveToStudio ? 'Jeśli przejdziesz do kreatora awatara' : 'Jeśli zamkniesz edytor'}, wprowadzone zmiany zostaną odrzucone.</p>
+      <h2 id={`${id}-discard-title`}>{t('Niezapisane zmiany')}</h2>
+      <p id={`${id}-discard-description`}>{leaveToStudio ? t('Jeśli przejdziesz do kreatora awatara') : t('Jeśli zamkniesz edytor')}{t(', wprowadzone zmiany zostaną odrzucone.')}</p>
       <div className="profile-discard-actions">
-        <Button type="button" ref={continueButton} onClick={() => setConfirmDiscard(false)}>Kontynuuj edycję</Button>
-        <Button type="button" ref={discardButton} variant="outline" onClick={leaveToStudio ? onOpenAvatarStudio : onClose}>Odrzuć zmiany</Button>
+        <Button type="button" ref={continueButton} onClick={() => setConfirmDiscard(false)}>{t('Kontynuuj edycję')}</Button>
+        <Button type="button" ref={discardButton} variant="outline" onClick={leaveToStudio ? onOpenAvatarStudio : onClose}>{t('Odrzuć zmiany')}</Button>
       </div>
     </dialog>}
   </dialog>;

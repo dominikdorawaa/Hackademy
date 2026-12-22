@@ -1,10 +1,11 @@
+import { t } from '../../../i18n';
 import { AvatarSprite } from './AvatarSprite';
 import { AVATAR_ATLASES, RUN_FRAME_TIME, runFrames } from './fighters';
 import { DEFAULT_AVATAR, fromAvatarConfig } from './avatarModel';
 import { useAvatarAtlas } from './useAvatarAtlas';
 import type { AvatarConfig } from '../../../types/api';
 
-export function RunningAvatar({ avatar, reducedMotion = false, label = 'Biegnąca postać' }: { avatar?: AvatarConfig | null; reducedMotion?: boolean; label?: string }) {
+export function RunningAvatar({ avatar, reducedMotion = false, label = t('Biegnąca postać') }: { avatar?: AvatarConfig | null; reducedMotion?: boolean; label?: string }) {
   const look = fromAvatarConfig(avatar) ?? DEFAULT_AVATAR;
   const atlas = useAvatarAtlas(look);
   const source = AVATAR_ATLASES[look.outfit];

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { HURT_MS, IMPACT_MS, INTRO_EXIT_MS, KNOCKBACK_MS, ROUND_MS } from './battleView';
@@ -74,7 +75,7 @@ export function BattleReferee({ session, meId, serverNow, reducedMotion, finish,
     animation: reducedMotion ? undefined : `battle-referee-turn ${(TURN_FRAME + 1) * REFEREE_FRAME_MS}ms steps(${TURN_FRAME + 1}, jump-none) both`,
   } as CSSProperties;
   return <div className="battle-referee" style={frame} data-move={said ? 'turn' : move} data-toward={move === 'winner' ? call.toward : said?.toward} aria-hidden="true">
-    {move === 'start' && <p className="battle-referee-call">Walka!</p>}
+    {move === 'start' && <p className="battle-referee-call">{t('Walka!')}</p>}
     {said && <p key={said.key} className="battle-referee-call is-remark" data-tone={said.tone}>{said.text}</p>}
     {said ? <span key={`turn-${said.key}`} className="battle-referee-sprite" data-still={reducedMotion} style={turn} />
       : move === 'idle' ? <>
