@@ -1,4 +1,4 @@
-import { t } from '../../i18n';
+import { serverText, t } from '../../i18n';
 import ProfileIcon from './ProfileIcon';
 import { useEffect, useRef, useState } from 'react';
 import type { BadgeDto } from '../../types/api';
@@ -54,7 +54,7 @@ export default function ProfileBadges({ badges, own = true }: { badges: BadgeDto
     </div>
       {selected && <div className="profile-achievement-featured" aria-live="polite">
         <BadgeIcon badge={selected} />
-        <div><h3>{selected.name}</h3><p>{selected.description}</p>
+        <div><h3>{selected.name}</h3><p>{serverText(selected.description)}</p>
           <span className="profile-achievement-state" data-earned={selected.earned}><ProfileIcon kind={selected.earned ? 'earned' : 'lock'} /> {selected.earned ? t('Zdobyta') : t('Do zdobycia')}</span>
         </div>
       </div>}

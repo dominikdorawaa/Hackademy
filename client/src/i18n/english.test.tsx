@@ -46,6 +46,21 @@ describe('English version', () => {
     expect(row).toHaveTextContent('Mar');
   });
 
+  it('keeps player names that match interface texts', async () => {
+    const { t } = await import('./index');
+    const { opponentLabel } = await import('../components/arena/history/battleHistory');
+    expect(t('Skaner')).toBe('Scanner');
+    expect(opponentLabel('Skaner')).toBe('Skaner');
+    expect(opponentLabel('Usunięte konto')).toBe('Deleted account');
+  });
+
+  it('shows the description of a selected badge in English', async () => {
+    const { default: ProfileBadges } = await import('../components/profile/ProfileBadges');
+    const badge = { id: 1, name: 'Passa', description: 'Utrzymaj passę przez 3 dni', earned: false, earnedAt: null };
+    render(<ProfileBadges badges={[badge as never]} />);
+    expect(screen.getByText('Keep a streak for 3 days')).toBeInTheDocument();
+  });
+
   it('shows site navigation in English', async () => {
     const clerk = await import('../test/clerk');
     clerk.setClerkSession(null);

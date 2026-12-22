@@ -21,6 +21,8 @@ import type { AdminStatsDto, StatsRange } from '../../types/api';
 import { EmptyState, PageHeader, Section, StatusMessage } from '../../components/admin/AdminUi';
 import { errorText, numberFormat, plural } from '../../components/admin/adminFormat';
 
+const GROUPED_SLICES = new Set(['paths-other', 'paths-unassigned']);
+
 const ranges: StatsRange[] = [7, 30, 90];
 
 const series = [
@@ -114,7 +116,7 @@ export default function DashboardPage() {
     const total = source.reduce((sum, slice) => sum + slice.count, 0);
     return source.map((slice, index) => ({
       ...slice,
-      label: serverText(slice.label),
+      label: GROUPED_SLICES.has(slice.key) ? serverText(slice.label) : slice.label,
       slot: slots[index],
       share: total ? slice.count / total : 0,
     }));

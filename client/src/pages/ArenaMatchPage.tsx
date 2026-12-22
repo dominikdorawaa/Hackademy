@@ -1,4 +1,4 @@
-import { serverText, t } from '../i18n';
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -13,7 +13,7 @@ import { arenaCategoryLabel } from '../components/arena/arenaCategory';
 import { arenaDifficultyLabels } from '../components/arena/arenaDifficulty';
 import { ArenaLoader } from '../components/arena/ArenaLoader';
 import {
-  correctCount, finishLine, formatAnswerTime, formatBattleDate, formatDuration, leagueNote, resultLabel, resultTone,
+  correctCount, finishLine, formatAnswerTime, formatBattleDate, formatDuration, leagueNote, opponentLabel, resultLabel, resultTone,
 } from '../components/arena/history/battleHistory';
 import { formatEloChange, formatNumberPL } from '../lib/units';
 import type { ArenaQuestionDifficulty } from '../types/api';
@@ -89,13 +89,13 @@ function MatchView({ detail, me }: { detail: ArenaMatchDetail; me: Me | null }) 
         <div className="bh-sum-top">
           <p className="bh-sum-meta">{[formatBattleDate(summary.finishedAt), finish].filter(Boolean).join(' · ')}</p>
           <div className="bh-sum-verdict">
-            <h1 id="bh-sum-title"><span className={`bh-tone-${tone}`}>{resultLabel(summary.result)}</span> {t('z')} {serverText(summary.opponentName)}</h1>
+            <h1 id="bh-sum-title"><span className={`bh-tone-${tone}`}>{resultLabel(summary.result)}</span> {t('z')} {opponentLabel(summary.opponentName)}</h1>
             <span className={`bh-sum-elo bh-tone-${tone}`}>{formatEloChange(summary.eloChange)}</span>
           </div>
         </div>
         <div className="bh-duel">
           <Fighter side="me" name="Ty" username={myName} avatar={me?.avatar} league={myLeague} hp={hasHp ? detail.hp! : null} />
-          <Fighter side="rival" name={serverText(summary.opponentName)} username={summary.opponentName} avatar={summary.opponentAvatar} league={rivalLeague} hp={hasHp ? detail.opponentHp! : null} />
+          <Fighter side="rival" name={opponentLabel(summary.opponentName)} username={summary.opponentName} avatar={summary.opponentAvatar} league={rivalLeague} hp={hasHp ? detail.opponentHp! : null} />
         </div>
         <dl className="bh-stats">
           {rounds.length > 0 && <div><dt>{t('Dobre odpowiedzi')}</dt><dd>{correctCount(rounds, 'me')} : {correctCount(rounds, 'opponent')}</dd></div>}

@@ -83,3 +83,7 @@ export function leagueNote(eloBefore: number, eloChange: number): LeagueNote {
   const change = before === missing ? '' : t(' Przed bitwą brakowało {before}.', { before: formatElo(before) });
   return { kind: 'gap', league: next, text: t('Do ligi {name} brakuje Ci teraz {missing}.{change}', { name: next.name, missing: formatElo(missing), change }) };
 }
+
+const DELETED_PLAYER = 'Usunięte konto';
+
+export const opponentLabel = (name: string) => name === DELETED_PLAYER ? t(DELETED_PLAYER) : name;
