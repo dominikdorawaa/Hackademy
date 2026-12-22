@@ -1,14 +1,15 @@
+import { t } from '../../i18n';
 import type { ArenaQuestionCategory } from '../../types/api';
 
 export const arenaCategoryLabels: Record<ArenaQuestionCategory, string> = {
   WEB: 'Web',
-  SIECI: 'Sieci',
-  KRYPTOGRAFIA: 'Kryptografia',
+  SIECI: t('Sieci'),
+  KRYPTOGRAFIA: t('Kryptografia'),
   LINUX: 'Linux',
-  OGOLNE: 'Ogólne',
-  WINDOWS: 'Windows i Active Directory',
+  OGOLNE: t('Ogólne'),
+  WINDOWS: t('Windows i Active Directory'),
   BLUE_TEAM: 'Blue Team',
-  CHMURA: 'Chmura',
+  CHMURA: t('Chmura'),
 };
 
 export const arenaCategories = Object.keys(arenaCategoryLabels) as ArenaQuestionCategory[];

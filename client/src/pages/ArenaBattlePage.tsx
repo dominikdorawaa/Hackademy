@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BattleIntro, BattleIntroLoading } from '../components/arena/battle/BattleIntro';
@@ -103,15 +104,15 @@ export default function ArenaBattlePage() {
   if (!session || meId === null) {
     const failed = identityError === sessionKey && sessionKey !== null;
     return (
-      <RoomFrame label="Pojedynek na arenie" className="room-frame--panels battle-frame"
-        nav={{ back: { title: 'Arena', label: 'Arena', to: '/arena' }, title: 'Pojedynek' }}>
+      <RoomFrame label={t('Pojedynek na arenie')} className="room-frame--panels battle-frame"
+        nav={{ back: { title: 'Arena', label: 'Arena', to: '/arena' }, title: t('Pojedynek') }}>
         <div className="user-dashboard battle-page">
           <div className="battle-shell">
-            {missing ? <p role="status" className="ud-empty">Tej walki nie ma już na serwerze. Jeśli trwała podczas restartu serwera, została anulowana, a Elo się nie zmieniło.</p> : failed ? <>
-              <p role="alert" className="battle-error">Nie udało się pobrać Twojego konta. Walka trwa dalej. Spróbuj ponownie.</p>
-              <button type="button" className="ud-btn ud-btn-solid" onClick={() => { setIdentityError(null); setIdentityAttempt(attempt => attempt + 1); }}>Spróbuj ponownie</button>
-            </> : <BattleIntroLoading label="Wczytuję walkę" avatar={identity?.sessionKey === sessionKey ? identity.avatar : null} />}
-            <Link className="ud-link battle-loading-back" to="/arena">Wróć do Areny</Link>
+            {missing ? <p role="status" className="ud-empty">{t('Tej walki nie ma już na serwerze. Jeśli trwała podczas restartu serwera, została anulowana, a Elo się nie zmieniło.')}</p> : failed ? <>
+              <p role="alert" className="battle-error">{t('Nie udało się pobrać Twojego konta. Walka trwa dalej. Spróbuj ponownie.')}</p>
+              <button type="button" className="ud-btn ud-btn-solid" onClick={() => { setIdentityError(null); setIdentityAttempt(attempt => attempt + 1); }}>{t('Spróbuj ponownie')}</button>
+            </> : <BattleIntroLoading label={t('Wczytuję walkę')} avatar={identity?.sessionKey === sessionKey ? identity.avatar : null} />}
+            <Link className="ud-link battle-loading-back" to="/arena">{t('Wróć do Areny')}</Link>
           </div>
         </div>
       </RoomFrame>
@@ -143,7 +144,7 @@ export default function ArenaBattlePage() {
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         setPicked(previous => previous?.round === round ? null : previous);
-        setError({ round, message: body?.message ?? 'Nie udało się wysłać odpowiedzi.' });
+        setError({ round, message: body?.message ?? t('Nie udało się wysłać odpowiedzi.') });
         return;
       }
       const body = await response.json().catch(() => null);
@@ -152,7 +153,7 @@ export default function ArenaBattlePage() {
       if (Number.isInteger(damage) && damage >= 0) setVerdict({ game: session.id, round, damage });
     } catch {
       setPicked(previous => previous?.round === round ? null : previous);
-      setError({ round, message: 'Błąd sieci. Spróbuj jeszcze raz.' });
+      setError({ round, message: t('Błąd sieci. Spróbuj jeszcze raz.') });
     }
   };
 
@@ -162,42 +163,42 @@ export default function ArenaBattlePage() {
       const response = await arenaApi.sendReaction(session.id, reaction, headers);
       if (!response.ok) setReactionNotice(reactionRefusal(response.status, await response.json().catch(() => null)));
     } catch {
-      setReactionNotice('Błąd sieci. Spróbuj jeszcze raz.');
+      setReactionNotice(t('Błąd sieci. Spróbuj jeszcze raz.'));
     }
   };
 
   const surrender = async () => {
     setConfirmSurrender(false);
     const response = await arenaApi.surrender(session.id, headers).catch(() => null);
-    if (!response?.ok) setError({ round: null, message: 'Nie udało się poddać walki.' });
+    if (!response?.ok) setError({ round: null, message: t('Nie udało się poddać walki.') });
   };
 
   const next = finished
-    ? { label: 'Wróć do Areny', primary: true, onClick: () => navigate('/arena') }
+    ? { label: t('Wróć do Areny'), primary: true, onClick: () => navigate('/arena') }
     : confirmSurrender
-      ? { label: 'Tak, poddaję walkę', primary: true, onClick: () => void surrender() }
-      : { label: 'Poddaj walkę', onClick: () => setConfirmSurrender(true) };
+      ? { label: t('Tak, poddaję walkę'), primary: true, onClick: () => void surrender() }
+      : { label: t('Poddaj walkę'), onClick: () => setConfirmSurrender(true) };
 
   return (
     <RoomFrame
-      label="Pojedynek na arenie"
+      label={t('Pojedynek na arenie')}
       className="room-frame--panels battle-frame"
       nav={{
         back: finished
           ? { title: 'Arena', label: 'Arena', to: '/arena' }
-          : { title: 'Arena', label: 'Wyjdź z walki', onClick: () => setConfirmSurrender(true) },
-        title: `${me.username} vs ${rival.username}`,
+          : { title: 'Arena', label: t('Wyjdź z walki'), onClick: () => setConfirmSurrender(true) },
+        title: t('{username} vs {username2}', { username: me.username, username2: rival.username }),
         action: <BugReportButton className="room-nav-report" context={{ source: 'ARENA', gameId: session.id }} />,
       }}
       footer={
         <RoomFooterBar
-          title={finished ? undefined : confirmSurrender ? 'Poddanie oznacza porażkę.' : `Walka z ${rival.username}`}
-          back={confirmSurrender && !finished ? { label: 'Walczę dalej', onClick: () => setConfirmSurrender(false) }
-            : finished && result !== 'cancelled' ? { label: 'Zobacz przebieg', onClick: () => navigate(`/arena/history/game/${session.id}`) } : undefined}
+          title={finished ? undefined : confirmSurrender ? t('Poddanie oznacza porażkę.') : t('Walka z {username}', { username: rival.username })}
+          back={confirmSurrender && !finished ? { label: t('Walczę dalej'), onClick: () => setConfirmSurrender(false) }
+            : finished && result !== 'cancelled' ? { label: t('Zobacz przebieg'), onClick: () => navigate(`/arena/history/game/${session.id}`) } : undefined}
           next={next}
         />
       }>
-      <section className="room-pane battle-pane" aria-label="Pojedynek">
+      <section className="room-pane battle-pane" aria-label={t('Pojedynek')}>
         <div className="user-dashboard battle-page" data-still={reducedMotion} data-result={finished ? result : undefined}>
           <div className="battle-shell">
             <div className="battle-arena" data-paused={pause !== null} data-danger={!finished && me.hp > 0 && me.hp < LOW_HP}>
@@ -208,8 +209,8 @@ export default function ArenaBattlePage() {
                 strike={currentVerdict && currentVerdict.damage > 0 ? currentVerdict.damage : null} miss={currentVerdict?.damage === 0}
                 quickChat={{ onPick: reaction => void react(reaction), notice: reactionNotice }}>
                 <div className="battle-round">
-                  <p className="battle-round-label">Runda {session.round}/{session.totalRounds}</p>
-                  {!finished && <p className={`battle-timer${pause ? ' is-paused' : ''}`} role="timer" aria-label={session.phase === 'QUESTION' ? 'Czas na odpowiedź' : 'Następna runda za'}>{left}</p>}
+                  <p className="battle-round-label">{t('Runda {round}/{totalRounds}', { round: session.round, totalRounds: session.totalRounds })}</p>
+                  {!finished && <p className={`battle-timer${pause ? ' is-paused' : ''}`} role="timer" aria-label={session.phase === 'QUESTION' ? t('Czas na odpowiedź') : t('Następna runda za')}>{left}</p>}
                 </div>
               </BattleScene>
 
@@ -221,7 +222,7 @@ export default function ArenaBattlePage() {
                 <BattlePause pause={pause} me={me} rival={rival} />
               ) : reveal ? (
                 <section className="battle-card" aria-labelledby="battle-question">
-                  <p className="battle-card-meta">Wynik rundy {reveal.round}</p>
+                  <p className="battle-card-meta">{t('Wynik rundy {round}', { round: reveal.round })}</p>
                   <h1 id="battle-question" className="battle-question">{reveal.content}</h1>
                   <ol className="battle-answers is-reveal">
                     {reveal.answers.map((text, index) => {
@@ -232,9 +233,9 @@ export default function ArenaBattlePage() {
                         <li key={index} className={`battle-answer${correct ? ' is-correct' : ''}${mine && !correct ? ' is-wrong' : ''}`}>
                           <span className="battle-answer-letter">{LETTERS[index]}</span>
                           <span className="battle-answer-text">{text}</span>
-                          {correct && <span className="sr-only">Poprawna</span>}
+                          {correct && <span className="sr-only">{t('Poprawna')}</span>}
                           {(mine || theirs) && <span className="battle-pickers">
-                            {mine && <UserAvatar className="battle-picker is-me" username={me.username} avatar={me.avatar} alt="Ty" />}
+                            {mine && <UserAvatar className="battle-picker is-me" username={me.username} avatar={me.avatar} alt={t('Ty')} />}
                             {theirs && <UserAvatar className="battle-picker is-rival" username={rival.username} avatar={rival.avatar} alt={rival.username} />}
                           </span>}
                         </li>
@@ -247,7 +248,7 @@ export default function ArenaBattlePage() {
                 <section className="battle-card" aria-labelledby="battle-question">
                   <p className="battle-card-meta">{arenaCategoryLabel(session.question.category)}</p>
                   <h1 id="battle-question" className="battle-question">{session.question.content}</h1>
-                  <div className="battle-answers" role="group" aria-label="Odpowiedzi">
+                  <div className="battle-answers" role="group" aria-label={t('Odpowiedzi')}>
                     {session.question.answers.map((text, index) => (
                       <button key={index} type="button" className={`battle-answer${myPick === index ? ' is-picked' : ''}`}
                         data-verdict={myPick === index && currentVerdict ? (currentVerdict.damage > 0 ? 'hit' : 'miss') : undefined}
@@ -259,8 +260,8 @@ export default function ArenaBattlePage() {
                   </div>
                   <p className="battle-summary" role="status" aria-live="polite">
                     {answered || myPick !== null
-                      ? (rivalAnswered ? 'Oboje odpowiedzieliście. Za chwilę wynik rundy.' : 'Odpowiedź wysłana. Czekamy na rywala.')
-                      : (rivalAnswered ? 'Rywal już odpowiedział.' : 'Wybierz jedną odpowiedź.')}
+                      ? (rivalAnswered ? t('Oboje odpowiedzieliście. Za chwilę wynik rundy.') : t('Odpowiedź wysłana. Czekamy na rywala.'))
+                      : (rivalAnswered ? t('Rywal już odpowiedział.') : t('Wybierz jedną odpowiedź.'))}
                   </p>
                   {visibleError && <p role="alert" className="battle-error">{visibleError}</p>}
                 </section>

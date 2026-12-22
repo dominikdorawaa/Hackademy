@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Check } from 'lucide-react';
@@ -29,15 +30,15 @@ const LOOKS: Avatar[] = [
 const CHOSEN = LOOKS.length - 1;
 
 export const ACTS = [
-  { title: 'Tworzysz postać', text: 'Wybierasz strój, fryzurę i kolory.' },
-  { title: 'Zdobywasz nią XP', text: 'Ukończone pokoje dają punkty do kolejnego poziomu.' },
-  { title: 'Zbierasz odznaki', text: 'Za zadania, passę i znajomych. Pokażesz je w profilu.' },
+  { title: t('Tworzysz postać'), text: t('Wybierasz strój, fryzurę i kolory.') },
+  { title: t('Zdobywasz nią XP'), text: t('Ukończone pokoje dają punkty do kolejnego poziomu.') },
+  { title: t('Zbierasz odznaki'), text: t('Za zadania, passę i znajomych. Pokażesz je w profilu.') },
 ];
 
 export const BADGES: { name: string; text: string; icon: ProfileIconKind }[] = [
-  { name: 'Hello World', text: 'Pierwsze zadanie', icon: 'terminal' },
-  { name: 'Streak Novice', text: '3 dni z rzędu', icon: 'flame' },
-  { name: 'Social Butterfly', text: 'Pierwszy znajomy', icon: 'network' },
+  { name: 'Hello World', text: t('Pierwsze zadanie'), icon: 'terminal' },
+  { name: 'Streak Novice', text: t('3 dni z rzędu'), icon: 'flame' },
+  { name: 'Social Butterfly', text: t('Pierwszy znajomy'), icon: 'network' },
   { name: 'Script Kiddie', text: '100 XP', icon: 'code' },
 ];
 
@@ -81,7 +82,7 @@ export default function LandingSteps() {
   return (
     <section id="steps" className="landing-steps">
       <div className="hackademy-container">
-        <h2>Jak to działa?</h2>
+        <h2>{t('Jak to działa?')}</h2>
         <div ref={ref} className="landing-steps-screen">
           <div className="landing-steps-world" data-act={act} aria-hidden="true">
             {SCENES.map(scene => <div key={scene} className={`is-${scene}`} />)}
@@ -91,18 +92,18 @@ export default function LandingSteps() {
             {gain && <b key={gain}>{gain}</b>}
           </div>
           {flag && <div className="landing-steps-panel landing-steps-flag" data-state={flag} aria-hidden="true">
-            <p>{flag === 'accepted' ? 'Flaga przyjęta' : 'Wpisz flagę'}</p>
-            <div><span><i style={{ '--length': FLAG.length } as CSSProperties}>{FLAG}</i></span><b>{flag === 'accepted' ? <Check /> : 'Sprawdź'}</b></div>
+            <p>{flag === 'accepted' ? t('Flaga przyjęta') : t('Wpisz flagę')}</p>
+            <div><span><i style={{ '--length': FLAG.length } as CSSProperties}>{FLAG}</i></span><b>{flag === 'accepted' ? <Check /> : t('Sprawdź')}</b></div>
           </div>}
           {badges !== undefined && <div className="landing-steps-panel landing-steps-badges" aria-hidden="true">
-            <p>{earned ? <><strong>{earned.name}</strong><span>{earned.text}</span></> : <strong>Twoje odznaki</strong>}</p>
+            <p>{earned ? <><strong>{earned.name}</strong><span>{earned.text}</span></> : <strong>{t('Twoje odznaki')}</strong>}</p>
             <div>{BADGES.map((badge, index) => <i key={badge.name} data-icon={badge.icon} data-earned={index < badges || undefined} data-new={index === badges - 1 || undefined}>
               <ProfileIcon kind={index < badges ? badge.icon : 'lock'} />
             </i>)}</div>
           </div>}
           <div className="landing-steps-hud" aria-hidden="true">
-            <UserAvatar username="Ty" avatar={toAvatarConfig(LOOKS[look])} alt="" />
-            <div><span>Poziom {levelFromPoints(xp)}</span><span>{xp} XP</span><em><i style={{ transform: `scaleX(${(xp % 100) / 100})` }} /></em></div>
+            <UserAvatar username={t('Ty')} avatar={toAvatarConfig(LOOKS[look])} alt="" />
+            <div><span>{t('Poziom {level}', { level: levelFromPoints(xp) })}</span><span>{xp} XP</span><em><i style={{ transform: `scaleX(${(xp % 100) / 100})` }} /></em></div>
           </div>
           <ol className="landing-steps-acts">
             {ACTS.map((item, index) => <li key={item.title}>

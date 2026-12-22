@@ -1,11 +1,12 @@
+import { t } from '../../i18n';
 import type { BadgeDto } from '../../types/api';
 import { XP_UNIT, formatNumberPL } from '../../lib/units';
 
 const units = {
   POINTS: XP_UNIT,
-  STREAK: 'dni z rzędu',
-  SOLVED_COUNT: 'rozwiązanych pokoi',
-  FRIENDS_COUNT: 'znajomych',
+  STREAK: t('dni z rzędu'),
+  SOLVED_COUNT: t('rozwiązanych pokoi'),
+  FRIENDS_COUNT: t('znajomych'),
 };
 
 export default function BadgeProgress({ badge }: { badge: BadgeDto }) {
@@ -17,6 +18,6 @@ export default function BadgeProgress({ badge }: { badge: BadgeDto }) {
   return <div className="badge-goal-progress">
     <div><span>{formatNumberPL(current)} / {formatNumberPL(target)} {units[data.conditionType]}</span><span>{percent}%</span></div>
     <progress max={Math.max(1, target)} value={target === 0 ? 1 : current}
-      aria-label={`Postęp osiągnięcia: ${badge.name}`} />
+      aria-label={t('Postęp osiągnięcia: {name}', { name: badge.name })} />
   </div>;
 }

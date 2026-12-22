@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Lock } from 'lucide-react';
@@ -41,13 +42,13 @@ export function QuickChatMenu({ children, onPick, notice }: { children: ReactNod
   return (
     <div className="quick-chat" ref={root}>
       <button ref={trigger} type="button" className="quick-chat-trigger" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
-        aria-label="Szybkie reakcje" onClick={() => setOpen(value => !value)}
+        aria-label={t('Szybkie reakcje')} onClick={() => setOpen(value => !value)}
         onKeyDown={event => { if (event.key === 'ArrowDown' && !open) { event.preventDefault(); setOpen(true); } }}>
         {children}
         <span className="quick-chat-badge" aria-hidden="true">💬</span>
       </button>
       {open && (
-        <div id={menuId} className="quick-chat-menu" role="menu" aria-label="Szybkie reakcje" onKeyDown={navigate}>
+        <div id={menuId} className="quick-chat-menu" role="menu" aria-label={t('Szybkie reakcje')} onKeyDown={navigate}>
           {REACTION_GROUPS.map(group => (
             <div key={group.kind} className={`quick-chat-group is-${group.kind}`} role="group" aria-label={group.label}>
               <p className="quick-chat-group-label" aria-hidden="true">{group.label}</p>
@@ -57,7 +58,7 @@ export function QuickChatMenu({ children, onPick, notice }: { children: ReactNod
                   const locked = reactionLocked(shop, reaction.id);
                   return (
                     <button key={reaction.id} ref={element => { items.current[slot] = element; }} type="button" role="menuitem" tabIndex={-1}
-                      className="quick-chat-item" aria-label={locked ? `${reaction.name}, do kupienia w Sklepie` : reaction.name}
+                      className="quick-chat-item" aria-label={locked ? t('{name}, do kupienia w Sklepie', { name: reaction.name }) : reaction.name}
                       aria-disabled={locked || undefined} data-locked={locked || undefined} onClick={() => { if (!locked) pick(reaction.id); }}>
                       {reaction.sprite ? <PixelSprite sprite={reaction.sprite} duration={reaction.sprite.frames * 110} /> : reaction.text}
                       {locked && <Lock className="quick-chat-lock" size={12} aria-hidden="true" />}

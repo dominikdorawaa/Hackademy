@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ReactNode } from 'react';
 import UserAvatar from './UserAvatar';
 import type { AvatarConfig } from '../types/api';
@@ -21,18 +22,18 @@ export default function InvitationCard({ kind, actor, avatar, elo, ownName, ownA
   return <div className="invite-card" data-kind={kind}>
     {challenge
       ? <div className="invite-duel">
-        <Fighter name={actor} avatar={avatar} elo={elo} label={`Elo ${actor}`} />
-        <span className="invite-versus" aria-hidden="true">VS</span>
-        <Fighter name={ownName ?? 'Ty'} avatar={ownAvatar} elo={ownElo} label="Twoje Elo" own />
+        <Fighter name={actor} avatar={avatar} elo={elo} label={t('Elo {actor}', { actor })} />
+        <span className="invite-versus" aria-hidden="true">{t('VS')}</span>
+        <Fighter name={ownName ?? t('Ty')} avatar={ownAvatar} elo={ownElo} label={t('Twoje Elo')} own />
       </div>
       : <UserAvatar className="invite-portrait" username={actor} avatar={avatar} alt="" />}
     <div className="invite-copy">
       <p className="invite-line"><strong className="invite-name">{actor}</strong>
-        <span>{challenge ? 'wyzywa Cię na pojedynek' : 'chce dodać Cię do znajomych'}</span></p>
-      {failed && <p className="invite-error" role="alert">Nie udało się. Spróbuj ponownie albo użyj dzwonka.</p>}
+        <span>{challenge ? t('wyzywa Cię na pojedynek') : t('chce dodać Cię do znajomych')}</span></p>
+      {failed && <p className="invite-error" role="alert">{t('Nie udało się. Spróbuj ponownie albo użyj dzwonka.')}</p>}
       <div className="invite-actions">
-        <button type="button" className="invite-accept" disabled={busy} onClick={onAccept}>{challenge ? 'Przyjmij pojedynek' : 'Akceptuj'}</button>
-        <button type="button" className="invite-reject" disabled={busy} onClick={onReject}>Odrzuć</button>
+        <button type="button" className="invite-accept" disabled={busy} onClick={onAccept}>{challenge ? t('Przyjmij pojedynek') : t('Akceptuj')}</button>
+        <button type="button" className="invite-reject" disabled={busy} onClick={onReject}>{t('Odrzuć')}</button>
       </div>
     </div>
     {children}

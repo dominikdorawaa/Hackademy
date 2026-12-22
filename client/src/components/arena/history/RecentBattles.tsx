@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as arenaApi from '../../../services/arenaApi';
@@ -24,8 +25,8 @@ export function RecentBattles({ sessionKey, refreshKey }: { sessionKey: string |
   return (
     <section className="ud-panel bh-recent" aria-labelledby="arena-battles-title">
       <div className="ud-section-head">
-        <h2 id="arena-battles-title">Ostatnie bitwy</h2>
-        {state.status === 'ready' && state.items.length > 0 && <Link className="ud-link" to="/arena/history">Cała historia</Link>}
+        <h2 id="arena-battles-title">{t('Ostatnie bitwy')}</h2>
+        {state.status === 'ready' && state.items.length > 0 && <Link className="ud-link" to="/arena/history">{t('Cała historia')}</Link>}
       </div>
       {state.status === 'loading' ? (
         <FriendRowsSkeleton rows={3} />

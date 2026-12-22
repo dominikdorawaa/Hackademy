@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -54,14 +55,14 @@ const ONLINE_EVENT_PREFIX = 'online:';
 const ACCEPTED_EVENT_PREFIX = 'accepted:';
 
 export function describeFriendsOnline(usernames: string[]) {
-  if (usernames.length === 1) return `${usernames[0]} jest online`;
-  if (usernames.length === 2) return `${usernames[0]} i ${usernames[1]} są online`;
-  return `${usernames[0]} i ${usernames.length - 1} innych znajomych są online`;
+  if (usernames.length === 1) return t('{value} jest online', { value: usernames[0] });
+  if (usernames.length === 2) return t('{value} i {value2} są online', { value: usernames[0], value2: usernames[1] });
+  return t('{value} i {value2} innych znajomych są online', { value: usernames[0], value2: usernames.length - 1 });
 }
 
 export function describeInvitations(count: number) {
   const few = count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14);
-  return `Masz ${count} ${few ? 'nowe zaproszenia' : 'nowych zaproszeń'}. Znajdziesz je w dzwonku`;
+  return t('Masz {count} {value}. Znajdziesz je w dzwonku', { count, value: few ? t('nowe zaproszenia') : t('nowych zaproszeń') });
 }
 
 function currentAvatar(toast: Toast, state: RealtimeState | null) {
@@ -158,16 +159,16 @@ export default function RealtimeNotifications() {
     }
     const events: Alert[] = [
       ...state.friendRequests.map(request => ({ id: `friend:${request.id}`, category: 'friendRequests' as const,
-        title: 'Zaproszenie do znajomych', body: `${request.requesterUsername} chce dodać Cię do znajomych.`,
+        title: t('Zaproszenie do znajomych'), body: t('{requesterUsername} chce dodać Cię do znajomych.', { requesterUsername: request.requesterUsername }),
         actor: request.requesterUsername, targetId: request.id, avatar: request.avatar })),
       ...state.challenges.map(challenge => ({ id: `challenge:${challenge.id}`, category: 'challenges' as const,
-        title: 'Wyzwanie w Arenie', body: `${challenge.challengerUsername} zaprasza Cię do pojedynku.`,
+        title: t('Wyzwanie w Arenie'), body: t('{challengerUsername} zaprasza Cię do pojedynku.', { challengerUsername: challenge.challengerUsername }),
         actor: challenge.challengerUsername, targetId: challenge.id, avatar: challenge.challengerAvatar,
         elo: challenge.challengerElo, ownElo: challenge.targetElo })),
       ...(state.gameSession?.status === 'ACTIVE' ? [{ id: `match:${state.gameSession.id}`,
-        category: 'matchFound' as const, title: 'Mecz jest gotowy', body: 'Znaleźliśmy przeciwnika. Twój pojedynek zaraz się rozpocznie.' }] : []),
+        category: 'matchFound' as const, title: t('Mecz jest gotowy'), body: t('Znaleźliśmy przeciwnika. Twój pojedynek zaraz się rozpocznie.') }] : []),
       ...state.friends.filter(friend => friend.online).map(friend => ({ id: `${ONLINE_EVENT_PREFIX}${friend.id}`,
-        category: 'friendOnline' as const, title: 'Znajomy online', body: `${friend.username} jest online.`,
+        category: 'friendOnline' as const, title: t('Znajomy online'), body: t('{username} jest online.', { username: friend.username }),
         friendId: friend.id, username: friend.username })),
     ];
     const offlineFriends = new Set(state.friends.filter(friend => !friend.online).map(friend => friend.id));
@@ -190,7 +191,7 @@ export default function RealtimeNotifications() {
     history.ids.forEach(id => { if (id.startsWith(ONLINE_EVENT_PREFIX) && !activeIds.has(id)) history.ids.delete(id); });
     state.friends.filter(friend => !history.friends.has(friend.id) && !history.requesters.has(friend.username)).forEach(friend =>
       history.pending.set(`${ACCEPTED_EVENT_PREFIX}${friend.id}`, { id: `${ACCEPTED_EVENT_PREFIX}${friend.id}`, category: 'friendRequests',
-        title: 'Zaproszenie przyjęte', body: `${friend.username} przyjmuje Twoje zaproszenie do znajomych.` }));
+        title: t('Zaproszenie przyjęte'), body: t('{username} przyjmuje Twoje zaproszenie do znajomych.', { username: friend.username }) }));
     history.friends = friends;
     history.requesters = requesters;
     if (!loaded) return;
@@ -200,7 +201,7 @@ export default function RealtimeNotifications() {
       history.expired = new Set(state.expiredChallenges.map(challenge => challenge.id));
       history.staleState = null;
     }
-    if (preferences.challenges) expired.forEach(challenge => showToast(`Wyzwanie dla ${challenge.targetUsername} wygasło bez odpowiedzi.`));
+    if (preferences.challenges) expired.forEach(challenge => showToast(t('Wyzwanie dla {targetUsername} wygasło bez odpowiedzi.', { targetUsername: challenge.targetUsername })));
     const now = Date.now();
     const eligible = [...history.pending.values()].filter(event => preferences[event.category]
       && (event.friendId === undefined || now - (lastOnlineToast.current.get(event.friendId) ?? -Infinity) >= ONLINE_TOAST_COOLDOWN_MS));
@@ -225,7 +226,7 @@ export default function RealtimeNotifications() {
       && 'Notification' in window && Notification.permission === 'granted') {
       const notifications = [...eligible.filter(event => event.friendId === undefined),
         ...(onlineSummary ? [{ id: `${ONLINE_EVENT_PREFIX}${online.map(event => event.friendId).join(',')}`,
-          title: online.length === 1 ? 'Znajomy online' : 'Znajomi online', body: `${onlineSummary}.` }] : [])];
+          title: online.length === 1 ? t('Znajomy online') : t('Znajomi online'), body: `${onlineSummary}.` }] : [])];
       notifications.forEach(event => {
         try {
           const notification = new Notification(event.title, { body: event.body, tag: event.id });
@@ -262,7 +263,7 @@ export default function RealtimeNotifications() {
     {toasts.map(toast => {
       const invitation = toast.kind === 'friend' || toast.kind === 'challenge';
       return <div key={toast.id} className="realtime-toast" data-toast-id={toast.id} data-kind={toast.kind} data-paused={toast.paused || toast.busy || undefined}
-        aria-label={invitation ? (toast.kind === 'friend' ? 'Zaproszenie do znajomych' : 'Wyzwanie w Arenie') : undefined}
+        aria-label={invitation ? (toast.kind === 'friend' ? t('Zaproszenie do znajomych') : t('Wyzwanie w Arenie')) : undefined}
         role={invitation ? 'group' : undefined}
         style={{ '--toast-duration': `${toast.duration}ms` } as CSSProperties}
         onMouseEnter={() => pause(toast.id)} onFocus={() => pause(toast.id)}
@@ -278,7 +279,7 @@ export default function RealtimeNotifications() {
               : <span className="realtime-toast-dot" aria-hidden="true" />}
             <span>{toast.text}</span>
           </>}
-        <button type="button" className="realtime-toast-close" aria-label="Zamknij powiadomienie"
+        <button type="button" className="realtime-toast-close" aria-label={t('Zamknij powiadomienie')}
           onClick={() => dismiss(toast.id)}>
           <i className="fas fa-times" aria-hidden="true"></i>
         </button>

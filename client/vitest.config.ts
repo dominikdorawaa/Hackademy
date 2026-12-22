@@ -17,6 +17,7 @@ export default mergeConfig(viteConfig, defineConfig({
         'src/test/**',
         'src/types/**',
         'src/main.tsx',
+        'src/firstPaintEntry.ts',
         'src/components/ui/**',
         'src/components/Hero.tsx',
         'src/components/HowItWorks.tsx',

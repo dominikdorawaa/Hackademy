@@ -41,7 +41,7 @@ Samodzielny sprawdzian bez podpowiedzi w osobnym pokoju na końcu całej ścież
 
 ## Shop
 
-- **Bajt (Byte):** the in-app currency. Code may still call it `coins` (`CoinPackage`, `top_up_orders.coins`); the UI always says Bajt, Bajty or Bajtów.
+- **Bajt (Byte):** the in-app currency. Code may still call it `coins` (`CoinPackage`, `top_up_orders.coins`); the Polish UI always says Bajt, Bajty or Bajtów, the English UI says Byte or Bytes.
 - **Wallet:** a user's Bajt balance. It never goes below zero and every change is written to the transaction history.
 - **Shop item:** a paid dance, outfit or quick chat line. A user owns it after one purchase and owns it forever.
 - **Top-up:** an order that turns real money into Bajty through a payment provider. Without a configured provider top-ups are off.

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { ArenaQuestionAdmin, ArenaQuestionCategory, ArenaQuestionDifficulty, ArenaQuestionRequest } from '../../types/api';
 import type { FieldErrors } from '../../components/admin/ContentFields';
 import { arenaDifficulties, arenaDifficultyLabels } from '../../components/arena/arenaDifficulty';
@@ -27,25 +28,25 @@ export function formFor(question?: ArenaQuestionAdmin | null): QuestionForm {
 
 function answerProblem(answer: string, missing: string) {
   if (!answer.trim()) return missing;
-  if (answer.length > ANSWER_LIMIT) return `Odpowiedź może mieć najwyżej ${ANSWER_LIMIT} znaków.`;
+  if (answer.length > ANSWER_LIMIT) return t('Odpowiedź może mieć najwyżej {ANSWER_LIMIT} znaków.', { ANSWER_LIMIT });
   return undefined;
 }
 
 export function validateQuestion(form: QuestionForm): FieldErrors {
   const errors: FieldErrors = {};
-  if (!form.content.trim()) errors.content = 'Treść pytania jest wymagana.';
-  else if (form.content.length > CONTENT_LIMIT) errors.content = `Treść pytania może mieć najwyżej ${CONTENT_LIMIT} znaków.`;
-  const correct = answerProblem(form.correctAnswer, 'Poprawna odpowiedź jest wymagana.');
+  if (!form.content.trim()) errors.content = t('Treść pytania jest wymagana.');
+  else if (form.content.length > CONTENT_LIMIT) errors.content = t('Treść pytania może mieć najwyżej {CONTENT_LIMIT} znaków.', { CONTENT_LIMIT });
+  const correct = answerProblem(form.correctAnswer, t('Poprawna odpowiedź jest wymagana.'));
   if (correct) errors.correctAnswer = correct;
   form.wrongAnswers.forEach((answer, index) => {
-    const problem = answerProblem(answer, 'Ta odpowiedź jest wymagana.');
+    const problem = answerProblem(answer, t('Ta odpowiedź jest wymagana.'));
     if (problem) errors[`wrong-${index}`] = problem;
   });
   const all = [form.correctAnswer, ...form.wrongAnswers];
   const filled = all.map((answer) => answer.trim().toLowerCase()).filter(Boolean);
-  if (filled.length === all.length && new Set(filled).size !== filled.length) errors.answers = 'Odpowiedzi muszą się od siebie różnić.';
-  if (!form.category) errors.category = 'Wybierz kategorię.';
-  if (!form.difficulty) errors.difficulty = 'Wybierz trudność.';
+  if (filled.length === all.length && new Set(filled).size !== filled.length) errors.answers = t('Odpowiedzi muszą się od siebie różnić.');
+  if (!form.category) errors.category = t('Wybierz kategorię.');
+  if (!form.difficulty) errors.difficulty = t('Wybierz trudność.');
   return errors;
 }
 

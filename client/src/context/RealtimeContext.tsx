@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useMemo } from 'react';
 import type { PropsWithChildren } from 'react';
 import { useAuth } from './AuthContext';
@@ -56,7 +57,7 @@ export function RealtimeProvider({ children }: PropsWithChildren) {
         } catch {
           if (!disposed && !currentController.signal.aborted && ready) {
             setSession(previous => ({ sessionKey, state: previous.sessionKey === sessionKey ? previous.state : null,
-              connected: ready, error: 'Nie udało się pobrać danych. Spróbuj ponownie.' }));
+              connected: ready, error: t('Nie udało się pobrać danych. Spróbuj ponownie.') }));
             if (failures < 5) {
               failures += 1;
               retry = setTimeout(() => { void sync(); }, Math.min(1000 * 2 ** failures, 30000));

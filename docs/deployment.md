@@ -129,6 +129,33 @@ Przy awarii po wdrożeniu najpierw cofnij zmianę przez revert PR-a na `main`; w
 
 Integracja Clerka wymaga przeprowadzenia [procedury migracji kont](clerk-migration.md) przed wdrożeniem. Build Cloudflare Pages otrzymuje produkcyjny `VITE_CLERK_PUBLISHABLE_KEY` ze zmiennej repozytorium GitHub. Klucz sekretny służy wyłącznie do importu; zwykła obsługa API weryfikuje JWT przez JWKS.
 
+## Języki i strony publiczne
+
+Polska wersja jest pod adresami bez prefiksu, angielska pod `/en` (`/ranking` i `/en/ranking`). Adres z `/en` zawsze pokazuje angielski. Adres bez prefiksu pokazuje polski, chyba że odwiedzający wybrał angielski przełącznikiem (`app-language` w `localStorage`) albo jeszcze nie wybierał, a przeglądarka woli angielski. Wtedy JavaScript przenosi go na `/en`. Robotów wyszukiwarek nie przenosimy, a serwer nie zależy od `Accept-Language`, więc obie wersje da się zaindeksować.
+
+`npm run build` po `vite build` uruchamia `client/build/prerender.mjs`, który zapisuje w `dist`:
+
+| Plik | Zawartość |
+| --- | --- |
+| `index.html`, `ranking.html`, `en.html`, `en/ranking.html` itd. | gotowa treść strony publicznej w danym języku, `lang`, tytuł, opis, canonical, hreflang i Open Graph |
+| `app.html` | pusta powłoka z `noindex` dla stron aplikacji |
+| `404.html` | ta sama powłoka; Pages podaje ją ze statusem 404 dla nieznanych adresów |
+| `sitemap.xml` | wszystkie strony publiczne w obu językach |
+
+Lista stron publicznych, ich tytuły i opisy są w `client/src/lib/seo.ts` (`PUBLIC_PAGES`). Każda nowa trasa aplikacji potrzebuje wpisu w `client/public/_redirects` dla obu języków (`/trasa /app 200` i `/en/trasa /app 200`), inaczej Pages zwróci 404 po odświeżeniu strony. Sprawdza to `client/tests/pages-config.test.mjs`. Lokalne sprawdzenie: `npm run build` i `npx wrangler pages dev dist` w `client`.
+
+### Google Search Console
+
+Te kroki wykonuje właściciel domeny na swoim koncie, po wdrożeniu:
+
+1. W [Search Console](https://search.google.com/search-console) dodaj usługę typu „Domena” dla `hackademy.app` i dopisz podany rekord TXT w DNS Cloudflare.
+2. W „Mapy witryn” wyślij `https://hackademy.app/sitemap.xml` i sprawdź, czy ma stan „Sukces” i 12 adresów.
+3. W „Sprawdzanie adresu URL” sprawdź `https://hackademy.app/` i `https://hackademy.app/en`. Uruchom „Testuj aktywny URL”: strona ma być dostępna do indeksowania, a canonical ma wskazywać na nią samą. Potem wybierz „Poproś o zindeksowanie”.
+4. Po kilku dniach w raporcie „Strony” sprawdź, czy strony `/en` są zindeksowane i czy żadnej strony publicznej nie blokuje `robots.txt` lub `noindex`.
+5. W raporcie „Skuteczność” porównaj strony z `/en` i bez prefiksu w podziale na kraje.
+
+Tagi hreflang są dla Google wskazówką, więc o wersji pokazanej w wynikach decyduje wyszukiwarka.
+
 ## Ochrona API przez Cloudflare
 
 Konfiguracja strefy jest w `tools/cloudflare/` (#131): `rules.mjs` opisuje reguły, a `apply.mjs` zapisuje je w Cloudflare. Skrypt nadpisuje w całości tylko fazy `http_request_late_transform`, `http_request_cache_settings`, `http_config_settings` i `http_ratelimit` oraz ustawienie `min_tls_version`. Reguł przekierowań (`api https`, `www to apex`) i reguł zarządzanych nie zmienia. Przed zapisem odczytuje fazy i przerywa, jeśli znajdzie regułę dodaną poza skryptem (bez prefiksu `hackademy_` w `ref`), chyba że podano `--force`. Taką regułę trzeba najpierw przenieść do `rules.mjs`.
@@ -140,11 +167,11 @@ Dla usuniętego `/api/auth` nie ma i nie dodajemy żadnej reguły. Logowanie obs
 | Ruch | Zasada |
 | --- | --- |
 | `/static/*` na Pages | `public, max-age=31536000, immutable`; nazwy plików zawierają skrót treści |
-| brakujący plik pod `/static/*` | `404` z `no-store`, bez `index.html` |
+| brakujący plik pod `/static/*` | `404` z `no-store`, bez strony HTML |
 | HTML, głębokie linki SPA, favikony, logotypy, `/assets/*`, `robots.txt`, `sitemap.xml`, `/prototypes/runtime/*` | `public, max-age=0, must-revalidate`; przeglądarka sprawdza ETag przy każdym wejściu, więc po wdrożeniu dostaje nowe pliki |
 | `api.hackademy.app` | reguła cache `cache: false`; odpowiedzi nigdy nie trafiają do cache Cloudflare |
 
-- `/static/*` obsługuje Pages Function `client/functions/static/[[path]].js` (#251). Bez niej fallback SPA z `_redirects` podawał `index.html` ze statusem 200 pod adresem brakującego chunka, a przeglądarka zapisywała go z `immutable` na rok. Funkcja pobiera plik przez `env.ASSETS`, istniejącemu ustawia `immutable`, a zamiast `index.html` lub 404 zwraca `404` z `Cache-Control: no-store`. Wrangler generuje `_routes.json` tylko dla `/static/*`, więc pozostałe adresy nie wywołują funkcji. Każde pobranie chunka, którego przeglądarka nie ma w cache, liczy się do darmowego limitu 100 000 wywołań Workers na dobę. Lokalnie: `npm run build` i `npx wrangler pages dev dist` w `client`.
+- `/static/*` obsługuje Pages Function `client/functions/static/[[path]].js` (#251). Bez niej pod adresem brakującego chunka przeglądarka dostałaby stronę HTML i zapisała ją z `immutable` na rok. Funkcja pobiera plik przez `env.ASSETS`, istniejącemu ustawia `immutable`, a zamiast strony HTML lub 404 zwraca `404` z `Cache-Control: no-store`. Wrangler generuje `_routes.json` tylko dla `/static/*`, więc pozostałe adresy nie wywołują funkcji. Każde pobranie chunka, którego przeglądarka nie ma w cache, liczy się do darmowego limitu 100 000 wywołań Workers na dobę. Lokalnie: `npm run build` i `npx wrangler pages dev dist` w `client`.
 - `_headers` ustawia tylko politykę `/static/*`. Pozostałe pliki dostają domyślny nagłówek Pages `public, max-age=0, must-revalidate` razem z ETag i `X-Content-Type-Options: nosniff`. Treść `_headers` sprawdza test `client/tests/pages-config.test.mjs`.
 - Strefa ma Browser Cache TTL 4 h, które może podnieść `max-age=0` plików statycznych. Reguła cache dla `hackademy.app` ustawia `browser_ttl: respect_origin`, żeby obowiązywały nagłówki z Pages.
 - Strefa ma poziom cache aggressive, więc bez reguły Cloudflare mógłby zapisać odpowiedź API, której adres kończy się rozszerzeniem z domyślnej listy, np. plik VPN albo chroniony plik pokoju, i podać ją innemu użytkownikowi. `cache: false` wyłącza cache całej domeny API niezależnie od nagłówków backendu (`Cache-Control: no-store`). WebSocket i SockJS (`/ws`) zawsze trafiają do backendu.

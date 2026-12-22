@@ -1,0 +1,15 @@
+export const seo = {
+  'Hackademy - Zdobywaj flagi. Ucz się. Rywalizuj.': 'Hackademy - Capture flags. Learn. Compete.',
+  'Hackademy to polska platforma do nauki cyberbezpieczeństwa: ćwicz na praktycznych zadaniach CTF, zdobywaj flagi i rywalizuj w rankingu.': 'Hackademy is a Polish platform for learning cybersecurity: practice on hands-on CTF tasks, capture flags and compete in the ranking.',
+  'Ranking graczy - Hackademy': 'Player ranking - Hackademy',
+  'Najlepsi gracze Hackademy według XP z nauki i Elo z pojedynków na Arenie. Sprawdź, kto prowadzi, i dołącz do rywalizacji.': 'The best Hackademy players by XP from learning and Elo from Arena duels. See who is in the lead and join the competition.',
+  'Załóż konto - Hackademy': 'Create an account - Hackademy',
+  'Załóż darmowe konto w Hackademy i ucz się cyberbezpieczeństwa krok po kroku: ścieżki nauki, zadania CTF i pojedynki na Arenie.': 'Create a free Hackademy account and learn cybersecurity step by step: learning paths, CTF tasks and Arena duels.',
+  'Zaloguj się - Hackademy': 'Sign in - Hackademy',
+  'Zaloguj się do Hackademy i wróć do swojej ścieżki nauki, zadań CTF i pojedynków na Arenie.': 'Sign in to Hackademy and return to your learning path, CTF tasks and Arena duels.',
+  'Regulamin - Hackademy': 'Terms of service - Hackademy',
+  'Zasady korzystania z Hackademy: konto, materiały edukacyjne, etyczne korzystanie z wiedzy i uczciwa rywalizacja.': 'The rules for using Hackademy: accounts, educational materials, ethical use of knowledge and fair competition.',
+  'Polityka prywatności - Hackademy': 'Privacy policy - Hackademy',
+  'Jakie dane zbiera Hackademy, po co je przetwarzamy, komu je powierzamy i jakie masz prawa.': 'What data Hackademy collects, why we process it, who we entrust it to and what rights you have.',
+  'Logo Hackademy': 'Hackademy logo',
+};

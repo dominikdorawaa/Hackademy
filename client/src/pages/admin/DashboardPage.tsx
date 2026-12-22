@@ -1,3 +1,4 @@
+import { locale, serverText, t } from '../../i18n';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cell, CartesianGrid, Line, LineChart, Pie, PieChart, XAxis, YAxis } from 'recharts';
@@ -20,6 +21,8 @@ import type { AdminStatsDto, StatsRange } from '../../types/api';
 import { EmptyState, PageHeader, Section, StatusMessage } from '../../components/admin/AdminUi';
 import { errorText, numberFormat, plural } from '../../components/admin/adminFormat';
 
+const GROUPED_SLICES = new Set(['paths-other', 'paths-unassigned']);
+
 const ranges: StatsRange[] = [7, 30, 90];
 
 const series = [
@@ -32,8 +35,8 @@ const series = [
 ];
 
 const timelineConfig = {
-  registrations: { label: 'Rejestracje', theme: series[0] },
-  solves: { label: 'Rozwiązania', theme: series[1] },
+  registrations: { label: t('Rejestracje'), theme: series[0] },
+  solves: { label: t('Rozwiązania'), theme: series[1] },
 } satisfies ChartConfig;
 
 const fixedSliceSlots: Record<string, number> = { 'paths-other': 3, 'paths-unassigned': 4 };
@@ -43,9 +46,9 @@ function sliceSlots(keys: string[]) {
   return keys.map((key) => fixedSliceSlots[key] ?? nextPathSlot++);
 }
 
-const shortDate = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' });
-const compactDateTime = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const longDate = new Intl.DateTimeFormat('pl-PL', { weekday: 'short', day: 'numeric', month: 'long' });
+const shortDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
+const compactDateTime = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const longDate = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'long' });
 
 const parseDay = (value: string) => {
   const [year, month, day] = value.split('-').map(Number);
@@ -64,7 +67,7 @@ function StatTile({ label, value, detail, className }: { label: string; value: n
 
 function TilesSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-label="Ładowanie statystyk">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-label={t('Ładowanie statystyk')}>
       {[0, 1, 2, 3].map((key) => <Skeleton key={key} className="h-28 rounded-xl" />)}
     </div>
   );
@@ -89,7 +92,7 @@ export default function DashboardPage() {
         setError(null);
       })
       .catch((err: unknown) => {
-        if (active) setError(errorText(err, 'Nie udało się pobrać statystyk.'));
+        if (active) setError(errorText(err, t('Nie udało się pobrać statystyk.')));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -113,6 +116,7 @@ export default function DashboardPage() {
     const total = source.reduce((sum, slice) => sum + slice.count, 0);
     return source.map((slice, index) => ({
       ...slice,
+      label: GROUPED_SLICES.has(slice.key) ? serverText(slice.label) : slice.label,
       slot: slots[index],
       share: total ? slice.count / total : 0,
     }));
@@ -124,11 +128,11 @@ export default function DashboardPage() {
   );
 
   const displayedRange = stats?.rangeDays ?? range;
-  const rangeLabel = `${displayedRange} ${plural(displayedRange, ['dzień', 'dni', 'dni'])}`;
+  const rangeLabel = `${displayedRange} ${plural(displayedRange, [t('dzień'), t('dni'), t('dni')])}`;
 
   return (
     <>
-      <PageHeader title="Pulpit" description="Stan platformy w liczbach. Dane odświeżają się przy każdym wejściu." />
+      <PageHeader title={t('Pulpit')} description={t('Stan platformy w liczbach. Dane odświeżają się przy każdym wejściu.')} />
       {error && <div className="mb-4"><StatusMessage kind="error">{error}</StatusMessage></div>}
 
       {!stats ? (
@@ -136,22 +140,22 @@ export default function DashboardPage() {
       ) : (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatTile label="Użytkownicy" value={stats.totals.users} detail={`+${numberFormat.format(periodTotals.registrations)} w ostatnich ${rangeLabel}`} />
-            <StatTile label="Rozwiązania" value={stats.totals.solves} detail={`+${numberFormat.format(periodTotals.solves)} w ostatnich ${rangeLabel}`} />
-            <StatTile label="Aktywni w tym tygodniu" value={stats.totals.activeThisWeek} detail="Gracze z czasem nauki w bieżącym tygodniu" />
+            <StatTile label={t('Użytkownicy')} value={stats.totals.users} detail={t('+{registrations} w ostatnich {rangeLabel}', { registrations: numberFormat.format(periodTotals.registrations), rangeLabel })} />
+            <StatTile label={t('Rozwiązania')} value={stats.totals.solves} detail={t('+{solves} w ostatnich {rangeLabel}', { solves: numberFormat.format(periodTotals.solves), rangeLabel })} />
+            <StatTile label={t('Aktywni w tym tygodniu')} value={stats.totals.activeThisWeek} detail={t('Gracze z czasem nauki w bieżącym tygodniu')} />
             <Link to="/admin/bug-reports" className="group block h-full rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
               <StatTile
                 className="transition-colors group-hover:border-primary/50 group-hover:bg-accent/40"
-                label="Zgłoszenia błędów"
+                label={t('Zgłoszenia błędów')}
                 value={stats.totals.openBugReports}
-                detail={stats.totals.openBugReports > 0 ? 'Czekają na sprawdzenie. Otwórz listę' : 'Nic nie czeka na sprawdzenie'}
+                detail={stats.totals.openBugReports > 0 ? t('Czekają na sprawdzenie. Otwórz listę') : t('Nic nie czeka na sprawdzenie')}
               />
             </Link>
           </div>
 
           <Section
-            title="Rejestracje i rozwiązania"
-            description={`Dziennie, ostatnie ${rangeLabel}`}
+            title={t('Rejestracje i rozwiązania')}
+            description={t('Dziennie, ostatnie {rangeLabel}', { rangeLabel })}
             actions={
               <ToggleGroup
                 type="single"
@@ -159,11 +163,11 @@ export default function DashboardPage() {
                 size="sm"
                 value={String(range)}
                 onValueChange={(value) => value && setRange(Number(value) as StatsRange)}
-                aria-label="Zakres wykresu"
+                aria-label={t('Zakres wykresu')}
               >
                 {ranges.map((option) => (
-                  <ToggleGroupItem key={option} value={String(option)} aria-label={`Ostatnie ${option} dni`} className="px-3 tabular-nums">
-                    {option} dni
+                  <ToggleGroupItem key={option} value={String(option)} aria-label={t('Ostatnie {option} dni', { option })} className="px-3 tabular-nums">
+                    {t('{option} dni', { option })}
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
@@ -193,8 +197,8 @@ export default function DashboardPage() {
               </ChartContainer>
               <div className="sr-only">
               <table>
-                <caption>Rejestracje i rozwiązania dziennie, ostatnie {rangeLabel}</caption>
-                <thead><tr><th>Dzień</th><th>Rejestracje</th><th>Rozwiązania</th></tr></thead>
+                <caption>{t('Rejestracje i rozwiązania dziennie, ostatnie {rangeLabel}', { rangeLabel })}</caption>
+                <thead><tr><th>{t('Dzień')}</th><th>{t('Rejestracje')}</th><th>{t('Rozwiązania')}</th></tr></thead>
                 <tbody>
                   {stats.timeline.map((day) => (
                     <tr key={day.date}><td>{day.date}</td><td>{day.registrations}</td><td>{day.solves}</td></tr>
@@ -206,9 +210,9 @@ export default function DashboardPage() {
           </Section>
 
           <div className="grid gap-6 xl:grid-cols-2">
-            <Section title="Rozwiązania według źródła" description="Wszystkie rozwiązania według ścieżek">
+            <Section title={t('Rozwiązania według źródła')} description={t('Wszystkie rozwiązania według ścieżek')}>
               {slices.length === 0 ? (
-                <EmptyState title="Brak rozwiązań" description="Wykres pojawi się po pierwszym rozwiązanym pokoju." />
+                <EmptyState title={t('Brak rozwiązań')} description={t('Wykres pojawi się po pierwszym rozwiązanym pokoju.')} />
               ) : (
                 <div data-chart={sourcesChartId} className="grid items-center gap-6 sm:grid-cols-[10rem_minmax(0,1fr)]">
                   <ChartStyle id={sourcesChartId} config={pieConfig} />
@@ -220,7 +224,7 @@ export default function DashboardPage() {
                       </Pie>
                     </PieChart>
                   </ChartContainer>
-                  <ul className="space-y-2" aria-label="Rozwiązania według źródła">
+                  <ul className="space-y-2" aria-label={t('Rozwiązania według źródła')}>
                     {slices.map((slice) => (
                       <li key={slice.key} className="flex items-center gap-2 text-sm">
                         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-sm" style={{ background: `var(--color-${slice.key})` }} data-slice={slice.key} />
@@ -234,17 +238,17 @@ export default function DashboardPage() {
               )}
             </Section>
 
-            <Section title="Ostatnie rozwiązania" description="Najnowsze ukończone pokoje" flush>
+            <Section title={t('Ostatnie rozwiązania')} description={t('Najnowsze ukończone pokoje')} flush>
               {stats.recentSolves.length === 0 ? (
-                <div className="p-5"><EmptyState title="Brak rozwiązań" /></div>
+                <div className="p-5"><EmptyState title={t('Brak rozwiązań')} /></div>
               ) : (
                 <div className="overflow-hidden rounded-b-xl">
                   <Table className="table-fixed">
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-[30%] pl-5">Gracz</TableHead>
-                        <TableHead>Pokój</TableHead>
-                        <TableHead className="w-32 pr-5 text-right">Kiedy</TableHead>
+                        <TableHead className="w-[30%] pl-5">{t('Gracz')}</TableHead>
+                        <TableHead>{t('Pokój')}</TableHead>
+                        <TableHead className="w-32 pr-5 text-right">{t('Kiedy')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -254,7 +258,7 @@ export default function DashboardPage() {
                           <TableCell className="truncate">
                             <span className="block truncate" title={solve.roomTitle}>{solve.roomTitle}</span>
                             <span className="block truncate text-xs text-muted-foreground">
-                              {solve.pathTitle ?? 'Poza ścieżką'}
+                              {solve.pathTitle ?? t('Poza ścieżką')}
                             </span>
                           </TableCell>
                           <TableCell className="pr-5 text-right text-muted-foreground tabular-nums">

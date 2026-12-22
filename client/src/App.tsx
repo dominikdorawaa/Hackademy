@@ -1,6 +1,8 @@
+import { t } from './i18n';
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import SiteLayout from './components/SiteLayout';
+import PageHead from './components/PageHead';
 import { AuthProvider } from './context/AuthContext';
 import { OnboardingProvider } from './context/OnboardingContext';
 import { RealtimeProvider } from './context/RealtimeContext';
@@ -41,24 +43,25 @@ const ArenaBattlePage = lazy(() => import('./pages/ArenaBattlePage'));
 function App() {
   return (
     <AuthProvider>
+      <PageHead />
       <ShopProvider>
       <OnboardingProvider>
       <RealtimeProvider>
         <NotificationPreferencesProvider>
         <FriendOnlineFeedProvider>
-        <Suspense fallback={<ArenaLoader label="Wczytuję aplikację" />}><Routes>
+        <Suspense fallback={<ArenaLoader label={t('Wczytuję aplikację')} />}><Routes>
           {adminRoutes}
           <Route element={<SiteLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/login/*" element={<LoginPage />} />
             <Route path="/register/*" element={<RegisterPage />} />
             {onboardingRoutes}
-            <Route path="/arena/avatar" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Ładowanie kreatora awatara" />}><ArenaAvatarPage /></Suspense></ProtectedRoute>} />
+            <Route path="/arena/avatar" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Ładowanie kreatora awatara')} />}><ArenaAvatarPage /></Suspense></ProtectedRoute>} />
 
-            <Route path="/arena/history" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję historię bitew" />}><ArenaHistoryPage /></Suspense></ProtectedRoute>} />
-            <Route path="/arena/history/game/:gameId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję bitwę" />}><ArenaMatchPage /></Suspense></ProtectedRoute>} />
-            <Route path="/arena/history/:matchId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję bitwę" />}><ArenaMatchPage /></Suspense></ProtectedRoute>} />
-            <Route path="/arena/battle/:gameId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Wczytuję walkę" />}><ArenaBattlePage /></Suspense></ProtectedRoute>} />
+            <Route path="/arena/history" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Wczytuję historię bitew')} />}><ArenaHistoryPage /></Suspense></ProtectedRoute>} />
+            <Route path="/arena/history/game/:gameId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Wczytuję bitwę')} />}><ArenaMatchPage /></Suspense></ProtectedRoute>} />
+            <Route path="/arena/history/:matchId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Wczytuję bitwę')} />}><ArenaMatchPage /></Suspense></ProtectedRoute>} />
+            <Route path="/arena/battle/:gameId" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Wczytuję walkę')} />}><ArenaBattlePage /></Suspense></ProtectedRoute>} />
             <Route
               path="/arena"
               element={
@@ -67,12 +70,12 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/learn/ukos" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Ładowanie Dyżuru Zero" />}><UkosPage /></Suspense></ProtectedRoute>} />
+            <Route path="/learn/ukos" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Ładowanie Dyżuru Zero')} />}><UkosPage /></Suspense></ProtectedRoute>} />
             <Route path="/ranking" element={<RankingPage />} />
-            <Route path="/shop" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram Sklep" />}><ShopPage /></Suspense></ProtectedRoute>} />
-            <Route path="/shop/top-up" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram doładowanie" />}><ShopTopUpPage /></Suspense></ProtectedRoute>} />
-            <Route path="/premium" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram Premium" />}><PremiumPage /></Suspense></ProtectedRoute>} />
-            <Route path="/premium/checkout" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label="Otwieram zakup Premium" />}><PremiumCheckoutPage /></Suspense></ProtectedRoute>} />
+            <Route path="/shop" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Otwieram Sklep')} />}><ShopPage /></Suspense></ProtectedRoute>} />
+            <Route path="/shop/top-up" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Otwieram doładowanie')} />}><ShopTopUpPage /></Suspense></ProtectedRoute>} />
+            <Route path="/premium" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Otwieram Premium')} />}><PremiumPage /></Suspense></ProtectedRoute>} />
+            <Route path="/premium/checkout" element={<ProtectedRoute><Suspense fallback={<ArenaLoader label={t('Otwieram zakup Premium')} />}><PremiumCheckoutPage /></Suspense></ProtectedRoute>} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route

@@ -1,3 +1,4 @@
+import { locale } from '../i18n';
 export const XP_UNIT = 'XP';
 export const ELO_UNIT = 'Elo';
 
@@ -9,7 +10,7 @@ const toWholeNumber = (n: Score) => Math.trunc(Number(n) || 0);
 
 export const unitFor = (metric: ScoreMetric) => metric === 'points' ? XP_UNIT : ELO_UNIT;
 
-export const formatNumberPL = (n: Score) => toWholeNumber(n).toLocaleString('pl-PL');
+export const formatNumberPL = (n: Score) => toWholeNumber(n).toLocaleString(locale);
 
 export const formatXp = (n: Score) => `${formatNumberPL(n)} ${XP_UNIT}`;
 

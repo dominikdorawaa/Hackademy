@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import UserAvatar from '../../UserAvatar';
@@ -22,13 +23,13 @@ function Plate({ fighter, side, hp, quickChat }: { fighter: Fighter; side: 'me' 
     <div className={`battle-plate is-${side}`}>
       {quickChat ? <QuickChatMenu onPick={quickChat.onPick} notice={quickChat.notice}>{avatar}</QuickChatMenu> : avatar}
       <div className="battle-plate-info">
-        <p className="battle-plate-name">{side === 'me' ? `${fighter.username} (Ty)` : fighter.username}</p>
+        <p className="battle-plate-name">{side === 'me' ? t('{username} (Ty)', { username: fighter.username }) : fighter.username}</p>
         <p className="battle-plate-elo">{formatElo(fighter.elo)}</p>
         <div className="battle-hp" role="meter" aria-label={`HP: ${fighter.username}`} aria-valuemin={0} aria-valuemax={MAX_HP} aria-valuenow={hp} data-critical={hp > 0 && hp < LOW_HP}>
           <span className="battle-hp-trail" style={{ width: `${percent}%` }} />
           <span className="battle-hp-fill" style={{ width: `${percent}%` }} data-low={hp <= 40} />
         </div>
-        <p className="battle-plate-hp">{hp} HP</p>
+        <p className="battle-plate-hp">{t('{hp} HP', { hp })}</p>
       </div>
     </div>
   );
@@ -89,7 +90,7 @@ export function BattleScene({ session: live, me, rival, reducedMotion, serverNow
     && (exchange?.damage[fighter.id] ?? 0) > 0 && !finishedBy(fighter);
   const finishedBy = (fighter: Fighter) => finish && animate && finish.loserId === fighter.id ? finish : null;
   const meReaction = shownReaction(session, me.id, serverNow), rivalReaction = shownReaction(session, rival.id, serverNow);
-  const announced = [meReaction && `Ty: ${meReaction.reaction.name}`, rivalReaction && `${rival.username}: ${rivalReaction.reaction.name}`].filter(Boolean).join('. ');
+  const announced = [meReaction && t('Ty: {name}', { name: meReaction.reaction.name }), rivalReaction && `${rival.username}: ${rivalReaction.reaction.name}`].filter(Boolean).join('. ');
 
   return <>
     <header className="battle-hud">
@@ -97,19 +98,19 @@ export function BattleScene({ session: live, me, rival, reducedMotion, serverNow
       {children}
       <Plate fighter={rival} side="rival" hp={hp(rival)} />
     </header>
-    <section className="battle-stage" aria-label="Arena walki" aria-busy={!ready} data-impact={hit(me) || hit(rival) || undefined}>
+    <section className="battle-stage" aria-label={t('Arena walki')} aria-busy={!ready} data-impact={hit(me) || hit(rival) || undefined}>
       {meAtlas && rivalAtlas ? <>
         <BattleReferee session={session} meId={me.id} serverNow={serverNow} reducedMotion={reducedMotion} finish={finish} afterIntro={afterIntro}
-          remark={missing ? { key: `miss-${strikeKey}`, text: 'Pudło!', toward: 'me', tone: 'miss' } : rivalReady ? { key: `ready-${strikeKey}`, text: 'Rywal gotowy!', toward: 'me', tone: 'ready' } : null} />
+          remark={missing ? { key: `miss-${strikeKey}`, text: t('Pudło!'), toward: 'me', tone: 'miss' } : rivalReady ? { key: `ready-${strikeKey}`, text: t('Rywal gotowy!'), toward: 'me', tone: 'ready' } : null} />
         <BattleFighter key={`me-${motionKey}`} look={me.look} atlas={meAtlas} segments={segments(me, rival)} reducedMotion={reducedMotion}
-          label={`Twój awatar, ${me.username}`} side="me" motionKey={motionKey} finishedBy={finishedBy(me)} reaction={reactionDance(meReaction)} hit={hit(me)} />
+          label={t('Twój awatar, {username}', { username: me.username })} side="me" motionKey={motionKey} finishedBy={finishedBy(me)} reaction={reactionDance(meReaction)} hit={hit(me)} />
         <BattleFighter key={`rival-${motionKey}`} look={rival.look} atlas={rivalAtlas} segments={segments(rival, me)} reducedMotion={reducedMotion}
-          label={`Awatar rywala, ${rival.username}`} side="rival" motionKey={motionKey} finishedBy={finishedBy(rival)} reaction={reactionDance(rivalReaction)}
+          label={t('Awatar rywala, {username}', { username: rival.username })} side="rival" motionKey={motionKey} finishedBy={finishedBy(rival)} reaction={reactionDance(rivalReaction)}
           hit={hit(rival)} ready={rivalReady} />
         <EmoteBubble side="me" shown={meReaction} still={reducedMotion} />
         <EmoteBubble side="rival" shown={rivalReaction} still={reducedMotion} />
         {!reducedMotion && <BattleEffects key={motionKey} round={exchange} meId={me.id} rivalId={rival.id} finish={finish} />}
-      </> : <ArenaLoader label="Przygotowuję postacie" avatar={me.avatar} className="battle-stage-loading" />}
+      </> : <ArenaLoader label={t('Przygotowuję postacie')} avatar={me.avatar} className="battle-stage-loading" />}
       <p className="sr-only" role="status" aria-live="polite">{announced}</p>
     </section>
   </>;

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -45,11 +46,11 @@ export function useUnsavedChanges(dirty: boolean, save: () => Promise<boolean>, 
     {router && <RouterBlocker dirty={dirty} saving={saving || continuing} mayBlock={mayBlock} onBlock={block} />}
     <Dialog open={!!pending} onOpenChange={(open) => { if (!open && !continuing) { pending?.cancel(); setPending(null); } }}>
       <DialogContent onEscapeKeyDown={(event) => { if (continuing) event.preventDefault(); }} onInteractOutside={(event) => { if (continuing) event.preventDefault(); }}>
-        <DialogHeader><DialogTitle>Niezapisane zmiany</DialogTitle><DialogDescription>Zapisz zmiany przed przejściem dalej albo zdecyduj o ich odrzuceniu. Zapis szkicu nie publikuje materiału.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{t('Niezapisane zmiany')}</DialogTitle><DialogDescription>{t('Zapisz zmiany przed przejściem dalej albo zdecyduj o ich odrzuceniu. Zapis szkicu nie publikuje materiału.')}</DialogDescription></DialogHeader>
         <DialogFooter className="flex-wrap">
-          <Button variant="outline" disabled={continuing} onClick={() => { pending?.cancel(); setPending(null); }}>Kontynuuj edycję</Button>
-          <Button variant="outline" disabled={continuing} onClick={() => void leave(false)}>Wyjdź bez zapisywania</Button>
-          <Button disabled={continuing} onClick={() => void leave(true)}>{continuing ? 'Zapisywanie…' : 'Zapisz i przejdź dalej'}</Button>
+          <Button variant="outline" disabled={continuing} onClick={() => { pending?.cancel(); setPending(null); }}>{t('Kontynuuj edycję')}</Button>
+          <Button variant="outline" disabled={continuing} onClick={() => void leave(false)}>{t('Wyjdź bez zapisywania')}</Button>
+          <Button disabled={continuing} onClick={() => void leave(true)}>{continuing ? t('Zapisywanie…') : t('Zapisz i przejdź dalej')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

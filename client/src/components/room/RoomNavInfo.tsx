@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
@@ -44,15 +45,15 @@ function PathTrack({ path }: { path: RoomPathProgress }) {
   return (
     <>
       <p className="room-nav-path-label">
-        <span className="room-nav-path-full">Ścieżka: pokój {index + 1} z {rooms.length}</span>
-        <span className="room-nav-path-short" aria-hidden="true">Pokój {index + 1}/{rooms.length}</span>
-        {chapter?.title && <span className="room-nav-path-chapter">Rozdział {chapter.number}: {chapter.title}</span>}
+        <span className="room-nav-path-full">{t('Ścieżka: pokój {value} z {count}', { value: index + 1, count: rooms.length })}</span>
+        <span className="room-nav-path-short" aria-hidden="true">{t('Pokój {value}/{count}', { value: index + 1, count: rooms.length })}</span>
+        {chapter?.title && <span className="room-nav-path-chapter">{t('Rozdział {number}: {title}', { number: chapter.number, title: chapter.title })}</span>}
       </p>
-      <div className="room-nav-track room-nav-path" role="progressbar" aria-label="Postęp ścieżki"
+      <div className="room-nav-track room-nav-path" role="progressbar" aria-label={t('Postęp ścieżki')}
         aria-valuemin={0} aria-valuemax={rooms.length} aria-valuenow={solved}
-        aria-valuetext={`Pokój ${index + 1} z ${rooms.length}. Ukończone pokoje: ${solved} z ${rooms.length}.`}>
+        aria-valuetext={t('Pokój {value} z {count}. Ukończone pokoje: {solved} z {count}.', { value: index + 1, count: rooms.length, solved })}>
         {path.chapters.map((item, chapterIndex) => (
-          <ol key={chapterIndex} style={{ flexGrow: item.rooms.length }} title={item.title ? `Rozdział ${item.number}: ${item.title}` : undefined}>
+          <ol key={chapterIndex} style={{ flexGrow: item.rooms.length }} title={item.title ? t('Rozdział {number}: {title}', { number: item.number, title: item.title }) : undefined}>
             {item.rooms.map(room => (
               <li key={room.id} title={room.title} className={cn(room.solved && 'is-done', room.id === path.currentId && 'is-current')} />
             ))}

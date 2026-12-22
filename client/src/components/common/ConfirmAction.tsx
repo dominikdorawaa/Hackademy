@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -58,7 +59,7 @@ export function ConfirmAction({
       confirmed.current = true;
       setOpen(false);
     } catch (err) {
-      setError(errorText(err, 'Nie udało się wykonać operacji. Spróbuj ponownie.'));
+      setError(errorText(err, t('Nie udało się wykonać operacji. Spróbuj ponownie.')));
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -87,7 +88,7 @@ export function ConfirmAction({
         </AlertDialogHeader>
         {error && <StatusMessage kind="error">{error}</StatusMessage>}
         <AlertDialogFooter>
-          <AlertDialogCancel className={pixel ? 'px-button' : undefined} disabled={pending}>Anuluj</AlertDialogCancel>
+          <AlertDialogCancel className={pixel ? 'px-button' : undefined} disabled={pending}>{t('Anuluj')}</AlertDialogCancel>
           <AlertDialogAction
             className={pixel ? 'px-button px-button--danger' : undefined}
             variant={tone}
@@ -97,7 +98,7 @@ export function ConfirmAction({
               void confirm();
             }}
           >
-            {pending ? 'Trwa wykonywanie…' : confirmLabel}
+            {pending ? t('Trwa wykonywanie…') : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

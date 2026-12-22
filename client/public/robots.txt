@@ -9,5 +9,20 @@ Disallow: /profile
 Disallow: /friends
 Disallow: /vpn
 Disallow: /settings
+Disallow: /shop
+Disallow: /premium
+Disallow: /welcome
+Disallow: /en/admin
+Disallow: /en/dashboard
+Disallow: /en/arena
+Disallow: /en/learn
+Disallow: /en/rooms/
+Disallow: /en/profile
+Disallow: /en/friends
+Disallow: /en/vpn
+Disallow: /en/settings
+Disallow: /en/shop
+Disallow: /en/premium
+Disallow: /en/welcome
 
 Sitemap: https://hackademy.app/sitemap.xml

@@ -1,7 +1,8 @@
+import { t } from '../i18n';
 export const PROFILE_INTERESTS: Record<string, string> = {
-  WEB: 'Bezpieczeństwo web', NETWORKS: 'Sieci', LINUX: 'Linux', WINDOWS: 'Windows',
-  PENTESTING: 'Pentesting', SOC: 'Obrona i SOC', FORENSICS: 'Analiza śledcza',
-  CRYPTOGRAPHY: 'Kryptografia', REVERSE_ENGINEERING: 'Reverse engineering', PROGRAMMING: 'Programowanie',
+  WEB: t('Bezpieczeństwo web'), NETWORKS: t('Sieci'), LINUX: 'Linux', WINDOWS: 'Windows',
+  PENTESTING: 'Pentesting', SOC: t('Obrona i SOC'), FORENSICS: t('Analiza śledcza'),
+  CRYPTOGRAPHY: t('Kryptografia'), REVERSE_ENGINEERING: 'Reverse engineering', PROGRAMMING: t('Programowanie'),
 };
 
 export interface ProfilePersonalization {
@@ -19,10 +20,10 @@ export function profileCompletion({ customAvatar, profile, canFeature }: {
   customAvatar: boolean; profile: ProfilePersonalization; canFeature: boolean;
 }) {
   const steps: ProfileCompletionStep[] = [
-    { label: 'Awatar', done: customAvatar },
-    { label: 'Opis', done: profile.bio.trim().length > 0 },
-    { label: 'Zainteresowania', done: profile.interests.length > 0 },
-    ...(canFeature ? [{ label: 'Gablota odznak', done: profile.featuredBadgeIds.length > 0 }] : []),
+    { label: t('Awatar'), done: customAvatar },
+    { label: t('Opis'), done: profile.bio.trim().length > 0 },
+    { label: t('Zainteresowania'), done: profile.interests.length > 0 },
+    ...(canFeature ? [{ label: t('Gablota odznak'), done: profile.featuredBadgeIds.length > 0 }] : []),
   ];
   const percent = Math.round(steps.filter(step => step.done).length / steps.length * 100);
   return { steps, percent };

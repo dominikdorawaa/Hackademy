@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import ProfileIcon from './ProfileIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -34,7 +35,7 @@ function CrownedEdit({ premium, children }: { premium?: boolean; children: React
 
 function ProfileSkeleton() {
   return (
-    <LoadingSkeleton label="Ładowanie profilu" className="hk-skeleton-stack is-loose">
+    <LoadingSkeleton label={t('Ładowanie profilu')} className="hk-skeleton-stack is-loose">
       <Skeleton width={160} height={14} />
       <div className="profile-header" aria-hidden="true">
         <Skeleton className="profile-avatar-skeleton" />
@@ -76,7 +77,7 @@ function ResourceContent({
       <div className="profile-section-error">
         <p role="alert">{error}</p>
         <Button variant="outline" size="sm" onClick={retry}>
-          Spróbuj ponownie
+          {t('Spróbuj ponownie')}
         </Button>
       </div>
     );
@@ -85,7 +86,7 @@ function ResourceContent({
 
 function PublicBio({ bio }: { bio: string | null }) {
   if (!bio)
-    return <p className="profile-muted">Użytkownik nie dodał jeszcze opisu.</p>;
+    return <p className="profile-muted">{t('Użytkownik nie dodał jeszcze opisu.')}</p>;
   return (
     <div className="profile-bio">
       <BioText bio={bio} />
@@ -94,7 +95,7 @@ function PublicBio({ bio }: { bio: string | null }) {
 }
 
 function formatDate(date: string) {
-  return new Date(date).toLocaleDateString('pl-PL', {
+  return new Date(date).toLocaleDateString(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -180,13 +181,13 @@ export default function UserProfile({ username }: { username?: string }) {
         return;
       }
       if (!response.ok) {
-        toast.error('Nie udało się wysłać zaproszenia. Spróbuj ponownie.');
+        toast.error(t('Nie udało się wysłać zaproszenia. Spróbuj ponownie.'));
         return;
       }
       setRequestSent(true);
     } catch {
       if (!controller.signal.aborted)
-        toast.error('Nie udało się połączyć z serwerem.');
+        toast.error(t('Nie udało się połączyć z serwerem.'));
     } finally {
       if (!controller.signal.aborted) setSending(false);
     }
@@ -196,7 +197,7 @@ export default function UserProfile({ username }: { username?: string }) {
     return (
       <div className="profile-page">
         <ResourceContent {...profile} placeholder={<ProfileSkeleton />}>
-          <p className="profile-muted">Profil jest niedostępny.</p>
+          <p className="profile-muted">{t('Profil jest niedostępny.')}</p>
         </ResourceContent>
       </div>
     );
@@ -225,31 +226,31 @@ export default function UserProfile({ username }: { username?: string }) {
     <div className="profile-page">
       <div className="profile-breadcrumb">
         <Link to={own ? '/dashboard' : '/friends'}>
-          {own ? 'Dashboard' : 'Znajomi'}
+          {own ? 'Dashboard' : t('Znajomi')}
         </Link>
         <span aria-hidden="true">/</span>
-        <span>Profil</span>
+        <span>{t('Profil')}</span>
       </div>
       <header className="profile-header" data-tour={own ? 'profile' : undefined}>
-        {own ? <CrownedEdit premium={person.premium}><Link className="profile-avatar-edit" to="/arena/avatar?from=profile" aria-label="Zmień swój awatar">
-          <UserAvatar className="profile-avatar" username={person.username} avatar={person.avatar} alt={`Avatar ${person.username}`} />
-          <span className="profile-avatar-edit-label" aria-hidden="true">Edytuj awatar</span>
+        {own ? <CrownedEdit premium={person.premium}><Link className="profile-avatar-edit" to="/arena/avatar?from=profile" aria-label={t('Zmień swój awatar')}>
+          <UserAvatar className="profile-avatar" username={person.username} avatar={person.avatar} alt={t('Avatar {username}', { username: person.username })} />
+          <span className="profile-avatar-edit-label" aria-hidden="true">{t('Edytuj awatar')}</span>
           <span className="profile-avatar-edit-mark" aria-hidden="true"><ProfileIcon kind="edit" weight="bold" size={16} /></span>
         </Link></CrownedEdit> : <UserAvatar
           className="profile-avatar"
           username={person.username} avatar={person.avatar} premium={person.premium}
-          alt={`Avatar ${person.username}`}
+          alt={t('Avatar {username}', { username: person.username })}
         />}
         <div className="profile-identity">
           <h1>{person.username}</h1>
           <ProfileRank points={person.points} elo={person.elo} />
           {appearance.bio && <PublicBio bio={appearance.bio} />}
-          {appearance.interests.length > 0 && <ul className="profile-interest-tags" aria-label="Zainteresowania">
+          {appearance.interests.length > 0 && <ul className="profile-interest-tags" aria-label={t('Zainteresowania')}>
             {appearance.interests.map(interest => <li key={interest}>{PROFILE_INTERESTS[interest] ?? interest}</li>)}
           </ul>}
           <div className="profile-meta">
             <span>
-              <ProfileIcon kind="calendar" />W Hackademy od{' '}
+              <ProfileIcon kind="calendar" />{t('W Hackademy od')}{' '}
               <time dateTime={person.createdAt}>
                 {formatDate(person.createdAt)}
               </time>
@@ -257,30 +258,30 @@ export default function UserProfile({ username }: { username?: string }) {
           </div>
         </div>
         <div className="profile-header-side">
-          {own && <Button onClick={edit}><ProfileIcon kind="edit" /> Edytuj profil</Button>}
+          {own && <Button onClick={edit}><ProfileIcon kind="edit" /> {t('Edytuj profil')}</Button>}
           {!own && (
             <div className="profile-header-actions">
               <>
-                <ResourceContent {...friendship} placeholder={<LoadingSkeleton label="Sprawdzam relację"><Skeleton width={170} height={36} radius={8} /></LoadingSkeleton>}>
+                <ResourceContent {...friendship} placeholder={<LoadingSkeleton label={t('Sprawdzam relację')}><Skeleton width={170} height={36} radius={8} /></LoadingSkeleton>}>
                   {friendshipStatus === 'NONE' && (
                     <Button
                       disabled={sending}
                       onClick={() => void sendRequest()}
                     >
-                      {sending ? 'Wysyłanie…' : 'Dodaj do znajomych'}
+                      {sending ? t('Wysyłanie…') : t('Dodaj do znajomych')}
                     </Button>
                   )}
                   {friendshipStatus === 'REQUEST_SENT' && (
                     <p role="status" className="profile-relation">
-                      Zaproszenie wysłane
+                      {t('Zaproszenie wysłane')}
                     </p>
                   )}
                   {friendshipStatus === 'FRIENDS' && (
-                    <p className="profile-relation">Jesteście znajomymi</p>
+                    <p className="profile-relation">{t('Jesteście znajomymi')}</p>
                   )}
                   {friendshipStatus === 'REQUEST_RECEIVED' && (
                     <Button asChild>
-                      <Link to="/friends">Odpowiedz na zaproszenie</Link>
+                      <Link to="/friends">{t('Odpowiedz na zaproszenie')}</Link>
                     </Button>
                   )}
                 </ResourceContent>
@@ -290,37 +291,37 @@ export default function UserProfile({ username }: { username?: string }) {
         </div>
       </header>
       {incomplete && <section className="profile-welcome" aria-labelledby="profile-welcome-title"><div className="profile-welcome-copy">
-        <h2 id="profile-welcome-title">Nadaj profilowi swój charakter</h2><p>Dodaj opis i zainteresowania, a potem wybierz odznaki do gabloty.</p>
+        <h2 id="profile-welcome-title">{t('Nadaj profilowi swój charakter')}</h2><p>{t('Dodaj opis i zainteresowania, a potem wybierz odznaki do gabloty.')}</p>
         <div className="profile-completion">
-          <p className="profile-completion-label">Profil uzupełniony w <strong>{completion.percent}%</strong></p>
-          <div className="profile-completion-meter" role="progressbar" aria-label="Uzupełnienie profilu"
+          <p className="profile-completion-label">{t('Profil uzupełniony w')} <strong>{completion.percent}%</strong></p>
+          <div className="profile-completion-meter" role="progressbar" aria-label={t('Uzupełnienie profilu')}
             aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion.percent} aria-valuetext={`${completion.percent}%`}>
             <span style={{ width: `${completion.percent}%` }} /></div>
-          <ul className="profile-completion-steps" aria-label="Elementy profilu">{completion.steps.map(step =>
+          <ul className="profile-completion-steps" aria-label={t('Elementy profilu')}>{completion.steps.map(step =>
             <li key={step.label} data-done={step.done}><ProfileIcon kind={step.done ? 'earned' : 'lock'} size={16} />
-              {step.label}<span className="sr-only">{step.done ? ' - gotowe' : ' - do uzupełnienia'}</span></li>)}</ul>
+              {step.label}<span className="sr-only">{step.done ? t(' - gotowe') : t(' - do uzupełnienia')}</span></li>)}</ul>
         </div></div>
-        <Button variant="outline" onClick={edit}>Uzupełnij profil</Button></section>}
+        <Button variant="outline" onClick={edit}>{t('Uzupełnij profil')}</Button></section>}
       <BadgeShowcase badges={profileBadges} selectedIds={appearance.featuredBadgeIds} own={own} onEdit={edit} />
       <section className="profile-section profile-badges" aria-labelledby="profile-badges-title" data-tour={own ? 'profile-badges' : undefined}>
         <div className="profile-section-heading">
-          <h2 id="profile-badges-title">Osiągnięcia</h2></div>
-        {own ? <ResourceContent {...badges} placeholder={<TextSkeleton label="Ładowanie osiągnięć" />}><ProfileBadges badges={profileBadges} own /></ResourceContent>
+          <h2 id="profile-badges-title">{t('Osiągnięcia')}</h2></div>
+        {own ? <ResourceContent {...badges} placeholder={<TextSkeleton label={t('Ładowanie osiągnięć')} />}><ProfileBadges badges={profileBadges} own /></ResourceContent>
           : <ProfileBadges badges={profileBadges} own={false} />}
       </section>
       {!own && friendshipStatus === 'FRIENDS' && <section className="profile-section profile-duels">
-        <h3>Bilans pojedynków</h3><ResourceContent {...stats} placeholder={<TextSkeleton label="Ładowanie bilansu" />}>{stats.data && <p>Ty <strong>{stats.data.winsAgainst}</strong> : <strong>{stats.data.lossesAgainst}</strong> {person.username}</p>}</ResourceContent>
+        <h3>{t('Bilans pojedynków')}</h3><ResourceContent {...stats} placeholder={<TextSkeleton label={t('Ładowanie bilansu')} />}>{stats.data && <p>{t('Ty')} <strong>{stats.data.winsAgainst}</strong> : <strong>{stats.data.lossesAgainst}</strong> {person.username}</p>}</ResourceContent>
       </section>}
       <div className="profile-details-grid">
         <section className="profile-section profile-activity" aria-labelledby="profile-activity-title" data-tour={own ? 'profile-activity' : undefined}>
-          <div className="profile-section-heading"><h2 id="profile-activity-title">Regularność nauki</h2></div>
-          <ResourceContent {...activity} placeholder={<LoadingSkeleton label="Ładowanie aktywności"><Skeleton height={140} radius={8} /></LoadingSkeleton>}><ActivityCalendar data={activity.data ?? []} /></ResourceContent>
+          <div className="profile-section-heading"><h2 id="profile-activity-title">{t('Regularność nauki')}</h2></div>
+          <ResourceContent {...activity} placeholder={<LoadingSkeleton label={t('Ładowanie aktywności')}><Skeleton height={140} radius={8} /></LoadingSkeleton>}><ActivityCalendar data={activity.data ?? []} /></ResourceContent>
         </section>
         <ProfileLearningStats activity={activity.data} loading={activity.loading} />
       </div>
       {editing && <ProfileEditor username={person.username} initial={appearance} badges={profileBadges} onClose={() => setEditing(false)}
         avatar={person.avatar} onAvatarSaved={setSavedAvatar} onOpenAvatarStudio={() => navigate('/arena/avatar?from=profile')}
-        onUnauthorized={unauthorized} onRenamed={setRenamed} onSaved={(value, name) => { setPersonalization(value); setRenamed(name); toast.success('Profil zapisany'); }} />}
+        onUnauthorized={unauthorized} onRenamed={setRenamed} onSaved={(value, name) => { setPersonalization(value); setRenamed(name); toast.success(t('Profil zapisany')); }} />}
     </div>
   );
 }

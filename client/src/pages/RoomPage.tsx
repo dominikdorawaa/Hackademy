@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { sanitizeTaskContent } from '../lib/taskContent';
 import * as roomApi from '../services/roomApi';
 import { request } from '../services/http';
@@ -26,8 +27,8 @@ import { SUBSCRIPTION_REQUIRED } from '../services/subscriptionApi';
 import { formatXp } from '../lib/units';
 import { xpAfterHints } from '../lib/level';
 
-const CONNECTION_ERROR = 'Błąd połączenia';
-const DOWNLOAD_ERROR = 'Nie udało się pobrać pliku. Spróbuj ponownie.';
+const CONNECTION_ERROR = t('Błąd połączenia');
+const DOWNLOAD_ERROR = t('Nie udało się pobrać pliku. Spróbuj ponownie.');
 
 const RoomContent = ({ preview = false }: { preview?: boolean }) => {
   const { id } = useParams();
@@ -86,7 +87,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
   }, [answersBlockedUntil]);
   const retryNotice = answersBlocked && (
     <p className="room-message is-error" role="status">
-      {wrongAnswersBlock ? `Zbyt wiele błędnych odpowiedzi. Spróbuj ponownie za ${retryIn} s.` : rateLimitMessage(retryIn)}
+      {wrongAnswersBlock ? t('Zbyt wiele błędnych odpowiedzi. Spróbuj ponownie za {retryIn} s.', { retryIn }) : rateLimitMessage(retryIn)}
     </p>
   );
 
@@ -109,7 +110,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
     try {
       const response = await roomApi.unlockHint(id ?? '', hintId, { sessionKey });
       if (!response.ok) {
-        toast.error('Nie udało się odblokować podpowiedzi. Spróbuj ponownie.');
+        toast.error(t('Nie udało się odblokować podpowiedzi. Spróbuj ponownie.'));
         return;
       }
       const unlocked = await response.json();
@@ -130,7 +131,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
               const url = window.URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = room?.fileName || 'plik';
+              a.download = room?.fileName || t('plik');
               document.body.appendChild(a);
               a.click();
               a.remove();
@@ -155,7 +156,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
             return;
           }
           if (body?.code === SUBSCRIPTION_REQUIRED) {
-            setPremiumRequired(body.message || 'Ten pokój jest w Premium.');
+            setPremiumRequired(body.message || t('Ten pokój jest w Premium.'));
             return;
           }
           throw new Error(body?.message || 'Failed to fetch room details');
@@ -203,10 +204,10 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
         }
         const data = await response.json();
         if (response.ok && data.success) {
-            const roomDone = data.message?.includes('Pokój ukończony') ?? false;
+            const roomDone = data.message?.includes(t('Pokój ukończony')) ?? false;
             celebrate(`task:${taskId}`, roomDone);
             playSound(roomDone ? 'roomCompleted' : 'taskSolved');
-            if (answered && !roomDone) setTaskFeedback({ taskId, status: 'success', message: data.message || 'Poprawna odpowiedź!' });
+            if (answered && !roomDone) setTaskFeedback({ taskId, status: 'success', message: data.message || t('Poprawna odpowiedź!') });
             setRoom(prev => prev ? ({
                 ...prev,
                 tasks: prev.tasks.map(t => t.id === taskId ? { ...t, completed: true } : t),
@@ -214,12 +215,12 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
             }) : null);
             if (roomDone) {
                 setEarnedPoints(Number('pointsEarned' in data ? data.pointsEarned : 0) || 0);
-                setSuccessMessage("Wszystkie zadania wykonane! Pokój ukończony.");
+                setSuccessMessage(t('Wszystkie zadania wykonane! Pokój ukończony.'));
                 setShowSuccessModal(true);
             }
         } else {
             if (answered) { playSound('learningError'); react('wrongCount'); }
-            setTaskFeedback({ taskId, status: 'error', message: data.message || 'Niepoprawna odpowiedź' });
+            setTaskFeedback({ taskId, status: 'error', message: data.message || t('Niepoprawna odpowiedź') });
         }
     } catch { toast.error(CONNECTION_ERROR); }
     finally { setPendingTask(null); }
@@ -229,7 +230,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
     if (preview) {
       setRoom((previous) => previous ? { ...previous, solved: true } : null);
       setEarnedPoints(0);
-      setSuccessMessage('Podgląd: postęp i XP nie są zapisywane.');
+      setSuccessMessage(t('Podgląd: postęp i XP nie są zapisywane.'));
       setShowSuccessModal(true);
       return;
     }
@@ -239,14 +240,14 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
       const response = await roomApi.completeTaskRoom(id ?? '', { sessionKey });
       const data = await response.json();
       if (!response.ok || !data.success) {
-        toast.error(data.message || 'Nie udało się ukończyć pokoju');
+        toast.error(data.message || t('Nie udało się ukończyć pokoju'));
         return;
       }
       if (!room?.solved) celebrate('room', true);
       playSound(room?.solved ? 'taskSolved' : 'roomCompleted');
       setRoom((previous) => previous ? { ...previous, solved: true } : null);
       setEarnedPoints(Number('pointsEarned' in data ? data.pointsEarned : 0) || 0);
-      setSuccessMessage('Wszystkie zadania wykonane! Pokój ukończony.');
+      setSuccessMessage(t('Wszystkie zadania wykonane! Pokój ukończony.'));
       setShowSuccessModal(true);
     } catch {
       toast.error(CONNECTION_ERROR);
@@ -256,7 +257,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
   };
 
   if (loading) return <div className="room-page-container hackademy-container">
-    <LoadingSkeleton label="Ładowanie pokoju" className="hk-skeleton-stack is-loose">
+    <LoadingSkeleton label={t('Ładowanie pokoju')} className="hk-skeleton-stack is-loose">
       <Skeleton height={8} radius={4} />
       <div className="hk-skeleton-stack">
         <Skeleton width={110} height={20} />
@@ -272,10 +273,10 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
   </div>;
   if (premiumRequired) return <div className="hackademy-container" style={{paddingTop: '40px'}}>
     <p role="alert">{premiumRequired}</p>
-    <Link className="room-btn room-btn--primary" to="/premium">Zobacz Premium</Link>
+    <Link className="room-btn room-btn--primary" to="/premium">{t('Zobacz Premium')}</Link>
   </div>;
-  if (error) return <div className="hackademy-container" style={{paddingTop: '40px'}}>Błąd: {error}</div>;
-  if (!room) return <div className="hackademy-container" style={{paddingTop: '40px'}}>Nie znaleziono pokoju</div>;
+  if (error) return <div className="hackademy-container" style={{paddingTop: '40px'}}>{t('Błąd: {error}', { error })}</div>;
+  if (!room) return <div className="hackademy-container" style={{paddingTop: '40px'}}>{t('Nie znaleziono pokoju')}</div>;
 
   const unlockedHintCount = (room.tasks || []).reduce((count, t) => count + (t.hints ?? []).filter(hintUnlocked).length, 0);
   const potentialXp = xpAfterHints(room.points, unlockedHintCount);
@@ -291,32 +292,32 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
 
   const nav = {
     back: {
-      title: preview ? (queryParams.get('pathId') ? 'Podgląd ścieżki' : 'Edycja pokoju') : roomReturn.title,
-      label: preview ? 'Powrót' : roomReturn.label,
+      title: preview ? (queryParams.get('pathId') ? t('Podgląd ścieżki') : t('Edycja pokoju')) : roomReturn.title,
+      label: preview ? t('Powrót') : roomReturn.label,
       disabled: !preview && roomReturn.pending,
       onClick: () => navigate(backTo),
     },
     title: room.title,
     path: preview ? undefined : roomReturn.path,
     progress: tasks.length > 0
-      ? { value: completedTasksCount, max: tasks.length, label: 'Postęp pokoju' }
-      : { value: isSolved ? 1 : 0, max: 1, label: 'Postęp pokoju' },
+      ? { value: completedTasksCount, max: tasks.length, label: t('Postęp pokoju') }
+      : { value: isSolved ? 1 : 0, max: 1, label: t('Postęp pokoju') },
     action: preview ? undefined : <BugReportButton className="room-nav-report" context={{ source: 'ROOM', roomId: room.id, taskId: reportedTask }} />,
   };
 
   const previewBanner = preview && (
     <div role="status" className="room-preview">
-      <span>Podgląd administracyjny: postęp i XP nie są zapisywane.</span>
-      <button type="button" className="room-btn room-btn--small" onClick={() => navigate(`/admin/paths/rooms/${id}`)}>Wróć do edycji pokoju</button>
+      <span>{t('Podgląd administracyjny: postęp i XP nie są zapisywane.')}</span>
+      <button type="button" className="room-btn room-btn--small" onClick={() => navigate(`/admin/paths/rooms/${id}`)}>{t('Wróć do edycji pokoju')}</button>
     </div>
   );
 
   const fileBlock = room.fileName && (
     <div className="room-file">
-      <p><strong>Materiały do misji</strong>Pobierz plik: {room.fileName}</p>
+      <p><strong>{t('Materiały do misji')}</strong>{t('Pobierz plik: {fileName}', { fileName: room.fileName })}</p>
       <button type="button" onClick={handleDownloadFile} className="room-btn room-btn--small">
         <Download aria-hidden="true" />
-        Pobierz plik
+        {t('Pobierz plik')}
       </button>
     </div>
   );
@@ -325,13 +326,13 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
     <div className="room-chips">
       <span className={`room-chip room-chip--${room.difficulty.toLowerCase()}`}>{room.difficulty}</span>
       <span className="room-chip room-chip--points">{formatXp(xp)}</span>
-      {isSolved && <span className="room-chip room-chip--done"><Check aria-hidden="true" />Rozwiązany</span>}
+      {isSolved && <span className="room-chip room-chip--done"><Check aria-hidden="true" />{t('Rozwiązany')}</span>}
     </div>
   );
 
   const finish = isSolved && nextRoom
-    ? { label: 'Następny pokój', primary: true, onClick: () => navigate(nextRoom.to) }
-    : { label: 'Zakończ', disabled: !isSolved && !preview, primary: isSolved, onClick: () => navigate(backTo) };
+    ? { label: t('Następny pokój'), primary: true, onClick: () => navigate(nextRoom.to) }
+    : { label: t('Zakończ'), disabled: !isSolved && !preview, primary: isSolved, onClick: () => navigate(backTo) };
 
   const modals = (
     <SuccessModal
@@ -355,25 +356,25 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
     );
 
     const solvePane = (
-      <section className="room-pane" aria-label="Rozwiązanie">
+      <section className="room-pane" aria-label={t('Rozwiązanie')}>
         <div className="room-pane-scroll room-solve">
           <div className="room-solve-status">
             <PixelSprite sprite={SPRITES.flag} scale={2} still={!isSolved} className="room-solve-flag" />
             <div>
-              <p className="room-kicker">{isSolved ? 'Flaga zdobyta' : 'Zdobądź flagę'}</p>
-              <p className="room-solve-count">Rozwiązania: <strong>{room.solutionsCount}</strong></p>
+              <p className="room-kicker">{isSolved ? t('Flaga zdobyta') : t('Zdobądź flagę')}</p>
+              <p className="room-solve-count">{t('Rozwiązania:')} <strong>{room.solutionsCount}</strong></p>
             </div>
           </div>
           {showContent ? (
-            <p className="room-note">Ten pokój nie ma jeszcze zadań. Wróć do niego później.</p>
+            <p className="room-note">{t('Ten pokój nie ma jeszcze zadań. Wróć do niego później.')}</p>
           ) : (
             <div className="room-solved">
-              <h2 className="room-section-title">Gratulacje!</h2>
-              <p>Ukończyłeś to wyzwanie i zdobyłeś {formatXp(room.points)}.</p>
+              <h2 className="room-section-title">{t('Gratulacje!')}</h2>
+              <p>{t('Ukończyłeś to wyzwanie i zdobyłeś {points}.', { points: formatXp(room.points) })}</p>
               <div className="room-solved-actions">
                 <button type="button" onClick={() => setIsTrainingMode(true)} className="room-btn">
                   <RotateCcw aria-hidden="true" />
-                  Rozwiąż ponownie (Trening)
+                  {t('Rozwiąż ponownie (Trening)')}
                 </button>
               </div>
             </div>
@@ -383,7 +384,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
     );
 
     return (
-      <RoomFrame nav={nav} label="Pokój bez zadań" className="room-frame--split" mascot={bit}
+      <RoomFrame nav={nav} label={t('Pokój bez zadań')} className="room-frame--split" mascot={bit}
         footer={<RoomFooterBar title={room.title} badge={<span className="room-chip room-chip--points">{formatXp(room.points)}</span>} next={finish} />}>
         {previewBanner}
         <RoomSplit variant="flat" start={descriptionPane} end={solvePane} initial={0.56} />
@@ -405,15 +406,15 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
   const flagTask = !task.question && task.requiresAnswer;
   const taskHints = task.hints ?? [];
   const nextHint = taskHints.find(hint => !hintUnlocked(hint));
-  const hintPrice = isSolved || isTrainingMode ? 'bez utraty XP' : hintCost > 0 ? `−${formatXp(hintCost)}` : 'bez dalszej utraty XP';
+  const hintPrice = isSolved || isTrainingMode ? t('bez utraty XP') : hintCost > 0 ? `−${formatXp(hintCost)}` : t('bez dalszej utraty XP');
   const hintsBlock = showContent && taskHints.length > 0 && (
     <section className="room-hints" aria-labelledby={`${titleId}-hints`}>
-      <h3 className="room-section-title" id={`${titleId}-hints`}>Podpowiedzi</h3>
+      <h3 className="room-section-title" id={`${titleId}-hints`}>{t('Podpowiedzi')}</h3>
       {taskHints.some(hintUnlocked) && <ol>
         {taskHints.filter(hintUnlocked).map(hint => (
           <li key={hint.id} className="room-hint">
             <span className="room-hint-mark" aria-hidden="true"><Lightbulb size={18} /></span>
-            <h4>Podpowiedź {hint.order + 1}</h4>
+            <h4>{t('Podpowiedź {value}', { value: hint.order + 1 })}</h4>
             <p>{hint.description}</p>
           </li>
         ))}
@@ -421,7 +422,7 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
       {nextHint && (
         <button type="button" className="room-btn room-btn--small" disabled={pendingHint !== null} onClick={() => void unlockHint(nextHint.id)}>
           <Lightbulb aria-hidden="true" />
-          {`Podpowiedź (${nextHint.order + 1}/${taskHints.length}) · ${hintPrice}`}
+          {t('Podpowiedź ({value}/{count}) · {hintPrice}', { value: nextHint.order + 1, count: taskHints.length, hintPrice })}
         </button>
       )}
     </section>
@@ -429,18 +430,18 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
   const roomMeta = (
     <>
       {chips(isSolved ? room.points : potentialXp)}
-      <span className="room-solvers"><CheckCheck aria-hidden="true" />{room.solutionsCount} ukończyło</span>
+      <span className="room-solvers"><CheckCheck aria-hidden="true" />{t('{solutionsCount} ukończyło', { solutionsCount: room.solutionsCount })}</span>
     </>
   );
 
   const next = !isSolved && allTasksDone
-    ? { label: finishingRoom ? 'Kończenie pokoju…' : 'Ukończ pokój', disabled: finishingRoom, primary: true, onClick: () => void handleCompleteRoom() }
+    ? { label: finishingRoom ? t('Kończenie pokoju…') : t('Ukończ pokój'), disabled: finishingRoom, primary: true, onClick: () => void handleCompleteRoom() }
     : !lastTask
-      ? { label: 'Dalej', disabled: !task.completed && !preview, primary: task.completed, onClick: () => setActiveTask(taskIndex + 1) }
+      ? { label: t('Dalej'), disabled: !task.completed && !preview, primary: task.completed, onClick: () => setActiveTask(taskIndex + 1) }
       : finish;
 
   return (
-    <RoomFrame nav={{ ...nav, meta: roomMeta, ...(wide ? { progress: undefined } : { steps: { items: steps, current: taskIndex, onSelect: setActiveTask } }) }} label="Pokój z zadaniami" className="room-frame--reader" mascot={bit}
+    <RoomFrame nav={{ ...nav, meta: roomMeta, ...(wide ? { progress: undefined } : { steps: { items: steps, current: taskIndex, onSelect: setActiveTask } }) }} label={t('Pokój z zadaniami')} className="room-frame--reader" mascot={bit}
       footer={
         <RoomFooterBar
           progress={{
@@ -448,12 +449,12 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
             list: !wide,
             listHeader: roomMeta,
             current: taskIndex,
-            unit: 'Zadanie',
-            listLabel: 'Lista zadań',
+            unit: t('Zadanie'),
+            listLabel: t('Lista zadań'),
             onSelect: setActiveTask,
           }}
           title={task.title}
-          back={{ label: 'Wstecz', disabled: taskIndex === 0, onClick: () => setActiveTask(taskIndex - 1) }}
+          back={{ label: t('Wstecz'), disabled: taskIndex === 0, onClick: () => setActiveTask(taskIndex - 1) }}
           next={next}
         />
       }>
@@ -474,9 +475,9 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
               <form className={`room-question${task.completed ? ' is-done' : ''}`} onSubmit={(e) => handleTaskSubmit(e, task.id)}>
                 <p className="room-question-label">
                   {task.completed ? <Check aria-hidden="true" /> : flagTask ? <Flag aria-hidden="true" /> : <HelpCircle aria-hidden="true" />}
-                  {task.completed ? 'Zaliczone' : flagTask ? 'Flaga' : 'Pytanie'}
+                  {task.completed ? t('Zaliczone') : flagTask ? t('Flaga') : t('Pytanie')}
                 </p>
-                <label className="room-question-text" htmlFor={answerId}>{flagTask ? 'Wpisz znalezioną flagę dokładnie tak, jak ją widzisz.' : task.question}</label>
+                <label className="room-question-text" htmlFor={answerId}>{flagTask ? t('Wpisz znalezioną flagę dokładnie tak, jak ją widzisz.') : task.question}</label>
                 <div className="room-field">
                   <input
                     id={answerId}
@@ -484,14 +485,14 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
                     autoComplete="off"
                     spellCheck={room.roomType === 'CTF' ? false : undefined}
                     className={`room-input${task.completed ? ' is-done' : ''}`}
-                    placeholder={task.completed ? 'Ukończono' : room.roomType === 'CTF' ? 'HACK{...}' : 'Twoja odpowiedź...'}
+                    placeholder={task.completed ? t('Ukończono') : room.roomType === 'CTF' ? 'HACK{...}' : t('Twoja odpowiedź...')}
                     value={task.completed ? '' : (taskAnswers[task.id] || '')}
                     onChange={(e) => { setTaskAnswers(prev => ({ ...prev, [task.id]: e.target.value })); if (taskFeedback?.status === 'error') setTaskFeedback(null); }}
                     aria-invalid={taskFeedback?.taskId === task.id && taskFeedback.status === 'error' ? true : undefined}
                     disabled={task.completed || pendingTask !== null || answersBlocked}
                   />
                   <button type="submit" className="room-btn room-btn--primary" disabled={task.completed || pendingTask !== null || answersBlocked}>
-                    {task.completed ? 'Poprawne' : 'Sprawdź'}
+                    {task.completed ? t('Poprawne') : t('Sprawdź')}
                   </button>
                 </div>
                 {(!task.completed && retryNotice) || feedback}
@@ -500,11 +501,11 @@ const RoomContent = ({ preview = false }: { preview?: boolean }) => {
               <form className={`room-question${task.completed ? ' is-done' : ''}`} onSubmit={(event) => void handleTaskSubmit(event, task.id)}>
                 <p className="room-question-label">
                   {task.completed ? <Check aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
-                  {task.completed ? 'Zaliczone' : 'Do przeczytania'}
+                  {task.completed ? t('Zaliczone') : t('Do przeczytania')}
                 </p>
-                <p className="room-note">Gdy skończysz czytać, oznacz zadanie jako przeczytane.</p>
+                <p className="room-note">{t('Gdy skończysz czytać, oznacz zadanie jako przeczytane.')}</p>
                 <button type="submit" className="room-btn room-btn--primary" disabled={task.completed || pendingTask !== null}>
-                  {task.completed ? 'Przeczytano' : 'Oznacz jako przeczytane'}
+                  {task.completed ? t('Przeczytano') : t('Oznacz jako przeczytane')}
                 </button>
                 {feedback}
               </form>

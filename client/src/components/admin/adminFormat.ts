@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import type { DifficultyLevel } from '../../types/api';
 
 export function plural(count: number, forms: [string, string, string]) {
@@ -9,16 +10,16 @@ export function plural(count: number, forms: [string, string, string]) {
 }
 
 export const difficultyLabels: Record<DifficultyLevel, string> = {
-  EASY: 'Łatwy',
-  MEDIUM: 'Średni',
-  HARD: 'Trudny',
-  INSANE: 'Niemożliwy',
+  EASY: t('Łatwy'),
+  MEDIUM: t('Średni'),
+  HARD: t('Trudny'),
+  INSANE: t('Niemożliwy'),
 };
 
 export { errorText } from '../../lib/errorText';
 
-export const dateTimeFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' });
+export const dateTimeFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
 
-export const dateFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' });
+export const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 
-export const numberFormat = new Intl.NumberFormat('pl-PL');
+export const numberFormat = new Intl.NumberFormat(locale);

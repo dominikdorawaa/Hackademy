@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -44,10 +45,10 @@ const toRequest = (task: DraftTask): RoomTaskRequest => ({
 
 function taskProblems(task: DraftTask) {
   const problems: string[] = [];
-  if (!task.title.trim()) problems.push('Podaj tytuł.');
-  if (!task.content.trim()) problems.push('Podaj treść.');
-  if (task.question.trim() && !task.answer.trim()) problems.push('Pytanie wymaga odpowiedzi.');
-  if (!task.question.trim() && task.answer.trim()) problems.push('Odpowiedź wymaga pytania.');
+  if (!task.title.trim()) problems.push(t('Podaj tytuł.'));
+  if (!task.content.trim()) problems.push(t('Podaj treść.'));
+  if (task.question.trim() && !task.answer.trim()) problems.push(t('Pytanie wymaga odpowiedzi.'));
+  if (!task.question.trim() && task.answer.trim()) problems.push(t('Odpowiedź wymaga pytania.'));
   return problems;
 }
 
@@ -82,14 +83,14 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
     let active = true;
     adminApi.getRoomTasks(roomId, sessionKey)
       .then((data) => {
-        if (!data || !Array.isArray(data.tasks) || !Number.isSafeInteger(data.revision)) throw new Error('Nie udało się pobrać zadań.');
+        if (!data || !Array.isArray(data.tasks) || !Number.isSafeInteger(data.revision)) throw new Error(t('Nie udało się pobrać zadań.'));
         if (active) {
           apply(data);
           setLoadedFor(loadKey);
         }
       })
       .catch((err: unknown) => {
-        if (active) setError(errorText(err, 'Nie udało się pobrać zadań.'));
+        if (active) setError(errorText(err, t('Nie udało się pobrać zadań.')));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -146,20 +147,20 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
     if (editingDisabled) return;
     setShowProblems(true);
     if (invalid) {
-      toast.warning('Popraw zaznaczone zadania przed zapisaniem.');
+      toast.warning(t('Popraw zaznaczone zadania przed zapisaniem.'));
       return;
     }
     setSaving(true);
     try {
       const updated = await adminApi.updateRoomTasks(roomId, revision, tasks.map(toRequest), sessionKey);
-      if (!updated || !Array.isArray(updated.tasks) || !Number.isSafeInteger(updated.revision)) throw new Error('Nie udało się zapisać zadań.');
+      if (!updated || !Array.isArray(updated.tasks) || !Number.isSafeInteger(updated.revision)) throw new Error(t('Nie udało się zapisać zadań.'));
       apply(updated);
       setOpen(new Set());
       setShowProblems(false);
       setError(null);
-      toast.success('Zapisano zadania.');
+      toast.success(t('Zapisano zadania.'));
     } catch (err) {
-      setError(errorText(err, 'Nie udało się zapisać zadań.'));
+      setError(errorText(err, t('Nie udało się zapisać zadań.')));
     } finally {
       setSaving(false);
     }
@@ -171,7 +172,7 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
     try {
       const latest = await adminApi.getRoomTasks(roomId, sessionKey);
       if (!latest || !Array.isArray(latest.tasks) || !Number.isSafeInteger(latest.revision)) {
-        throw new Error('Nie udało się pobrać zadań.');
+        throw new Error(t('Nie udało się pobrać zadań.'));
       }
       apply(latest);
       setOpen(new Set());
@@ -186,12 +187,12 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
 
   return (
     <Section
-      title="Zadania"
-      description="Gracz rozwiązuje zadania po kolei. Zmiany treści nie usuwają postępów w zachowanych zadaniach."
+      title={t('Zadania')}
+      description={t('Gracz rozwiązuje zadania po kolei. Zmiany treści nie usuwają postępów w zachowanych zadaniach.')}
       actions={
         <>
-          {ready && dirty && <Button variant="ghost" disabled={editingDisabled} onClick={() => { setTasks(saved); setShowProblems(false); setError(null); }}>Odrzuć zmiany</Button>}
-          <Button onClick={() => void save()} disabled={editingDisabled || !dirty}>{saving ? 'Zapisywanie…' : 'Zapisz zadania'}</Button>
+          {ready && dirty && <Button variant="ghost" disabled={editingDisabled} onClick={() => { setTasks(saved); setShowProblems(false); setError(null); }}>{t('Odrzuć zmiany')}</Button>}
+          <Button onClick={() => void save()} disabled={editingDisabled || !dirty}>{saving ? t('Zapisywanie…') : t('Zapisz zadania')}</Button>
         </>
       }
     >
@@ -199,27 +200,27 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
         {error && <>
           <StatusMessage kind="error">{error}</StatusMessage>
           {ready && <ConfirmAction
-            trigger={<Button variant="outline" disabled={editingDisabled}>Wczytaj aktualne zadania</Button>}
-            title="Wczytać aktualne zadania?"
-            description="Niezapisane zmiany zostaną odrzucone."
-            confirmLabel="Wczytaj zadania"
+            trigger={<Button variant="outline" disabled={editingDisabled}>{t('Wczytaj aktualne zadania')}</Button>}
+            title={t('Wczytać aktualne zadania?')}
+            description={t('Niezapisane zmiany zostaną odrzucone.')}
+            confirmLabel={t('Wczytaj zadania')}
             onConfirm={reload}
           />}
         </>}
         {ready && removedCount > 0 && (
           <StatusMessage kind="warning">
-            Po zapisaniu zniknie {removedCount} {plural(removedCount, ['zadanie', 'zadania', 'zadań'])} razem z postępami graczy.
+            {t('Po zapisaniu zniknie {removedCount} {noun} razem z postępami graczy.', { removedCount, noun: plural(removedCount, [t('zadanie'), t('zadania'), t('zadań')]) })}
           </StatusMessage>
         )}
         {loading ? (
-          <LoadingRows rows={3} label="Ładowanie zadań" />
+          <LoadingRows rows={3} label={t('Ładowanie zadań')} />
         ) : !ready ? (
-          <Button variant="outline" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>Spróbuj ponownie</Button>
+          <Button variant="outline" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>{t('Spróbuj ponownie')}</Button>
         ) : (
           <fieldset disabled={saving} className="min-w-0 space-y-3" aria-busy={saving}>
             {tasks.length === 0 && (
               <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                Pokój nie ma zadań. Gracz rozwiązuje go wtedy samą flagą.
+                {t('Pokój nie ma zadań. Gracz rozwiązuje go wtedy samą flagą.')}
               </p>
             )}
             <ol className="space-y-2">
@@ -239,24 +240,24 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
                         onClick={() => toggle(task.key)}
                       >
                         <span className={cn('truncate font-medium', !task.title.trim() && 'text-muted-foreground italic')}>
-                          {task.title.trim() || 'Zadanie bez tytułu'}
+                          {task.title.trim() || t('Zadanie bez tytułu')}
                         </span>
-                        {task.id === null && <Badge variant="secondary">Nowe</Badge>}
+                        {task.id === null && <Badge variant="secondary">{t('Nowe')}</Badge>}
                         {task.question.trim() ? (
-                          <Badge variant="outline" className="hidden text-muted-foreground sm:inline-flex">Z pytaniem</Badge>
+                          <Badge variant="outline" className="hidden text-muted-foreground sm:inline-flex">{t('Z pytaniem')}</Badge>
                         ) : (
-                          <Badge variant="outline" className="hidden text-muted-foreground sm:inline-flex">Lektura</Badge>
+                          <Badge variant="outline" className="hidden text-muted-foreground sm:inline-flex">{t('Lektura')}</Badge>
                         )}
                         <ChevronDown aria-hidden="true" className={cn('ml-auto size-4 shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
                       </button>
                       <div className="flex shrink-0 items-center">
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={`Przesuń zadanie ${index + 1} w górę`} disabled={index === 0} onClick={() => move(index, -1)}>
+                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Przesuń zadanie {value} w górę', { value: index + 1 })} disabled={index === 0} onClick={() => move(index, -1)}>
                           <ArrowUp />
                         </Button>
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={`Przesuń zadanie ${index + 1} w dół`} disabled={index === tasks.length - 1} onClick={() => move(index, 1)}>
+                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Przesuń zadanie {value} w dół', { value: index + 1 })} disabled={index === tasks.length - 1} onClick={() => move(index, 1)}>
                           <ArrowDown />
                         </Button>
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={`Usuń zadanie ${index + 1}`} className="text-muted-foreground hover:text-destructive" onClick={() => remove(task.key)}>
+                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Usuń zadanie {value}', { value: index + 1 })} className="text-muted-foreground hover:text-destructive" onClick={() => remove(task.key)}>
                           <Trash2 />
                         </Button>
                       </div>
@@ -264,19 +265,19 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
                     {expanded && (
                       <div id={panelId} className="grid gap-4 border-t px-4 py-4 md:grid-cols-2">
                         <div className="grid gap-2 md:col-span-2">
-                          <Label htmlFor={`${task.key}-title`}>Tytuł zadania</Label>
+                          <Label htmlFor={`${task.key}-title`}>{t('Tytuł zadania')}</Label>
                           <Input id={`${task.key}-title`} value={task.title} maxLength={255} onChange={(event) => change(task.key, 'title', event.target.value)} />
                         </div>
                         <div className="grid gap-2 md:col-span-2">
-                          <Label htmlFor={`${task.key}-content`}>Treść</Label>
+                          <Label htmlFor={`${task.key}-content`}>{t('Treść')}</Label>
                           <Textarea id={`${task.key}-content`} value={task.content} className="min-h-28" onChange={(event) => change(task.key, 'content', event.target.value)} />
                         </div>
                         <div className="grid gap-2">
-                          <Label htmlFor={`${task.key}-question`}>Pytanie</Label>
-                          <Input id={`${task.key}-question`} value={task.question} placeholder="Opcjonalne" onChange={(event) => change(task.key, 'question', event.target.value)} />
+                          <Label htmlFor={`${task.key}-question`}>{t('Pytanie')}</Label>
+                          <Input id={`${task.key}-question`} value={task.question} placeholder={t('Opcjonalne')} onChange={(event) => change(task.key, 'question', event.target.value)} />
                         </div>
                         <div className="grid gap-2">
-                          <Label htmlFor={`${task.key}-answer`}>Odpowiedź</Label>
+                          <Label htmlFor={`${task.key}-answer`}>{t('Odpowiedź')}</Label>
                           <Input
                             id={`${task.key}-answer`}
                             value={task.answer}
@@ -284,7 +285,7 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
                             className="font-mono"
                             autoComplete="off"
                             spellCheck={false}
-                            placeholder="Wymagana, gdy jest pytanie"
+                            placeholder={t('Wymagana, gdy jest pytanie')}
                             onChange={(event) => change(task.key, 'answer', event.target.value)}
                           />
                         </div>
@@ -297,7 +298,7 @@ export default function TasksEditor({ roomId }: { roomId: number }) {
                 );
               })}
             </ol>
-            <Button type="button" variant="outline" onClick={add}><Plus />Dodaj zadanie</Button>
+            <Button type="button" variant="outline" onClick={add}><Plus />{t('Dodaj zadanie')}</Button>
           </fieldset>
         )}
       </div>

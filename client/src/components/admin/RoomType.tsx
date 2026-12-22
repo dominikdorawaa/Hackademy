@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
 import { GraduationCap, Info, SquareTerminal } from 'lucide-react';
@@ -6,8 +7,8 @@ import { cn } from '@/lib/utils';
 import type { RoomType } from '../../types/api';
 
 export const roomTypes: { type: RoomType; label: string; icon: LucideIcon; summary: string }[] = [
-  { type: 'PATH', label: 'Teoria', icon: GraduationCap, summary: 'Materiał do przeczytania, potem pytanie i odpowiedź do wpisania. Dobre do nauki pojęć.' },
-  { type: 'CTF', label: 'CTF', icon: SquareTerminal, summary: 'Zadania, w których gracz szuka flagi, np. HACK{...}. Opcjonalnie VPN i pliki do pobrania.' },
+  { type: 'PATH', label: t('Teoria'), icon: GraduationCap, summary: t('Materiał do przeczytania, potem pytanie i odpowiedź do wpisania. Dobre do nauki pojęć.') },
+  { type: 'CTF', label: 'CTF', icon: SquareTerminal, summary: t('Zadania, w których gracz szuka flagi, np. HACK{...}. Opcjonalnie VPN i pliki do pobrania.') },
 ];
 
 const entryFor = (type: RoomType | undefined) => roomTypes.find(entry => entry.type === type) ?? roomTypes[0];
@@ -60,7 +61,7 @@ export function RoomTypeHelp() {
 
   return <Popover.Root open={open} onOpenChange={setOpen}>
     <Popover.Trigger asChild>
-      <button ref={trigger} type="button" aria-label="Czym różnią się typy pokoi?"
+      <button ref={trigger} type="button" aria-label={t('Czym różnią się typy pokoi?')}
         className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         onPointerDown={event => { tapped.current = event.pointerType === 'touch'; pressing.current = true; }}
         onPointerEnter={event => { if (event.pointerType !== 'touch') show(); }} onPointerLeave={leave}
@@ -73,7 +74,7 @@ export function RoomTypeHelp() {
       </button>
     </Popover.Trigger>
     <Popover.Portal>
-      <Popover.Content side="bottom" align="start" sideOffset={8} collisionPadding={16} aria-label="Typy pokoi"
+      <Popover.Content side="bottom" align="start" sideOffset={8} collisionPadding={16} aria-label={t('Typy pokoi')}
         onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()}
         onPointerEnter={() => clearTimeout(closeTimer.current)} onPointerLeave={leave}
         className="z-50 grid w-[min(20rem,calc(100vw-32px))] gap-3 rounded-md border bg-popover px-3.5 py-3 text-sm leading-normal text-popover-foreground shadow-lg animate-in fade-in-0 slide-in-from-top-1 duration-150">

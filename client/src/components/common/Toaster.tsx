@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -38,7 +39,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       <p className="px-toast-title">{item.title}</p>
       <p id={messageId} className="px-toast-message">{item.message}</p>
     </div>
-    <button type="button" className="px-toast-close" onClick={() => toast.dismiss(item.id)} aria-label="Zamknij komunikat" aria-describedby={messageId}>
+    <button type="button" className="px-toast-close" onClick={() => toast.dismiss(item.id)} aria-label={t('Zamknij komunikat')} aria-describedby={messageId}>
       <X aria-hidden="true" />
     </button>
     <span className="px-toast-timer" aria-hidden="true" />
@@ -90,15 +91,19 @@ function useLift(stack: RefObject<HTMLElement | null>, active: boolean) {
   return active ? lift : 0;
 }
 
+const neverChanges = () => () => undefined;
+
 export default function Toaster() {
-  const toasts = useSyncExternalStore(subscribeToasts, currentToasts);
+  const toasts = useSyncExternalStore(subscribeToasts, currentToasts, currentToasts);
+  const inBrowser = useSyncExternalStore(neverChanges, () => true, () => false);
   const stack = useRef<HTMLDivElement>(null);
   const lift = useLift(stack, toasts.length > 0);
   const groups = [
-    { live: 'polite' as const, label: 'Komunikaty', items: toasts.filter(item => item.kind === 'success' || item.kind === 'info') },
-    { live: 'assertive' as const, label: 'Pilne komunikaty', items: toasts.filter(item => item.kind === 'error' || item.kind === 'warning') },
+    { live: 'polite' as const, label: t('Komunikaty'), items: toasts.filter(item => item.kind === 'success' || item.kind === 'info') },
+    { live: 'assertive' as const, label: t('Pilne komunikaty'), items: toasts.filter(item => item.kind === 'error' || item.kind === 'warning') },
   ];
 
+  if (!inBrowser) return null;
   return createPortal(<div ref={stack} className="px-toasts" style={{ '--px-toasts-lift': `${lift}px` } as CSSProperties}>
     {groups.map(group => <div key={group.live} className="px-toasts-group" aria-live={group.live} aria-relevant="additions">
       {group.items.length > 0 && <ol aria-label={group.label}>{group.items.map(item => <ToastCard key={item.id} item={item} />)}</ol>}

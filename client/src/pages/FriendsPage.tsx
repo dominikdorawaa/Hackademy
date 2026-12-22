@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import UserAvatar from '../components/UserAvatar';
 import { friendStatus } from '../lib/friendStatus';
 import { useMinuteClock } from '../hooks/useMinuteClock';
@@ -92,7 +93,7 @@ const FriendsPage = () => {
 
     const handleRemove = async (friend: FriendDto) => {
         const response = await friendApi.removeFriend(friend.id, { sessionKey });
-        if (!response.ok) throw new Error('Nie udało się usunąć znajomego. Spróbuj ponownie.');
+        if (!response.ok) throw new Error(t('Nie udało się usunąć znajomego. Spróbuj ponownie.'));
         void synchronize();
     };
 
@@ -105,11 +106,11 @@ const FriendsPage = () => {
                 await synchronize();
             } else {
                 const data = await response.json();
-                alert(`Błąd: ${data.message}`);
+                alert(t('Błąd: {message}', { message: data.message }));
             }
         } catch (err) {
             console.error("Failed to send challenge", err);
-            alert("Błąd sieci podczas wysyłania wyzwania.");
+            alert(t('Błąd sieci podczas wysyłania wyzwania.'));
         }
     };
 
@@ -126,14 +127,14 @@ const FriendsPage = () => {
     if (loading && error) return <div className="room-tokens friends-page">
         <div className="friends-shell">
             <p role="alert" className="friends-error">{error}</p>
-            <button type="button" className="room-btn room-btn--primary" onClick={() => void synchronize()}>Spróbuj ponownie</button>
+            <button type="button" className="room-btn room-btn--primary" onClick={() => void synchronize()}>{t('Spróbuj ponownie')}</button>
         </div>
     </div>;
     return (
         <div className="room-tokens friends-page">
             <div className="friends-shell">
-            <h1 className="friends-title">Znajomi</h1>
-            {loading ? <LoadingSkeleton label="Wczytuję znajomych" className="hk-skeleton-stack is-loose">
+            <h1 className="friends-title">{t('Znajomi')}</h1>
+            {loading ? <LoadingSkeleton label={t('Wczytuję znajomych')} className="hk-skeleton-stack is-loose">
                 <Skeleton height={124} radius={4} />
                 <div className="hk-skeleton-stack">
                     <Skeleton width={180} height={24} />
@@ -142,20 +143,20 @@ const FriendsPage = () => {
             </LoadingSkeleton> : <>
 
             <section className="friends-search" aria-labelledby="friends-search-title">
-                <h2 id="friends-search-title" className="friends-heading">Znajdź znajomych</h2>
+                <h2 id="friends-search-title" className="friends-heading">{t('Znajdź znajomych')}</h2>
                 <form onSubmit={handleSearch} className="room-field">
                     <span className="friends-search-field">
                         <Search aria-hidden="true" />
                         <input
                             type="text"
                             className="room-input"
-                            placeholder="Wpisz nazwę użytkownika..."
+                            placeholder={t('Wpisz nazwę użytkownika...')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
                     </span>
                     <button type="submit" className="room-btn room-btn--primary" disabled={isSearching}>
-                        {isSearching ? 'Szukanie...' : 'Szukaj'}
+                        {isSearching ? t('Szukanie...') : t('Szukaj')}
                     </button>
                 </form>
 
@@ -168,13 +169,13 @@ const FriendsPage = () => {
                                 <span className="friends-result-state">
                                     {user.friendshipStatus === 'NONE' && (
                                         <button type="button" onClick={() => handleSendRequest(user.username)} className="room-btn room-btn--primary room-btn--small">
-                                            <UserPlus aria-hidden="true" />Dodaj
+                                            <UserPlus aria-hidden="true" />{t('Dodaj')}
                                         </button>
                                     )}
-                                    {user.friendshipStatus === 'REQUEST_SENT' && <span className="friends-state">Wysłano</span>}
-                                    {user.friendshipStatus === 'FRIENDS' && <span className="friends-state is-friends">Znajomi</span>}
-                                    {user.friendshipStatus === 'SELF' && <span className="friends-state">Ty</span>}
-                                    {user.friendshipStatus === 'REQUEST_RECEIVED' && <span className="friends-state is-waiting">Oczekuje</span>}
+                                    {user.friendshipStatus === 'REQUEST_SENT' && <span className="friends-state">{t('Wysłano')}</span>}
+                                    {user.friendshipStatus === 'FRIENDS' && <span className="friends-state is-friends">{t('Znajomi')}</span>}
+                                    {user.friendshipStatus === 'SELF' && <span className="friends-state">{t('Ty')}</span>}
+                                    {user.friendshipStatus === 'REQUEST_RECEIVED' && <span className="friends-state is-waiting">{t('Oczekuje')}</span>}
                                 </span>
                             </li>
                         ))}
@@ -186,7 +187,7 @@ const FriendsPage = () => {
                 <section className="friends-group" aria-labelledby="friends-requests-title">
                     <h2 id="friends-requests-title" className="friends-heading is-requests">
                         <Mail aria-hidden="true" />
-                        Oczekujące Zaproszenia ({requests.length})
+                        {t('Oczekujące Zaproszenia ({count})', { count: requests.length })}
                     </h2>
                     <ul className="friends-requests">
                         {requests.map(req => (
@@ -194,13 +195,13 @@ const FriendsPage = () => {
                                 <UserAvatar className="friends-portrait" username={req.requesterUsername} avatar={req.avatar} alt="" />
                                 <div className="friends-request-who">
                                     <Link to={`/profile/${req.requesterUsername}`} className="friends-name">{req.requesterUsername}</Link>
-                                    <span className="friends-muted">Chce dodać Cię do znajomych</span>
+                                    <span className="friends-muted">{t('Chce dodać Cię do znajomych')}</span>
                                 </div>
                                 <div className="friends-request-actions">
-                                    <button type="button" onClick={() => handleAccept(req.id)} aria-label={`Przyjmij zaproszenie od ${req.requesterUsername}`} className="room-btn room-btn--icon friends-accept">
+                                    <button type="button" onClick={() => handleAccept(req.id)} aria-label={t('Przyjmij zaproszenie od {requesterUsername}', { requesterUsername: req.requesterUsername })} className="room-btn room-btn--icon friends-accept">
                                         <Check aria-hidden="true" />
                                     </button>
-                                    <button type="button" onClick={() => handleReject(req.id)} aria-label={`Odrzuć zaproszenie od ${req.requesterUsername}`} className="room-btn room-btn--icon friends-danger">
+                                    <button type="button" onClick={() => handleReject(req.id)} aria-label={t('Odrzuć zaproszenie od {requesterUsername}', { requesterUsername: req.requesterUsername })} className="room-btn room-btn--icon friends-danger">
                                         <X aria-hidden="true" />
                                     </button>
                                 </div>
@@ -213,12 +214,12 @@ const FriendsPage = () => {
             <section className="friends-group" aria-labelledby="friends-list-title">
                 <h2 id="friends-list-title" ref={friendsHeading} tabIndex={-1} className="friends-heading">
                     <Users aria-hidden="true" />
-                    Twoi Znajomi ({friends.length})
+                    {t('Twoi Znajomi ({count})', { count: friends.length })}
                 </h2>
 
                 {friends.length === 0 ? (
                     <div className="friends-empty">
-                        <p>Nie masz jeszcze żadnych znajomych.</p>
+                        <p>{t('Nie masz jeszcze żadnych znajomych.')}</p>
                     </div>
                 ) : (
                     <ul className="friends-grid">
@@ -238,20 +239,20 @@ const FriendsPage = () => {
                                     </div>
                                     <p className="friends-card-stats">
                                         <span className="room-chip room-chip--points">{formatXp(friend.points)}</span>
-                                        <span className="room-chip"><PixelSprite sprite={SPRITES.flame} still={!friend.streak} className="friends-flame" />{friend.streak} dni</span>
+                                        <span className="room-chip"><PixelSprite sprite={SPRITES.flame} still={!friend.streak} className="friends-flame" />{friend.streak === 1 ? t('1 dzień') : t('{streak} dni', { streak: friend.streak })}</span>
                                     </p>
                                     <div className="friends-card-actions">
                                         <Link to={`/profile/${friend.username}`} className="room-btn room-btn--small">
-                                            <User aria-hidden="true" />Profil
+                                            <User aria-hidden="true" />{t('Profil')}
                                         </Link>
                                         <button
                                             type="button"
                                             onClick={() => handleChallenge(friend.username)}
                                             className="room-btn room-btn--small friends-challenge"
-                                            title="Wyzwij na pojedynek"
+                                            title={t('Wyzwij na pojedynek')}
                                             disabled={challenged}
                                         >
-                                            <Swords aria-hidden="true" />{challenged ? 'Wyzwano' : 'Wyzwij'}
+                                            <Swords aria-hidden="true" />{challenged ? t('Wyzwano') : t('Wyzwij')}
                                         </button>
                                         <button
                                             type="button"
@@ -261,8 +262,8 @@ const FriendsPage = () => {
                                             }}
                                             onClick={() => { setRemoving(friend); setRemoveOpen(true); }}
                                             className="room-btn room-btn--small room-btn--icon friends-danger"
-                                            title="Usuń ze znajomych"
-                                            aria-label={`Usuń ${friend.username} ze znajomych`}
+                                            title={t('Usuń ze znajomych')}
+                                            aria-label={t('Usuń {username} ze znajomych', { username: friend.username })}
                                         >
                                             <UserMinus aria-hidden="true" />
                                         </button>
@@ -276,9 +277,9 @@ const FriendsPage = () => {
             <ConfirmAction
                 open={removeOpen}
                 onOpenChange={setRemoveOpen}
-                title="Usunąć ze znajomych?"
-                description={removing ? <><strong className="text-base font-bold text-foreground">{removing.username}</strong> zniknie z Twojej listy znajomych. Możesz wysłać nowe zaproszenie w dowolnym momencie.</> : ''}
-                confirmLabel="Usuń"
+                title={t('Usunąć ze znajomych?')}
+                description={removing ? <><strong className="text-base font-bold text-foreground">{removing.username}</strong> {t('zniknie z Twojej listy znajomych. Możesz wysłać nowe zaproszenie w dowolnym momencie.')}</> : ''}
+                confirmLabel={t('Usuń')}
                 onConfirm={() => removing ? handleRemove(removing) : undefined}
                 returnFocus={confirmed => (!confirmed && removing ? removeButtons.current.get(removing.id) : null) ?? friendsHeading.current}
                 pixel

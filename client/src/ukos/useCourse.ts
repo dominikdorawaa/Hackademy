@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { courseRequest, type CourseState } from "./api";
 import { lessons } from "./content";
@@ -39,7 +40,7 @@ export function useCourse(account: string, sessionKey: string) {
         return true;
       } catch {
         setStorageError(
-          "Przeglądarka nie pozwala zapisać postępu lokalnie. Nie zamykaj strony przed synchronizacją.",
+          t('Przeglądarka nie pozwala zapisać postępu lokalnie. Nie zamykaj strony przed synchronizacją.'),
         );
         return false;
       }
@@ -70,7 +71,7 @@ export function useCourse(account: string, sessionKey: string) {
           setError(
             failure instanceof Error
               ? failure.message
-              : "Brak połączenia. Postęp czeka na synchronizację.",
+              : t('Brak połączenia. Postęp czeka na synchronizację.'),
           );
       } finally {
         pending.current = null;
@@ -124,7 +125,7 @@ export function useCourse(account: string, sessionKey: string) {
         if (!restored) liveCompletions.current.add(step);
       } catch {
         setStorageError(
-          "Nie udało się zachować lokalnego postępu. Pozostaw stronę otwartą do synchronizacji.",
+          t('Nie udało się zachować lokalnego postępu. Pozostaw stronę otwartą do synchronizacji.'),
         );
       }
     },

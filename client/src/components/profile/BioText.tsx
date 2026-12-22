@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/button';
 
@@ -39,7 +40,7 @@ export default function BioText({ bio }: { bio: string }) {
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? 'Zwiń opis' : 'Rozwiń opis'}
+          {expanded ? t('Zwiń opis') : t('Rozwiń opis')}
         </Button>
       )}
     </>

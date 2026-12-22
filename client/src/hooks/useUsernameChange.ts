@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import * as userApi from '../services/userApi';
@@ -11,13 +12,13 @@ export function validateUsername(value: string) {
 }
 
 async function failure(response: Awaited<ReturnType<typeof userApi.changeUsername>>): Promise<UsernameChangeResult> {
-  if (response.status === 401) return { ok: false, error: 'Sesja wygasła. Zaloguj się ponownie.', unauthorized: true };
-  if (response.status === 409) return { ok: false, error: 'Ta nazwa jest już zajęta. Wybierz inną.' };
+  if (response.status === 401) return { ok: false, error: t('Sesja wygasła. Zaloguj się ponownie.'), unauthorized: true };
+  if (response.status === 409) return { ok: false, error: t('Ta nazwa jest już zajęta. Wybierz inną.') };
   try {
     const body = await response.json() as unknown as Record<string, unknown>;
     if (typeof body.newUsername === 'string') return { ok: false, error: `${body.newUsername}.` };
   } catch { /* fall through to the generic message */ }
-  return { ok: false, error: 'Nie udało się zmienić nazwy użytkownika. Spróbuj ponownie.' };
+  return { ok: false, error: t('Nie udało się zmienić nazwy użytkownika. Spróbuj ponownie.') };
 }
 
 export function useUsernameChange() {
@@ -42,7 +43,7 @@ export function useUsernameChange() {
       await refreshUser().catch(() => undefined);
       return { ok: true, username };
     } catch {
-      return activeToken.current === sessionKey ? { ok: false, error: 'Nie udało się połączyć z serwerem. Spróbuj ponownie.' } : null;
+      return activeToken.current === sessionKey ? { ok: false, error: t('Nie udało się połączyć z serwerem. Spróbuj ponownie.') } : null;
     } finally {
       submitting.current = false;
       setChanging(false);

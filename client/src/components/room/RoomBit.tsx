@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -17,10 +18,10 @@ type BitPlace = 'hidden' | 'peek' | 'out';
 const TYPING_TARGET = 'input, textarea, [contenteditable="true"]';
 const PRIORITY: BitReaction[] = ['finish', 'correct', 'wrong', 'hint'];
 const LINES: Record<BitReaction, string[]> = {
-  correct: ['Dokładnie tak!', 'Brawo!', 'Świetnie!'],
-  wrong: ['Ups, spróbuj jeszcze raz.', 'Prawie! Jeszcze raz.'],
-  hint: ['Mam podpowiedź!', 'Zerknij na podpowiedź.'],
-  finish: ['Pokój zaliczony!'],
+  correct: [t('Dokładnie tak!'), t('Brawo!'), t('Świetnie!')],
+  wrong: [t('Ups, spróbuj jeszcze raz.'), t('Prawie! Jeszcze raz.')],
+  hint: [t('Mam podpowiedź!'), t('Zerknij na podpowiedź.')],
+  finish: [t('Pokój zaliczony!')],
 };
 const sprite = (side: BitSide, pose: BitReaction | 'idle') => `/assets/mascot/bit-peek/${side === 'top' ? 'hang' : 'side'}-${pose}.png`;
 const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];

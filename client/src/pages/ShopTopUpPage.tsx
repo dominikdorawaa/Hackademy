@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -18,7 +19,7 @@ function PackCard({ pack, mode, busy, onStart }: { pack: CoinPackage; mode: stri
     <BytesAmount amount={pack.coins} className="shop-pack-amount" />
     <span className="shop-pack-price">{formatMoney(pack.priceMinor, pack.currency)}</span>
     <button type="button" className="shop-button is-primary" disabled={busy || mode === 'off'} onClick={() => onStart(pack)}
-      aria-label={`Doładuj ${formatBytes(pack.coins)} za ${formatMoney(pack.priceMinor, pack.currency)}`}>Doładuj</button>
+      aria-label={t('Doładuj {coins} za {priceMinor}', { coins: formatBytes(pack.coins), priceMinor: formatMoney(pack.priceMinor, pack.currency) })}>{t('Doładuj')}</button>
   </li>;
 }
 
@@ -33,13 +34,13 @@ export default function ShopTopUpPage() {
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     try { await work(); }
-    catch { toast.error('Nie udało się połączyć z serwerem.'); }
+    catch { toast.error(t('Nie udało się połączyć z serwerem.')); }
     finally { setBusy(false); }
   };
 
   const start = (pack: CoinPackage) => run(async () => {
     const response = await startTopUp(pack.id, auth);
-    if (!response.ok) { toast.error(await errorMessage(response, 'Nie udało się rozpocząć doładowania.')); return; }
+    if (!response.ok) { toast.error(await errorMessage(response, t('Nie udało się rozpocząć doładowania.'))); return; }
     const created = await response.json();
     if (created.redirectUrl) window.location.assign(created.redirectUrl);
     else setOrder(created);
@@ -49,9 +50,9 @@ export default function ShopTopUpPage() {
     if (!order) return;
     const response = await payTestTopUp(order.id, auth);
     setOrder(null);
-    if (!response.ok) { toast.error(await errorMessage(response, 'Płatność się nie udała.')); return; }
+    if (!response.ok) { toast.error(await errorMessage(response, t('Płatność się nie udała.'))); return; }
     replace(await response.json());
-    toast.success(`Doładowano ${formatBytes(order.coins)}.`);
+    toast.success(t('Doładowano {coins}.', { coins: formatBytes(order.coins) }));
   });
 
   const cancel = () => run(async () => {
@@ -59,16 +60,16 @@ export default function ShopTopUpPage() {
     const pending = order;
     setOrder(null);
     const response = await cancelTopUp(pending.id, auth);
-    if (!response.ok) toast.error(await errorMessage(response, 'Nie udało się anulować zamówienia.'));
+    if (!response.ok) toast.error(await errorMessage(response, t('Nie udało się anulować zamówienia.')));
   });
 
   return <div className="room-tokens shop-page">
     <section className="shop-hero is-compact" aria-labelledby={`${id}-title`}>
       <div className="shop-hero-inner">
         <div>
-          <Link className="shop-back" to="/shop"><ArrowLeft size={16} aria-hidden="true" />Wróć do Sklepu</Link>
-          <h1 id={`${id}-title`}>Doładuj Bajty</h1>
-          <p>Wybierz pakiet. Bajty trafią na Twoje konto od razu po opłaceniu zamówienia.</p>
+          <Link className="shop-back" to="/shop"><ArrowLeft size={16} aria-hidden="true" />{t('Wróć do Sklepu')}</Link>
+          <h1 id={`${id}-title`}>{t('Doładuj Bajty')}</h1>
+          <p>{t('Wybierz pakiet. Bajty trafią na Twoje konto od razu po opłaceniu zamówienia.')}</p>
         </div>
         <BalanceCard balance={shop?.balance ?? null} />
       </div>
@@ -76,25 +77,25 @@ export default function ShopTopUpPage() {
 
     <div className="shop-shell">
       {status === 'error' && !shop && <p className="shop-message is-error" role="alert">
-        Nie udało się wczytać pakietów. <button type="button" className="shop-link" onClick={refresh}>Spróbuj ponownie</button>
+        {t('Nie udało się wczytać pakietów.')} <button type="button" className="shop-link" onClick={refresh}>{t('Spróbuj ponownie')}</button>
       </p>}
-      {shop?.topUps === 'off' && <p className="shop-note">Płatności uruchomimy wkrótce. Do tego czasu Bajty może przyznać administrator.</p>}
-      {shop?.topUps === 'test' && <p className="shop-note">Tryb testowy: żadne pieniądze nie zostaną pobrane.</p>}
-      {shop ? <ul className="shop-packs" aria-label="Pakiety Bajtów">{shop.packages.map(pack => <PackCard key={pack.id} pack={pack} mode={shop.topUps} busy={busy} onStart={start} />)}</ul>
-        : status !== 'error' && <p className="shop-empty">Wczytuję pakiety…</p>}
+      {shop?.topUps === 'off' && <p className="shop-note">{t('Płatności uruchomimy wkrótce. Do tego czasu Bajty może przyznać administrator.')}</p>}
+      {shop?.topUps === 'test' && <p className="shop-note">{t('Tryb testowy: żadne pieniądze nie zostaną pobrane.')}</p>}
+      {shop ? <ul className="shop-packs" aria-label={t('Pakiety Bajtów')}>{shop.packages.map(pack => <PackCard key={pack.id} pack={pack} mode={shop.topUps} busy={busy} onStart={start} />)}</ul>
+        : status !== 'error' && <p className="shop-empty">{t('Wczytuję pakiety…')}</p>}
     </div>
 
     <AlertDialog open={order !== null}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Płatność testowa</AlertDialogTitle>
+          <AlertDialogTitle>{t('Płatność testowa')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {order ? `Zamówienie na ${formatBytes(order.coins)} za ${formatMoney(order.priceMinor, order.currency)}. To tylko test, prawdziwe płatności podłączymy później.` : ''}
+            {order ? t('Zamówienie na {coins} za {priceMinor}. To tylko test, prawdziwe płatności podłączymy później.', { coins: formatBytes(order.coins), priceMinor: formatMoney(order.priceMinor, order.currency) }) : ''}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => void cancel()}>Anuluj zamówienie</AlertDialogCancel>
-          <AlertDialogAction onClick={() => void payTest()}>Zapłać testowo</AlertDialogAction>
+          <AlertDialogCancel onClick={() => void cancel()}>{t('Anuluj zamówienie')}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => void payTest()}>{t('Zapłać testowo')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

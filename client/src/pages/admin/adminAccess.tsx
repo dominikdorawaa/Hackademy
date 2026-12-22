@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -61,7 +62,7 @@ export function AdminAccessRoute({ children }: PropsWithChildren) {
   if (loading || (isAuthenticated && (access.sessionKey !== sessionKey || access.status === 'checking'))) {
     return (
       <div role="status" className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        Sprawdzanie uprawnień…
+        {t('Sprawdzanie uprawnień…')}
       </div>
     );
   }
@@ -73,7 +74,7 @@ export function AdminAccessRoute({ children }: PropsWithChildren) {
   if (access.status === 'error') {
     return (
       <div role="alert" className="flex min-h-screen items-center justify-center bg-background px-6 text-center text-sm text-foreground">
-        Nie udało się sprawdzić uprawnień. Odśwież stronę i spróbuj ponownie.
+        {t('Nie udało się sprawdzić uprawnień. Odśwież stronę i spróbuj ponownie.')}
       </div>
     );
   }

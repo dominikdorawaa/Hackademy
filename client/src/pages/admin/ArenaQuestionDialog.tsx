@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -105,7 +106,7 @@ function QuestionEditor({ question, onCancel, onSaved, onFailed }: {
         : await adminApi.createArenaQuestion(requestFrom(form), sessionKey);
       if (saved) onSaved(saved, !question);
     } catch (err) {
-      setFailure(errorText(err, 'Nie udało się zapisać pytania.'));
+      setFailure(errorText(err, t('Nie udało się zapisać pytania.')));
       onFailed();
     } finally {
       setBusy(false);
@@ -114,7 +115,7 @@ function QuestionEditor({ question, onCancel, onSaved, onFailed }: {
 
   return (
     <form
-      aria-label="Edytor pytania"
+      aria-label={t('Edytor pytania')}
       aria-busy={busy}
       noValidate
       className="grid min-w-0 gap-5"
@@ -122,7 +123,7 @@ function QuestionEditor({ question, onCancel, onSaved, onFailed }: {
     >
       <TextField
         name="content"
-        label="Treść pytania"
+        label={t('Treść pytania')}
         value={form.content}
         limit={CONTENT_LIMIT}
         required
@@ -132,26 +133,26 @@ function QuestionEditor({ question, onCancel, onSaved, onFailed }: {
       />
 
       <fieldset className="grid min-w-0 gap-2" aria-describedby="question-answers-help">
-        <legend className="mb-2 text-sm font-medium">Odpowiedzi *</legend>
+        <legend className="mb-2 text-sm font-medium">{t('Odpowiedzi *')}</legend>
         <p id="question-answers-help" className="-mt-1 mb-1 text-xs text-muted-foreground">
-          Wpisz jedną poprawną i trzy błędne odpowiedzi. Arena losuje ich kolejność w każdym pojedynku.
+          {t('Wpisz jedną poprawną i trzy błędne odpowiedzi. Arena losuje ich kolejność w każdym pojedynku.')}
         </p>
         <AnswerField
           id="question-correctAnswer"
-          label="Poprawna"
+          label={t('Poprawna')}
           correct
           value={form.correctAnswer}
-          error={errors.correctAnswer ?? (form.correctAnswer.length > ANSWER_LIMIT ? `Maksymalnie ${ANSWER_LIMIT} znaków` : undefined)}
+          error={errors.correctAnswer ?? (form.correctAnswer.length > ANSWER_LIMIT ? t('Maksymalnie {ANSWER_LIMIT} znaków', { ANSWER_LIMIT }) : undefined)}
           onChange={(correctAnswer) => change({ correctAnswer }, 'correctAnswer', 'answers')}
         />
         {form.wrongAnswers.map((answer, index) => (
           <AnswerField
             key={index}
             id={`question-wrong-${index}`}
-            label={`Błędna ${index + 1}`}
+            label={t('Błędna {value}', { value: index + 1 })}
             correct={false}
             value={answer}
-            error={errors[`wrong-${index}`] ?? (answer.length > ANSWER_LIMIT ? `Maksymalnie ${ANSWER_LIMIT} znaków` : undefined)}
+            error={errors[`wrong-${index}`] ?? (answer.length > ANSWER_LIMIT ? t('Maksymalnie {ANSWER_LIMIT} znaków', { ANSWER_LIMIT }) : undefined)}
             onChange={(value) => {
               const wrongAnswers = [...form.wrongAnswers];
               wrongAnswers[index] = value;
@@ -164,10 +165,10 @@ function QuestionEditor({ question, onCancel, onSaved, onFailed }: {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="question-category">Kategoria *</Label>
+          <Label htmlFor="question-category">{t('Kategoria *')}</Label>
           <Select value={form.category} onValueChange={(value) => change({ category: value as ArenaQuestionCategory }, 'category')}>
             <SelectTrigger id="question-category" className="w-full" aria-invalid={!!errors.category}>
-              <SelectValue placeholder="Wybierz kategorię" />
+              <SelectValue placeholder={t('Wybierz kategorię')} />
             </SelectTrigger>
             <SelectContent>
               {categories.map((category) => <SelectItem key={category} value={category}>{categoryLabels[category]}</SelectItem>)}
@@ -176,10 +177,10 @@ function QuestionEditor({ question, onCancel, onSaved, onFailed }: {
           <FieldError id="question-category-error" message={errors.category} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="question-difficulty">Trudność *</Label>
+          <Label htmlFor="question-difficulty">{t('Trudność *')}</Label>
           <Select value={form.difficulty} onValueChange={(value) => change({ difficulty: value as ArenaQuestionDifficulty }, 'difficulty')}>
             <SelectTrigger id="question-difficulty" className="w-full" aria-invalid={!!errors.difficulty}>
-              <SelectValue placeholder="Wybierz trudność" />
+              <SelectValue placeholder={t('Wybierz trudność')} />
             </SelectTrigger>
             <SelectContent>
               {difficulties.map((difficulty) => <SelectItem key={difficulty} value={difficulty}>{arenaDifficultyLabels[difficulty]}</SelectItem>)}
@@ -192,8 +193,8 @@ function QuestionEditor({ question, onCancel, onSaved, onFailed }: {
       {failure && <StatusMessage kind="error">{failure}</StatusMessage>}
 
       <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>Anuluj</Button>
-        <Button type="submit" disabled={busy}>{busy ? 'Zapisywanie…' : question ? 'Zapisz zmiany' : 'Dodaj pytanie'}</Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>{t('Anuluj')}</Button>
+        <Button type="submit" disabled={busy}>{busy ? t('Zapisywanie…') : question ? t('Zapisz zmiany') : t('Dodaj pytanie')}</Button>
       </div>
     </form>
   );
@@ -210,9 +211,9 @@ export default function ArenaQuestionDialog({ open, question, onOpenChange, onSa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{question ? 'Edytuj pytanie' : 'Nowe pytanie'}</DialogTitle>
+          <DialogTitle>{question ? t('Edytuj pytanie') : t('Nowe pytanie')}</DialogTitle>
           <DialogDescription>
-            Zmiana obejmie pojedynki rozpoczęte po zapisie. Trwające walki dokończą swoje pytania bez zmian.
+            {t('Zmiana obejmie pojedynki rozpoczęte po zapisie. Trwające walki dokończą swoje pytania bez zmian.')}
           </DialogDescription>
         </DialogHeader>
         <QuestionEditor key={question?.id ?? 'new'} question={question} onCancel={() => onOpenChange(false)} onSaved={onSaved} onFailed={onFailed} />

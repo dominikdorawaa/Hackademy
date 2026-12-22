@@ -1,7 +1,9 @@
 import { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
 import type { PropsWithChildren } from 'react';
+import { savedReducedMotion, savedTheme } from '../lib/savedTheme';
+import type { ThemePreference } from '../lib/savedTheme';
 
-export type ThemePreference = 'dark' | 'light';
+export type { ThemePreference };
 
 export interface ThemeContextValue {
   theme: string;
@@ -16,12 +18,8 @@ export interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: PropsWithChildren) => {
-  const [preference, setPreference] = useState<ThemePreference>(() => {
-    const saved = localStorage.getItem('app-theme');
-    if (saved === 'system') return window.matchMedia?.('(prefers-color-scheme: dark)').matches === false ? 'light' : 'dark';
-    return saved === 'light' ? 'light' : 'dark';
-  });
-  const [reducedMotion, setReducedMotion] = useState(() => localStorage.getItem('app-reduced-motion') === 'true');
+  const [preference, setPreference] = useState<ThemePreference>(savedTheme);
+  const [reducedMotion, setReducedMotion] = useState(savedReducedMotion);
   const theme = preference;
 
   useEffect(() => {
@@ -46,13 +44,9 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   </ThemeContext.Provider>;
 };
 
-const storedReducedMotion = () => {
-  try { return localStorage.getItem('app-reduced-motion') === 'true'; } catch { return false; }
-};
-
 export const useAppReducedMotion = () => {
   const context = useContext(ThemeContext);
-  const [stored] = useState(storedReducedMotion);
+  const [stored] = useState(savedReducedMotion);
   return context ? context.reducedMotion : stored;
 };
 

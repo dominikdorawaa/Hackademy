@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
@@ -7,7 +8,7 @@ const OnboardingPage = lazy(() => import('./OnboardingPage'));
 
 const onboardingRoutes = (
   <>
-    <Route path={ONBOARDING_PATH} element={<ProtectedRoute onboarding><Suspense fallback={<ArenaLoader label="Wczytuję powitanie" />}><OnboardingPage /></Suspense></ProtectedRoute>} />
+    <Route path={ONBOARDING_PATH} element={<ProtectedRoute onboarding><Suspense fallback={<ArenaLoader label={t('Wczytuję powitanie')} />}><OnboardingPage /></Suspense></ProtectedRoute>} />
     <Route path={LEGACY_ONBOARDING_PATH} element={<Navigate to={ONBOARDING_PATH} replace />} />
   </>
 );

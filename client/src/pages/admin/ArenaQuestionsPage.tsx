@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -52,7 +53,7 @@ export default function ArenaQuestionsPage() {
       setError(null);
     } catch (err) {
       if (generation !== requestId.current) return;
-      setError(errorText(err, 'Nie udało się pobrać pytań.'));
+      setError(errorText(err, t('Nie udało się pobrać pytań.')));
     } finally {
       if (generation === requestId.current) setLoading(false);
     }
@@ -71,18 +72,18 @@ export default function ArenaQuestionsPage() {
 
   const saved = (_question: ArenaQuestionAdmin, created: boolean) => {
     setEditorOpen(false);
-    toast.success(created ? 'Dodano pytanie do banku areny.' : 'Zapisano zmiany w pytaniu.');
+    toast.success(created ? t('Dodano pytanie do banku areny.') : t('Zapisano zmiany w pytaniu.'));
     if (created && page !== 0) setPage(0); else void load();
   };
 
   const remove = async (question: ArenaQuestionAdmin) => {
     try {
       await adminApi.deleteArenaQuestion(question.id, sessionKey);
-      toast.success('Usunięto pytanie. Trwające pojedynki dokończą je bez zmian.');
+      toast.success(t('Usunięto pytanie. Trwające pojedynki dokończą je bez zmian.'));
       if (questions.length === 1 && page > 0) setPage(page - 1); else await load();
     } catch (err) {
       await load();
-      toast.error(errorText(err, 'Nie udało się usunąć pytania.'));
+      toast.error(errorText(err, t('Nie udało się usunąć pytania.')));
     }
   };
 
@@ -91,16 +92,16 @@ export default function ArenaQuestionsPage() {
   return (
     <>
       <PageHeader
-        title="Pytania areny"
-        description="Bank pytań, z którego arena losuje rundy pojedynków. Pokoje CTF nie są źródłem tych pytań."
-        actions={<Button onClick={() => openEditor(null)}><Plus />Dodaj pytanie</Button>}
+        title={t('Pytania areny')}
+        description={t('Bank pytań, z którego arena losuje rundy pojedynków. Pokoje CTF nie są źródłem tych pytań.')}
+        actions={<Button onClick={() => openEditor(null)}><Plus />{t('Dodaj pytanie')}</Button>}
       />
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
         <div className="relative w-full md:max-w-xs">
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            aria-label="Szukaj pytania"
-            placeholder="Szukaj w treści i odpowiedziach…"
+            aria-label={t('Szukaj pytania')}
+            placeholder={t('Szukaj w treści i odpowiedziach…')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="pl-9"
@@ -108,20 +109,20 @@ export default function ArenaQuestionsPage() {
         </div>
         <div className="grid gap-2 sm:flex">
           <Select value={category || ALL} onValueChange={(value) => { setCategory(value === ALL ? '' : value as ArenaQuestionCategory); setPage(0); }}>
-            <SelectTrigger aria-label="Filtruj według kategorii" className="w-full sm:w-48">
+            <SelectTrigger aria-label={t('Filtruj według kategorii')} className="w-full sm:w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Wszystkie kategorie</SelectItem>
+              <SelectItem value={ALL}>{t('Wszystkie kategorie')}</SelectItem>
               {categories.map((entry) => <SelectItem key={entry} value={entry}>{categoryLabels[entry]}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={difficulty || ALL} onValueChange={(value) => { setDifficulty(value === ALL ? '' : value as ArenaQuestionDifficulty); setPage(0); }}>
-            <SelectTrigger aria-label="Filtruj według trudności" className="w-full sm:w-48">
+            <SelectTrigger aria-label={t('Filtruj według trudności')} className="w-full sm:w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Każda trudność</SelectItem>
+              <SelectItem value={ALL}>{t('Każda trudność')}</SelectItem>
               {difficulties.map((entry) => <SelectItem key={entry} value={entry}>{arenaDifficultyLabels[entry]}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -131,21 +132,21 @@ export default function ArenaQuestionsPage() {
         {error && <StatusMessage kind="error">{error}</StatusMessage>}
       </div>
       {loading ? (
-        <LoadingRows label="Ładowanie pytań" />
+        <LoadingRows label={t('Ładowanie pytań')} />
       ) : questions.length === 0 ? (
         <EmptyState
-          title={filtered ? 'Nie znaleziono pytań' : 'Bank pytań jest pusty'}
-          description={filtered ? 'Zmień frazę lub filtry.' : 'Dodaj pierwsze pytanie, żeby arena mogła rozpocząć pojedynek.'}
+          title={filtered ? t('Nie znaleziono pytań') : t('Bank pytań jest pusty')}
+          description={filtered ? t('Zmień frazę lub filtry.') : t('Dodaj pierwsze pytanie, żeby arena mogła rozpocząć pojedynek.')}
         />
       ) : (
         <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Pytanie</TableHead>
-                <TableHead className="hidden w-32 md:table-cell">Kategoria</TableHead>
-                <TableHead className="hidden w-32 sm:table-cell">Trudność</TableHead>
-                <TableHead className="w-24"><span className="sr-only">Akcje</span></TableHead>
+                <TableHead>{t('Pytanie')}</TableHead>
+                <TableHead className="hidden w-32 md:table-cell">{t('Kategoria')}</TableHead>
+                <TableHead className="hidden w-32 sm:table-cell">{t('Trudność')}</TableHead>
+                <TableHead className="w-24"><span className="sr-only">{t('Akcje')}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -154,7 +155,7 @@ export default function ArenaQuestionsPage() {
                   <TableCell className="max-w-0 whitespace-normal">
                     <p className="font-medium break-words text-foreground">{question.content}</p>
                     <p className="mt-1 truncate text-xs text-muted-foreground">
-                      Poprawna: {shorten(question.correctAnswer)}
+                      {t('Poprawna: {text}', { text: shorten(question.correctAnswer) })}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1 md:hidden">
                       <Badge variant="secondary">{categoryLabels[question.category]}</Badge>
@@ -165,16 +166,16 @@ export default function ArenaQuestionsPage() {
                   <TableCell className="hidden sm:table-cell"><ArenaDifficultyBadge difficulty={question.difficulty} /></TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon-sm" aria-label={`Edytuj pytanie: ${shorten(question.content, 60)}`} onClick={() => openEditor(question)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={t('Edytuj pytanie: {text}', { text: shorten(question.content, 60) })} onClick={() => openEditor(question)}>
                         <Pencil />
                       </Button>
                       <ConfirmAction
-                        title="Usunąć to pytanie?"
-                        description={`„${shorten(question.content, 140)}” zniknie z banku. Trwające pojedynki dokończą je bez zmian.`}
-                        confirmLabel="Usuń pytanie"
+                        title={t('Usunąć to pytanie?')}
+                        description={t('„{text}” zniknie z banku. Trwające pojedynki dokończą je bez zmian.', { text: shorten(question.content, 140) })}
+                        confirmLabel={t('Usuń pytanie')}
                         onConfirm={() => remove(question)}
                         trigger={
-                          <Button variant="ghost" size="icon-sm" aria-label={`Usuń pytanie: ${shorten(question.content, 60)}`} className="text-muted-foreground hover:text-destructive">
+                          <Button variant="ghost" size="icon-sm" aria-label={t('Usuń pytanie: {text}', { text: shorten(question.content, 60) })} className="text-muted-foreground hover:text-destructive">
                             <Trash2 />
                           </Button>
                         }

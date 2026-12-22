@@ -1,3 +1,4 @@
+import { locale, t } from '../i18n';
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, Check, ChevronLeft, ChevronRight, Lightbulb, Lock, TerminalSquare } from "lucide-react";
@@ -19,7 +20,7 @@ import "./ukos.css";
 type Course = ReturnType<typeof useCourse>;
 
 const megabytes = (bytes: number) =>
-  (bytes / 1_000_000).toLocaleString("pl-PL", {
+  (bytes / 1_000_000).toLocaleString(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
@@ -35,10 +36,10 @@ function BootProgress({
     ? Math.min(100, Math.floor((download.loaded / download.total) * 100))
     : 0;
   const title = !known
-    ? "Przygotowanie terminala"
+    ? t('Przygotowanie terminala')
     : downloading
-      ? "Pobieranie Linuksa"
-      : "Uruchamianie systemu";
+      ? t('Pobieranie Linuksa')
+      : t('Uruchamianie systemu');
   return (
     <div className="zero-start zero-boot">
       <div>
@@ -46,10 +47,10 @@ function BootProgress({
         <h2>{title}</h2>
         <p aria-live="polite">
           {downloading
-            ? `Pobrano ${megabytes(download.loaded)} z ${megabytes(download.total)} MB`
+            ? t('Pobrano {loaded} z {total} MB', { loaded: megabytes(download.loaded), total: megabytes(download.total) })
             : known
-              ? "Pliki są gotowe. System startuje, to potrwa kilka sekund."
-              : "Łączymy się z obrazem systemu."}
+              ? t('Pliki są gotowe. System startuje, to potrwa kilka sekund.')
+              : t('Łączymy się z obrazem systemu.')}
         </p>
         <div
           className={`zero-boot-meter${downloading ? "" : " is-waiting"}`}
@@ -121,19 +122,19 @@ function Workshop({
 
   const status =
     workshop.status === "ready"
-      ? "Linux gotowy"
+      ? t('Linux gotowy')
       : workshop.status === "booting"
-        ? "Uruchamianie Linuksa"
+        ? t('Uruchamianie Linuksa')
         : workshop.status === "paused"
-          ? "Warsztat wstrzymany"
-          : "Twój terminal";
+          ? t('Warsztat wstrzymany')
+          : t('Twój terminal');
 
   const lessonPane = (
     <section className="room-pane zero-lesson-pane" aria-labelledby={titleId}>
       <div className="room-pane-tab">
         <span>
           <BookOpen aria-hidden="true" />
-          Ćwiczenie
+          {t('Ćwiczenie')}
         </span>
       </div>
       <div className="room-pane-scroll" ref={lessonScroll}>
@@ -141,37 +142,34 @@ function Workshop({
           <div className="room-alert" role="alert">
             <p>{course.error || course.storageError}</p>
             <p>
-              Ćwiczenia działają bez połączenia. Postęp trafi na konto, gdy
-              serwer będzie znów dostępny.
+              {t('Ćwiczenia działają bez połączenia. Postęp trafi na konto, gdy serwer będzie znów dostępny.')}
             </p>
             <button
               className="room-btn room-btn--small"
               disabled={course.syncing}
               onClick={() => void course.sync()}
             >
-              Ponów synchronizację
+              {t('Ponów synchronizację')}
             </button>
           </div>
         )}
         {finished ? (
           <article>
-            <p className="room-kicker is-done">Laboratorium 1 ukończone</p>
+            <p className="room-kicker is-done">{t('Laboratorium 1 ukończone')}</p>
             <h1 className="room-title" id={titleId}>
-              Stanowisko gotowe.
+              {t('Stanowisko gotowe.')}
             </h1>
             <div className="room-prose">
               <p>
-                Potrafisz już odnaleźć pliki, uporządkować je i zostawić
-                wiadomość zespołowi. Możesz dalej ćwiczyć w terminalu albo wrócić
-                do mapy kursu.
+                {t('Potrafisz już odnaleźć pliki, uporządkować je i zostawić wiadomość zespołowi. Możesz dalej ćwiczyć w terminalu albo wrócić do mapy kursu.')}
               </p>
             </div>
           </article>
         ) : (
           <article key={selected}>
             <p className={`room-kicker${selected < current ? " is-done" : ""}`}>
-              Krok {selected + 1} z {lessons.length}
-              {selected < current ? " · ukończony" : ""}
+              {t('Krok {value} z {count}', { value: selected + 1, count: lessons.length })}
+              {selected < current ? t(' · ukończony') : ""}
             </p>
             <h1 className="room-title" id={titleId}>
               {lesson.title}
@@ -180,10 +178,10 @@ function Workshop({
               <p>{lesson.intro}</p>
             </div>
             <div className="room-callout">
-              <strong className="room-callout-title">Twoje zadanie</strong>
+              <strong className="room-callout-title">{t('Twoje zadanie')}</strong>
               <p>{lesson.task}</p>
               {"targets" in lesson && (
-                <ul className="zero-task-paths" aria-label="Wymagane katalogi">
+                <ul className="zero-task-paths" aria-label={t('Wymagane katalogi')}>
                   {lesson.targets.map((path) => (
                     <li key={path}>
                       <code>{path}</code>
@@ -195,8 +193,7 @@ function Workshop({
             {selected === current && (
               <>
                 <p className="room-note">
-                  Po poprawnym wykonaniu zadanie zaliczy się automatycznie.
-                  Pracuj nad bieżącym krokiem.
+                  {t('Po poprawnym wykonaniu zadanie zaliczy się automatycznie. Pracuj nad bieżącym krokiem.')}
                 </p>
                 {hintCount < lesson.hints.length && (
                   <button
@@ -209,11 +206,11 @@ function Workshop({
                     }
                   >
                     <Lightbulb aria-hidden="true" />
-                    Podpowiedź
+                    {t('Podpowiedź')}
                   </button>
                 )}
                 {hintCount > 0 && (
-                  <ol className="zero-hints" aria-label="Podpowiedzi">
+                  <ol className="zero-hints" aria-label={t('Podpowiedzi')}>
                     {lesson.hints.slice(0, hintCount).map((hint, index) => (
                       <li className="room-hint" key={hint}>
                         <span className="room-hint-mark" aria-hidden="true">
@@ -231,7 +228,7 @@ function Workshop({
                 className="room-btn room-btn--small"
                 onClick={() => select(current)}
               >
-                Wróć do bieżącego zadania
+                {t('Wróć do bieżącego zadania')}
               </button>
             )}
           </article>
@@ -247,22 +244,21 @@ function Workshop({
           <i data-ready={workshop.status === "ready"} aria-hidden="true" />
           {status}
         </span>
-        <span>Bash · Alpine Linux</span>
+        <span>{t('Bash · Alpine Linux')}</span>
       </div>
       <div className="zero-terminal-stage">
         <div
           ref={container}
           className="zero-terminal"
-          aria-label="Terminal Linuksa"
+          aria-label={t('Terminal Linuksa')}
         />
         {workshop.status === "stopped" && (
           <div className="zero-start">
             <div>
               <TerminalSquare aria-hidden="true" />
-              <h2>Zajmij stanowisko</h2>
+              <h2>{t('Zajmij stanowisko')}</h2>
               <p>
-                Pierwszy start pobierze około 25 MB. Pliki są przechowywane w
-                tej przeglądarce.
+                {t('Pierwszy start pobierze około 25 MB. Pliki są przechowywane w tej przeglądarce.')}
               </p>
               <button
                 className="room-btn room-btn--primary"
@@ -271,7 +267,7 @@ function Workshop({
                   void workshop.start();
                 }}
               >
-                Uruchom terminal
+                {t('Uruchom terminal')}
               </button>
             </div>
           </div>
@@ -286,10 +282,10 @@ function Workshop({
       <div className="zero-terminal-toolbar">
         <span>
           {workshop.saved
-            ? `Pliki zapisane lokalnie o ${new Date(workshop.saved.savedAt).toLocaleTimeString("pl-PL")}`
+            ? t('Pliki zapisane lokalnie o {time}', { time: new Date(workshop.saved.savedAt).toLocaleTimeString(locale) })
             : workshop.status === "booting"
-              ? "Pierwszy start wymaga pobrania obrazu."
-              : "W nano zapisuj przez Ctrl+O, Enter. Wyjście: Ctrl+X."}
+              ? t('Pierwszy start wymaga pobrania obrazu.')
+              : t('W nano zapisuj przez Ctrl+O, Enter. Wyjście: Ctrl+X.')}
         </span>
         <div>
           <button
@@ -297,7 +293,7 @@ function Workshop({
             disabled={workshop.status !== "ready"}
             onClick={() => workshop.send({ type: "save" })}
           >
-            Zapisz pliki
+            {t('Zapisz pliki')}
           </button>
           <button
             className="room-btn room-btn--small"
@@ -309,14 +305,14 @@ function Workshop({
               })
             }
           >
-            {workshop.status === "paused" ? "Wznów" : "Pauza"}
+            {workshop.status === "paused" ? t('Wznów') : t('Pauza')}
           </button>
           <button
             className="room-btn room-btn--small"
             disabled={exiting}
             onClick={leave}
           >
-            {exiting ? "Zapisywanie…" : "Zapisz i wróć"}
+            {exiting ? t('Zapisywanie…') : t('Zapisz i wróć')}
           </button>
         </div>
       </div>
@@ -328,18 +324,16 @@ function Workshop({
               disabled={!workshop.canReset}
               onClick={() => setReset(true)}
             >
-              Odtwórz pliki bieżącego kroku
+              {t('Odtwórz pliki bieżącego kroku')}
             </button>
             <span>
-              Zapis plików dotyczy tej przeglądarki. Niezapisany bufor nano nie
-              wróci po odświeżeniu.
+              {t('Zapis plików dotyczy tej przeglądarki. Niezapisany bufor nano nie wróci po odświeżeniu.')}
             </span>
           </>
         ) : (
           <>
             <p>
-              Twoje pliki zostaną usunięte. Przywrócimy początek bieżącego
-              kroku. Zaliczenia pozostaną.
+              {t('Twoje pliki zostaną usunięte. Przywrócimy początek bieżącego kroku. Zaliczenia pozostaną.')}
             </p>
             <div>
               <button
@@ -349,13 +343,13 @@ function Workshop({
                   setReset(false);
                 }}
               >
-                Odtwórz warsztat
+                {t('Odtwórz warsztat')}
               </button>
               <button
                 className="room-btn room-btn--small"
                 onClick={() => setReset(false)}
               >
-                Anuluj
+                {t('Anuluj')}
               </button>
             </div>
           </>
@@ -366,22 +360,22 @@ function Workshop({
 
   return (
     <RoomFrame
-      label="Warsztat ćwiczeń"
+      label={t('Warsztat ćwiczeń')}
       className="room-frame--split room-frame--panels zero-room"
       mascot={{ successCount: course.successCount, paused: reset }}
       nav={{
         back: {
-          title: "Dyżur Zero",
-          label: "Wróć do Dyżuru Zero",
+          title: t('Dyżur Zero'),
+          label: t('Wróć do Dyżuru Zero'),
           onClick: leave,
           disabled: exiting,
         },
-        title: "Laboratorium 1: Odnajdź się w terminalu",
+        title: t('Laboratorium 1: Odnajdź się w terminalu'),
         action: <BugReportButton className="room-nav-report" context={{ source: "LAB", lessonId: lesson.id }} />,
         progress: {
           value: Math.min(current, lessons.length),
           max: lessons.length,
-          label: "Postęp ćwiczeń",
+          label: t('Postęp ćwiczeń'),
         },
       }}
       footer={
@@ -394,26 +388,26 @@ function Workshop({
               locked: index > current,
             })),
             current: selected,
-            unit: "Krok",
-            listLabel: "Kroki laboratorium",
+            unit: t('Krok'),
+            listLabel: t('Kroki laboratorium'),
             onSelect: select,
           }}
-          title={finished ? "Laboratorium ukończone" : lesson.title}
+          title={finished ? t('Laboratorium ukończone') : lesson.title}
           back={{
-            label: "Wstecz",
+            label: t('Wstecz'),
             disabled: selected === 0 && !finished,
             onClick: () => select(finished ? last : selected - 1),
           }}
           next={
             finished
               ? {
-                  label: "Zakończ dyżur",
+                  label: t('Zakończ dyżur'),
                   onClick: leave,
                   disabled: exiting,
                   primary: true,
                 }
               : {
-                  label: "Dalej",
+                  label: t('Dalej'),
                   disabled: selected >= current,
                   primary: selected < current,
                   onClick: () => select(selected + 1),
@@ -456,42 +450,40 @@ function CoursePage({ account, sessionKey }: { account: string; sessionKey: stri
     <div className="room-tokens learn-page zero-course">
       <Link className="learn-back" to="/learn">
         <ChevronLeft aria-hidden="true" />
-        Wszystkie ścieżki
+        {t('Wszystkie ścieżki')}
       </Link>
       <header className="zero-hero">
         <DyzurZeroBanner className="zero-hero-art px-frame">
           <div className="zero-hero-copy">
             <p className="zero-kicker">
               <TerminalSquare aria-hidden="true" />
-              Interaktywny kurs Linuksa
+              {t('Interaktywny kurs Linuksa')}
             </p>
-            <h1 className="learn-title">Dyżur Zero</h1>
+            <h1 className="learn-title">{t('Dyżur Zero')}</h1>
           </div>
         </DyzurZeroBanner>
         <div className="zero-hero-text">
-          <p className="zero-hero-lead">Twój pierwszy dzień po stronie terminala.</p>
+          <p className="zero-hero-lead">{t('Twój pierwszy dzień po stronie terminala.')}</p>
           <p>
-            Przejmij stanowisko zespołu Hackademy. Poznaj Linuksa i uporządkuj
-            dokumenty po poprzedniej zmianie.
+            {t('Przejmij stanowisko zespołu Hackademy. Poznaj Linuksa i uporządkuj dokumenty po poprzedniej zmianie.')}
           </p>
         </div>
       </header>
       <div className="zero-status" role="status">
         <span className={course.synchronized && !course.syncing ? "is-synced" : undefined}>
           {course.syncing
-            ? "Synchronizacja postępu…"
+            ? t('Synchronizacja postępu…')
             : course.synchronized
-              ? "Postęp zapisany na koncie"
-              : "Postęp czeka na synchronizację"}
+              ? t('Postęp zapisany na koncie')
+              : t('Postęp czeka na synchronizację')}
         </span>
-        <span>Pliki zostają w tej przeglądarce. Kurs nie daje XP do rankingu.</span>
+        <span>{t('Pliki zostają w tej przeglądarce. Kurs nie daje XP do rankingu.')}</span>
       </div>
       {(course.error || course.storageError) && (
         <div className="room-alert zero-alert" role="alert">
           <p>{course.error || course.storageError}</p>
           <p>
-            Ćwiczenia działają bez połączenia. Postęp trafi na konto, gdy serwer
-            będzie znów dostępny.
+            {t('Ćwiczenia działają bez połączenia. Postęp trafi na konto, gdy serwer będzie znów dostępny.')}
           </p>
           <button
             type="button"
@@ -499,23 +491,21 @@ function CoursePage({ account, sessionKey }: { account: string; sessionKey: stri
             disabled={course.syncing}
             onClick={() => void course.sync()}
           >
-            Ponów synchronizację
+            {t('Ponów synchronizację')}
           </button>
         </div>
       )}
       {!desktop && (
         <p className="room-alert zero-alert">
-          Na tym ekranie możesz przeglądać postęp. Do pracy w
-          terminalu użyj komputera z klawiaturą i większym ekranem.
+          {t('Na tym ekranie możesz przeglądać postęp. Do pracy w terminalu użyj komputera z klawiaturą i większym ekranem.')}
         </p>
       )}
       {finished && (
         <section className="zero-success px-frame">
-          <p className="zero-kicker">Laboratorium 1 ukończone</p>
-          <h2>Dyżur przekazany. Dobra robota.</h2>
+          <p className="zero-kicker">{t('Laboratorium 1 ukończone')}</p>
+          <h2>{t('Dyżur przekazany. Dobra robota.')}</h2>
           <p>
-            Wszystkie ćwiczenia Laboratorium 1 są ukończone i zapisane na
-            Twoim koncie. Kolejne laboratoria są w przygotowaniu.
+            {t('Wszystkie ćwiczenia Laboratorium 1 są ukończone i zapisane na Twoim koncie. Kolejne laboratoria są w przygotowaniu.')}
           </p>
         </section>
       )}
@@ -525,32 +515,30 @@ function CoursePage({ account, sessionKey }: { account: string; sessionKey: stri
             <span className="zero-lab-num" aria-hidden="true">01</span>
             <div>
               <p className="zero-lab-state">
-                Laboratorium 1
+                {t('Laboratorium 1')}
                 {finished && (
                   <span className="room-chip room-chip--done">
                     <Check aria-hidden="true" />
-                    Ukończone
+                    {t('Ukończone')}
                   </span>
                 )}
               </p>
-              <h2 id="zero-lab-title">Odnajdź się w terminalu</h2>
+              <h2 id="zero-lab-title">{t('Odnajdź się w terminalu')}</h2>
             </div>
           </div>
           <p className="zero-lab-desc">
-            Pliki po poprzedniej zmianie czekają na uporządkowanie.
-            Ćwiczenia przeprowadzą Cię od pierwszego pwd do uporządkowanego
-            archiwum.
+            {t('Pliki po poprzedniej zmianie czekają na uporządkowanie. Ćwiczenia przeprowadzą Cię od pierwszego pwd do uporządkowanego archiwum.')}
           </p>
           <div className="zero-tags">
-            <span className="room-chip">{lessons.length} kroków</span>
-            <span className="room-chip">Bash i nano</span>
+            <span className="room-chip">{t('{count} kroków', { count: lessons.length })}</span>
+            <span className="room-chip">{t('Bash i nano')}</span>
           </div>
-          <PathRail steps={steps} label="Ukończone kroki Lab 1" className="zero-lab-rail" />
+          <PathRail steps={steps} label={t('Ukończone kroki Lab 1')} className="zero-lab-rail" />
           <p className="zero-lab-count">
             <span>
-              <strong>{course.completed} z {lessons.length}</strong> ćwiczeń ukończonych
+              <strong>{t('{part} z {total}', { part: course.completed, total: lessons.length })}</strong> {t('ćwiczeń ukończonych')}
             </span>
-            {nextLesson && <span>Następny krok: {nextLesson.title}</span>}
+            {nextLesson && <span>{t('Następny krok: {title}', { title: nextLesson.title })}</span>}
           </p>
         </div>
         <div className="zero-lab-actions">
@@ -561,18 +549,18 @@ function CoursePage({ account, sessionKey }: { account: string; sessionKey: stri
             onClick={() => setWorking(true)}
           >
             {finished
-              ? "Wróć do ćwiczeń"
+              ? t('Wróć do ćwiczeń')
               : course.completed
-                ? "Kontynuuj ćwiczenia"
-                : "Rozpocznij dyżur"}
+                ? t('Kontynuuj ćwiczenia')
+                : t('Rozpocznij dyżur')}
             <ChevronRight aria-hidden="true" />
           </button>
         </div>
       </section>
       <section className="zero-roadmap" aria-labelledby="zero-roadmap-title">
         <div className="zero-roadmap-head">
-          <h2 id="zero-roadmap-title">Kolejne dyżury</h2>
-          <p>W przygotowaniu. Otworzą się tutaj, gdy będą gotowe.</p>
+          <h2 id="zero-roadmap-title">{t('Kolejne dyżury')}</h2>
+          <p>{t('W przygotowaniu. Otworzą się tutaj, gdy będą gotowe.')}</p>
         </div>
         <ol>
           {upcomingLabs.map((title, index) => (
@@ -583,7 +571,7 @@ function CoursePage({ account, sessionKey }: { account: string; sessionKey: stri
               <h3>{title}</h3>
               <span className="zero-roadmap-lock">
                 <Lock aria-hidden="true" />
-                Wkrótce
+                {t('Wkrótce')}
               </span>
             </li>
           ))}

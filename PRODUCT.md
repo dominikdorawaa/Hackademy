@@ -33,7 +33,7 @@ Two mechanisms carry the product, and both should be visible in it:
 ## Capabilities and Constraints
 
 - React + Vite + Tailwind v4 frontend, Spring Boot + PostgreSQL backend, JWT auth, STOMP/SockJS realtime.
-- Interface language is Polish.
+- The interface is available in Polish (default) and English. Room and question content is in Polish.
 - Terminology lives in `docs/glossary.md`. Dashboard metrics (XP, level, progression, Elo, recent solutions) live on the dashboard, not the profile.
 
 ## Brand Commitments

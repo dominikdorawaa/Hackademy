@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { Link, NavLink, Outlet, matchPath, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -30,6 +31,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import ThemeSwitcher from '../../components/ThemeSwitcher';
+import LanguageLink from '../../components/LanguageLink';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useAdminAccess } from './adminAccess';
 import PageBackdrop from '../../components/PageBackdrop';
@@ -52,37 +54,37 @@ interface NavGroup {
 
 const navigation: NavGroup[] = [
   {
-    label: 'Przegląd',
-    items: [{ title: 'Pulpit', to: '/admin', icon: LayoutDashboard, match: ['/admin'], adminOnly: true }],
+    label: t('Przegląd'),
+    items: [{ title: t('Pulpit'), to: '/admin', icon: LayoutDashboard, match: ['/admin'], adminOnly: true }],
   },
   {
-    label: 'Treści',
+    label: t('Treści'),
     items: [
       {
-        title: 'Ścieżki',
+        title: t('Ścieżki'),
         to: '/admin/paths',
         icon: RouteIcon,
         match: ['/admin/paths/*'],
         children: [
-          { title: 'Lista ścieżek', to: '/admin/paths', match: ['/admin/paths', '/admin/paths/:pathId'], exclude: ['/admin/paths/rooms'] },
-          { title: 'Pokoje', to: '/admin/paths/rooms', match: ['/admin/paths/rooms/*'] },
+          { title: t('Lista ścieżek'), to: '/admin/paths', match: ['/admin/paths', '/admin/paths/:pathId'], exclude: ['/admin/paths/rooms'] },
+          { title: t('Pokoje'), to: '/admin/paths/rooms', match: ['/admin/paths/rooms/*'] },
         ],
       },
     ],
   },
   {
     label: 'Arena',
-    items: [{ title: 'Pytania areny', to: '/admin/arena/questions', icon: Swords, match: ['/admin/arena/questions'], adminOnly: true }],
+    items: [{ title: t('Pytania areny'), to: '/admin/arena/questions', icon: Swords, match: ['/admin/arena/questions'], adminOnly: true }],
   },
   {
     label: 'Premium',
-    items: [{ title: 'Kody promocyjne', to: '/admin/promo-codes', icon: TicketPercent, match: ['/admin/promo-codes'], adminOnly: true }],
+    items: [{ title: t('Kody promocyjne'), to: '/admin/promo-codes', icon: TicketPercent, match: ['/admin/promo-codes'], adminOnly: true }],
   },
   {
-    label: 'Społeczność',
+    label: t('Społeczność'),
     items: [
-      { title: 'Użytkownicy', to: '/admin/users', icon: Users, match: ['/admin/users'], adminOnly: true },
-      { title: 'Zgłoszenia błędów', to: '/admin/bug-reports', icon: Bug, match: ['/admin/bug-reports'], adminOnly: true },
+      { title: t('Użytkownicy'), to: '/admin/users', icon: Users, match: ['/admin/users'], adminOnly: true },
+      { title: t('Zgłoszenia błędów'), to: '/admin/bug-reports', icon: Bug, match: ['/admin/bug-reports'], adminOnly: true },
     ],
   },
 ];
@@ -106,19 +108,19 @@ function currentSectionTitle(pathname: string, isAdmin: boolean) {
       if (matches(pathname, item.match)) return item.title;
     }
   }
-  return 'Panel';
+  return t('Panel');
 }
 
 export default function AdminLayout() {
   const { pathname } = useLocation();
   const { isAdmin, username } = useAdminAccess();
   const groups = visibleNavigation(isAdmin);
-  const roleLabel = isAdmin ? 'Panel administratora' : 'Panel eksperta';
+  const roleLabel = isAdmin ? t('Panel administratora') : t('Panel eksperta');
 
   return (
     <TooltipProvider delayDuration={300}>
       <SidebarProvider className="admin-shell bg-background text-foreground">
-        <Sidebar collapsible="icon" aria-label="Nawigacja panelu">
+        <Sidebar collapsible="icon" aria-label={t('Nawigacja panelu')}>
           <SidebarHeader className="h-14 justify-center border-b border-sidebar-border py-0">
             <SidebarMenu>
               <SidebarMenuItem>
@@ -128,7 +130,7 @@ export default function AdminLayout() {
                   tooltip="Hackademy"
                   className="hover:bg-transparent active:bg-transparent group-data-[collapsible=icon]:justify-center"
                 >
-                  <Link to={isAdmin ? '/admin' : '/admin/paths'} aria-label={`Hackademy, ${roleLabel.toLowerCase()}`}>
+                  <Link to={isAdmin ? '/admin' : '/admin/paths'} aria-label={t('Hackademy, {role}', { role: roleLabel.toLowerCase() })}>
                     <img
                       src="/brand-pixel/hackademy-logo-white-web.png"
                       alt=""
@@ -190,10 +192,10 @@ export default function AdminLayout() {
           <SidebarFooter className="border-t border-sidebar-border">
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Wróć do aplikacji">
+                <SidebarMenuButton asChild tooltip={t('Wróć do aplikacji')}>
                   <Link to="/dashboard">
                     <ArrowLeft aria-hidden="true" />
-                    <span>Wróć do aplikacji</span>
+                    <span>{t('Wróć do aplikacji')}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -210,10 +212,11 @@ export default function AdminLayout() {
         <SidebarInset className="site-canvas min-w-0" data-scene={pageScene(pathname)} style={sceneStyle(pageScene(pathname))}>
           <PageBackdrop />
           <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-            <SidebarTrigger aria-label="Przełącz nawigację" />
+            <SidebarTrigger aria-label={t('Przełącz nawigację')} />
             <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
             <p className="truncate text-sm font-medium" aria-live="polite">{currentSectionTitle(pathname, isAdmin)}</p>
             <div className="ml-auto">
+              <LanguageLink short className="nav-language" />
               <ThemeSwitcher />
             </div>
           </header>

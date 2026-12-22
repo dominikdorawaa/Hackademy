@@ -40,6 +40,7 @@ describe('settings', () => {
     expect(localStorage.getItem('app-reduced-motion')).toBe('true');
     expect(screen.getByText('Awatary i maskotki stoją w miejscu')).toBeInTheDocument();
     expect(screen.getByText('Podgląd: stoi')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/settings?section=appearance');
   });
 
   it('groups every section into labelled panels', () => {

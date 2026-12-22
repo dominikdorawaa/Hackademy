@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import type { CSSProperties } from 'react';
 import { FINISHER_FRAME_MS, FINISHERS, IMPACT_MS, LAUNCH_MS } from './battleView';
 import type { Finisher } from './battleView';
@@ -17,7 +18,7 @@ function FinisherEffects({ finish, from, damage }: { finish: Finisher; from: 'me
       </> : hits.map(ms => <img key={ms} className="battle-finish-hit" style={{ '--hit': `${ms}ms` } as CSSProperties} src={`${EFFECTS}data-burst.png`} alt="" />)}
       <img className="battle-finish-blast" src={`${EFFECTS}finisher-blast.png`} alt="" />
       <span className="battle-damage battle-finish-damage">-{damage}</span>
-      <p className="battle-finish-banner"><span>Cios kończący</span><strong>{FINISHERS[finish.move].name}</strong></p>
+      <p className="battle-finish-banner"><span>{t('Cios kończący')}</span><strong>{FINISHERS[finish.move].name}</strong></p>
     </div>
   );
 }
